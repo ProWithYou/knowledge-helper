@@ -1805,3 +1805,29 @@ body.dark .navlabel{color:#c0c4dc}
 }
 .nav-glass .navitem.active .weekday-cover-icon{filter:none!important}
 .nav-glass .navitem.active .nav-caption{opacity:1}
+
+/* The midweek icon follows the reading section. Hover changes only its color. */
+.nav-glass .navitem[data-id="weekday"] .weekday-nav-mark.is-podium .weekday-podium,
+.nav-glass .navitem[data-id="weekday"] .weekday-nav-mark.is-podium .weekday-person,
+.nav-glass .navitem[data-id="weekday"] .weekday-nav-mark.is-podium .weekday-lectern{
+ display:block!important;opacity:1!important;visibility:visible!important;
+ transform:none!important;animation:none!important
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-nav-mark.is-podium .weekday-next-symbol,
+.nav-glass .navitem[data-id="weekday"] .weekday-nav-mark.is-section .weekday-podium{
+ display:none!important
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-nav-mark.is-section .weekday-next-symbol{
+ display:grid!important;opacity:1!important;visibility:visible!important;
+ transform:none!important;animation:none!important
+}
+.nav-glass .navitem[data-id="weekday"]:has(.is-section){
+ --hover-ink:var(--nav-icon-color,#5149b3)
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol .section-art,
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol .section-art *{
+ stroke:none!important;fill:currentColor!important
+}
+.nav-glass .navitem[data-id="weekday"]:is(.active,:hover,:focus-visible) .weekday-next-symbol .section-art{
+ color:var(--hover-ink,#5149b3)!important
+}
