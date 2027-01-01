@@ -686,7 +686,7 @@ function shortMeaning(s,l){
 // Russian prepositions are often homographs of letter names or abbreviations
 // in dictionary dumps. Prefer their grammatical use in running text.
 const ruPrepositionGloss={
- 'в':['~에, ~에서','in, into'], 'во':['~에, ~에서','in, into'],
+ 'в':['~에, ~에서','in, into'], 'во':['~에, ~에서','in, into'], 'у':['~곁에, ~에게','by, at'],
  'на':['~에, ~위에','on, at'], 'к':['~에게, ~쪽으로','to, toward'],
  'ко':['~에게, ~쪽으로','to, toward'], 'с':['~와, ~에서','with, from'],
  'со':['~와, ~에서','with, from'], 'у':['~곁에, ~에게','by, at'],
@@ -696,11 +696,40 @@ const ruPrepositionGloss={
  'по':['~에 따라','along, according to'], 'при':['~에서, ~때에','at, during'],
  'через':['~을 통해','through'], 'между':['~사이에','between'],
  'под':['~아래에','under'], 'над':['~위에','above'], 'перед':['~앞에','before'],
- 'за':['~뒤에, ~을 위해','behind, for'], 'про':['~에 관해','about']
+ 'за':['~뒤에, ~을 위해','behind, for'], 'про':['~에 관해','about'],
+ 'вдоль':['~을 따라','along'], 'вокруг':['~주위에','around'],
+ 'вместо':['~대신에','instead of'], 'вне':['~밖에','outside'],
+ 'внутри':['~안에','inside'], 'возле':['~근처에','near'],
+ 'мимо':['~을 지나','past'], 'около':['~근처에','near'],
+ 'после':['~후에','after'], 'среди':['~가운데','among'],
+ 'ради':['~을 위해','for the sake of'], 'против':['~에 반대하여','against'],
+ 'из-за':['~때문에','because of'], 'из-под':['~아래에서','from under'],
+ 'насчёт':['~에 관해','about'], 'согласно':['~에 따라','according to'],
+ 'благодаря':['~덕분에','thanks to'], 'вопреки':['~에도 불구하고','despite'],
+ 'путём':['~을 통해','by means of'], 'вследствие':['~의 결과로','due to'],
+ 'насчет':['~에 관해','about'], 'посредством':['~을 통해','by means of']
 };
-function ruPrepositionEntry(w,l){
- if(l!=='ru'||typeof w!=='string'||w!==w.toLocaleLowerCase())return null;
- let g=ruPrepositionGloss[w];return g?[w,'ru','전치사',g[0],g[1],'']:null;
+const ruFunctionGloss={
+ 'и':['접속사','그리고','and'], 'а':['접속사','그러나, 그리고','and, but'],
+ 'но':['접속사','그러나','but'], 'или':['접속사','또는','or'],
+ 'если':['접속사','만약 ~라면','if'], 'чтобы':['접속사','~하도록','so that'],
+ 'что':['접속사·대명사','~라는 것, 무엇','that, what'],
+ 'не':['불변화사','~하지 않다','not'], 'ни':['불변화사','~도 (부정)','neither'],
+ 'бы':['불변화사','~일 텐데','would'], 'же':['불변화사','강조','emphasis'],
+ 'ли':['불변화사','~인지','whether'],
+ 'этот':['대명사','이','this'], 'это':['대명사','이것','this'],
+ 'этого':['대명사','이것의','of this'], 'этому':['대명사','이것에','to this'],
+ 'этом':['대명사','이것에, 이 안에','in this'], 'эти':['대명사','이것들','these'],
+ 'он':['대명사','그','he'], 'она':['대명사','그녀','she'],
+ 'они':['대명사','그들','they'], 'мы':['대명사','우리','we'],
+ 'я':['대명사','나','I'], 'ты':['대명사','너','you']
+};
+function ruReadingEntry(w,l){
+ if(l!=='ru'||typeof w!=='string')return null;
+ let n=norm(w),g=Object.hasOwn(ruPrepositionGloss,n)?ruPrepositionGloss[n]:null;
+ if(g)return [w,'ru','전치사',g[0],g[1],''];
+ let f=Object.hasOwn(ruFunctionGloss,n)?ruFunctionGloss[n]:null;
+ return f?[w,'ru',f[0],f[1],f[2],'']:null;
 }
 function localEntry(w,l){
  for(let v of variants(w,l)){
@@ -709,11 +738,36 @@ function localEntry(w,l){
   for(let b of packAliases.get(l+':'+v)||[]){x=packIndex.get(l+':'+norm(b))?.[0];if(x)return x}
  }return null;
 }
+const ruPosLabels={
+ NOUN:['명사'],ADJF:['형용사'],ADJS:['형용사'],COMP:['형용사','부사'],
+ VERB:['동사'],INFN:['동사'],PRTF:['분사','형용사'],PRTS:['분사','형용사'],
+ GRND:['동사','부사'],NPRO:['대명사'],PREP:['전치사'],CONJ:['접속사'],
+ ADVB:['부사'],NUMR:['수사'],PRCL:['불변화사','조사'],INTJ:['감탄사']
+};
+function ruMorphCandidates(w){
+ let analyses=ruAnalyses.get(norm(w))||[],out=[];
+ for(let a of analyses){
+  let labels=ruPosLabels[a.pos];if(!labels)continue;
+  for(let x of packIndex.get('ru:'+norm(a.lemma))||[]){
+   if(labels.includes(x[2])&&x[3]&&!out.includes(x))out.push(x);
+  }
+ }
+ return out;
+}
 async function getInlineGloss(w,l,native){
- let prep=ruPrepositionEntry(w,l);if(prep&&(native==='ko'||native==='en'))return native==='ko'?prep[3]:prep[4];
+ let prep=ruReadingEntry(w,l);
+ if(prep&&(native==='ko'||native==='en'))return native==='ko'?prep[3]:prep[4];
+ // Short Russian forms collide with letter names and abbreviations.
+ // Omit uncertain hints instead of displaying an unrelated dictionary sense.
+ if(l==='ru'&&norm(w).length<=2&&!prep)return '';
  let id=l+':'+norm(w)+':'+native;if(glossCache.has(id))return glossCache.get(id);
  let promise=(async()=>{
   if(native==='ko'){
+   if(l==='ru'){
+    await ensureWord(w,l);
+    let x=ruMorphCandidates(w)[0];
+    return shortMeaning(x?.[3],'ko');
+   }
    if(['en','ru','ko'].includes(l)){
     await Promise.all(variants(w,l).map(v=>loadShard(l,v)));
     let x=localEntry(w,l),g=shortMeaning(x?.[3],'ko');if(g)return g;
@@ -752,7 +806,9 @@ function scheduleInlineGloss(){
 }
 function dictionary(){return [...customDict,...seed,...packEntries]}
 function findAllWords(w,l){
- let prep=ruPrepositionEntry(w,l);if(prep)return [prep];
+ let prep=ruReadingEntry(w,l);if(prep)return [prep];
+ if(l==='ru'&&norm(w).length<=2)return [];
+ if(l==='ru'){let matches=ruMorphCandidates(w);if(matches.length)return matches}
  let vs=variants(w,l),out=[];
  for(let v of vs){let a=packIndex.get(l+':'+v);if(a?.length){out.push(...a);break}}
  if(!out.length)for(let v of vs)for(let b of packAliases.get(l+':'+v)||[])out.push(...(packIndex.get(l+':'+b)||[]));
@@ -760,7 +816,9 @@ function findAllWords(w,l){
  return out;
 }
 function findWord(w,l){
- let prep=ruPrepositionEntry(w,l);if(prep)return prep;
+ let prep=ruReadingEntry(w,l);if(prep)return prep;
+ if(l==='ru'&&norm(w).length<=2)return null;
+ if(l==='ru'){let matches=ruMorphCandidates(w);if(matches.length)return matches[0]}
  let vs=variants(w,l);
  for(let v of vs){let x=customDict.find(x=>x[1]===l&&norm(x[0])===v)||packIndex.get(l+':'+v)?.[0];if(x)return x}
  for(let v of vs)for(let b of packAliases.get(l+':'+v)||[]){let x=packIndex.get(l+':'+b)?.[0];if(x)return x}
@@ -780,7 +838,7 @@ const ruCases={nomn:'주격',gent:'생격',datv:'여격',accs:'대격',ablt:'조
 const ruParts={NOUN:'명사',ADJF:'형용사',ADJS:'단형 형용사',VERB:'동사',INFN:'동사 원형',PRTF:'분사',PRTS:'단형 분사',NPRO:'대명사',PREP:'전치사',CONJ:'접속사',ADVB:'부사',NUMR:'수사',PRCL:'불변화사'};
 function ruGrammar(w,l){
  if(l!=='ru')return '';
- if(ruPrepositionEntry(w,l))return '<div class="note">형태 분석 · 전치사</div>';
+ let entry=ruReadingEntry(w,l);if(entry)return '<div class="note">형태 분석 · '+esc(entry[2])+'</div>';
  let a=ruAnalyses.get(norm(w))||[];
  return a.length?'<div class="note">형태 분석 · '+a.map(x=>readingWord(x.lemma,'ru')+' '+esc([ruParts[x.pos]||x.pos,ruCases[x.case],x.number==='plur'?'복수':x.number==='sing'?'단수':''].filter(Boolean).join(' · '))).join('<br>')+'</div>':'';
 }
