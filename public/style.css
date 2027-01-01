@@ -1562,7 +1562,7 @@ body.dark .navlabel{color:#c0c4dc}
  --surface:#f8f8f8;--soft:#eeece9;
  background:#f8f8f8;color:#242727;font-family:Arial,"Noto Sans KR",sans-serif;
 }
-.study-reader .study-reader-bar{display:block;padding:0;border:0;background:#f8f8f8;color:#55534f}
+.study-reader .study-reader-bar{display:flex;justify-content:flex-start;padding:2px 8px;border:0;background:#f8f8f8;color:#55534f}
 .study-toolbar{
  height:46px;display:flex;align-items:center;gap:16px;padding:0 8px;
  border-bottom:1px solid #ddd;background:#fafafa
@@ -1574,6 +1574,7 @@ body.dark .navlabel{color:#c0c4dc}
  display:inline-flex;align-items:center;gap:6px;color:#57534f;background:none;
  padding:5px;border:0;border-radius:3px;font-size:14px
 }
+.study-reader-bar .study-close{width:44px;height:44px;justify-content:center}
 .study-toolbar-links svg,.study-close svg{width:23px;height:23px}
 .study-subtoolbar{
  display:flex;align-items:center;gap:14px;min-height:34px;padding:5px 12px;
