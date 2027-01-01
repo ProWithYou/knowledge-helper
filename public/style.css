@@ -1950,3 +1950,13 @@ body.dark .navlabel{color:#c0c4dc}
 @container (max-width:734px){.study-slot{grid-row:1;position:static}.study-scroll{max-height:55dvh}}
 
 .study-other [data-text-lang]{white-space:pre-line}
+
+.bible-breadcrumb{gap:7px;margin:8px 0 10px}
+.bible-breadcrumb h2{font-size:clamp(18px,2vw,26px)}
+.bible-breadcrumb .secondary{padding:6px 10px;min-height:34px}
+.bible-sequence-controls{display:inline-flex;align-items:center;gap:3px;margin:0}
+.bible-sequence-controls .scope-menu{position:relative}
+.bible-sequence-controls .scope-menu summary{cursor:pointer;list-style:none}
+.scope-choices{position:absolute;right:0;top:100%;z-index:5;background:var(--surface);padding:6px;border:1px solid var(--line);border-radius:10px;min-width:130px}
+.scope-choices button{display:block;width:100%;padding:7px;text-align:left;color:var(--ink);background:none;border:0;cursor:pointer}
+@media(max-width:500px){.bible-breadcrumb{gap:5px}.bible-breadcrumb .secondary{padding:5px 7px}.bible-browser .study-slot{position:static}}
