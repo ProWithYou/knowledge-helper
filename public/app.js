@@ -849,7 +849,7 @@ function libraryGauge(kind,weeks){
 }
 function libraryPage(){let weeks=gaugeWeeks(),b=state.bulk||{};
  return pageHead('데이터','언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.')+'<button class="secondary" data-action="nav" data-id="settings">← '+esc(navLabel(5))+'</button>'+
- '<section class="panel"><h3>'+icon('download')+' 새로 올라온 자료 가져오기</h3><p class="muted">이번 주부터 새로 공개된 주차를 확인하고 평일·주말 집회와 제공되는 낭독을 저장합니다.</p><p class="note">선택 언어 · '+order().map(l=>esc(names[l])).join(' / ')+'</p>'+
+ '<section class="panel"><h3>'+icon('download')+' 새로 올라온 자료 가져오기</h3><p class="muted">공개된 집회 자료를 확인합니다. 웹 버전의 원문은 매일 자동 갱신됩니다.</p><p class="note">선택 언어 · '+order().map(l=>esc(names[l])).join(' / ')+'</p>'+
  (b.running?'<button class="secondary" data-action="stopBulk">현재 주차 후 중지</button>':'<button class="primary" data-action="bulk">새로 올라온 자료 가져오기</button>')+
  (b.message?'<p class="note" role="status">'+esc(b.message)+'</p>':'')+(b.running?'<div class="progress"><i style="width:100%;opacity:.6"></i></div>':'')+'</section>'+
  '<div class="gauge-legend"><span><i class="complete"></i> 본문·낭독</span><span><i class="textonly"></i> 본문만</span><span><i class="missing"></i> 미저장</span></div>'+
@@ -1477,13 +1477,35 @@ async function syncData(kind,y,w,languages=order(),silent=false){
   let r=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,year:y,week:w,languages})}),d=await r.json();if(!r.ok)throw Error(d.error||'연결 실패');
   let k=key(kind,y,w),old=cache[k];cache[k]={...d,results:{...(old?.results||{}),...d.results}};save();saveCache();render();
   let audioErrors=[];
-  for(let l of languages){let info=d.results[l]?.audio;if(info){try{await downloadNarration(kind,y,w,l,info);if(state.libAudio)state.libAudio[k+':'+l]=true}catch{audioErrors.push(names[l])}}}
+  for(let l of languages){let info=d.results[l]?.audio;if(window.pagesAudioLinks)continue;if(info){try{await downloadNarration(kind,y,w,l,info);if(state.libAudio)state.libAudio[k+':'+l]=true}catch{audioErrors.push(names[l])}}}
   if(!silent){if(audioErrors.length)toast('본문 저장 완료 · 낭독 다운로드 실패 '+audioErrors.join(', '));else toast(d.errors?.length?'일부 언어만 저장했습니다.':'공식 자료를 저장했습니다.')}
   return !d.errors?.length&&!audioErrors.length;
  }catch(e){if(!silent)toast('자료를 가져오지 못했습니다. '+e.message);return false}
  finally{state.syncing=false;if(state.page==='library'&&!state.bulk?.running)await refreshLibraryStatus();render()}
 }
+async function refreshPublishedMeetings(){
+ if(state.bulk?.running||state.syncing)return;
+ let b=state.bulk={running:true,stop:false,message:'공개 사이트 자료 확인 중…'};
+ render();let count=0;
+ try{
+  const langs=order();let y=now.year,w=now.week;
+  for(let i=0;i<8&&!b.stop;i++){
+   b.message=weekLabel(y,w)+' · 공개 사이트 확인 중';render();
+   let r=await fetch('/api/availability',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year:y,week:w,languages:langs})});
+   if(!r.ok){let next=shiftWeek(y,w,1);y=next.year;w=next.week;continue}
+   let d=await r.json();
+   for(let kind of ['weekday','weekend']){
+    let available=langs.filter(l=>d.available?.[l]?.includes(kind));
+    if(available.length&&await syncData(kind,y,w,available,true))count++;
+   }
+   let next=shiftWeek(y,w,1);y=next.year;w=next.week;
+  }
+  b.message='공개 사이트 자료 확인 완료 · '+count+'개 집회 주차 반영. 새 원문은 매일 자동 갱신됩니다.';
+ }catch(e){b.message='공개 자료 확인 실패 · '+e.message}
+ finally{b.running=false;render()}
+}
 async function bulkImport(){
+ if(window.pagesAudioLinks)return refreshPublishedMeetings();
  if(state.bulk?.running||state.syncing)return;
  let b=state.bulk={running:true,stop:false,message:'공개 주차 확인 중…'},langs=order(),y=now.year,w=now.week,empty=0,saved=0,failed=0,checked=0;
  render();
