@@ -77,6 +77,7 @@ const BibleNotes=(()=>{
     share=Math.max(25,Math.min(75,share));
     layout.style.setProperty('--body-share',share+'%');
     layout.style.setProperty('--note-fraction',String((100-share)/100));
+    layout.style.setProperty('--body-fraction',String(share/100));
     layout.style.setProperty('--bible-height',(78*share/100)+'dvh');
     layout.style.setProperty('--note-height',(78*(100-share)/100)+'dvh');
     divider.setAttribute('aria-orientation',stacked()?'horizontal':'vertical');

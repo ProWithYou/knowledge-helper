@@ -1986,3 +1986,19 @@ body.dark .navlabel{color:#c0c4dc}
  .study-divider::after{width:52px;height:5px}
  .study-columns .study-scroll{max-height:var(--note-height,32dvh)}
 }
+
+/* Keep the chapter workspace fixed to the viewport. */
+.shell:has(.study-columns .bible-prose){height:100dvh;overflow:hidden}
+.main:has(.study-columns .bible-prose){height:100dvh;min-height:0;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column}
+.main:has(.study-columns .bible-prose) .bible-browser{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.bible-browser:has(.study-columns) .bible-breadcrumb,.bible-browser:has(.study-columns) .bible-sequence-controls{flex-shrink:0}
+.study-columns:has(.bible-prose){flex:1;min-height:0;overflow:hidden;align-items:stretch}
+.study-columns .bible-prose{min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+.study-columns .study-slot{min-height:0;position:static;overflow:hidden}
+.study-columns .study-side{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.study-columns .study-side summary{flex-shrink:0;cursor:default;list-style:none}
+.study-columns .study-scroll{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+@container (max-width:734px){
+ .study-columns:has(.bible-prose){grid-template-rows:minmax(0,calc((100% - 32px) * var(--body-fraction,.6))) 32px minmax(0,1fr)}
+ .study-columns .bible-prose,.study-columns .study-scroll{max-height:none}
+}
