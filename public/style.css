@@ -1201,3 +1201,17 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .navitem[data-id="weekday"] .weekday-next-symbol svg{
  stroke:currentColor;
 }
+
+/* Preserve white strokes in the midweek icon and its animated symbol. */
+.nav-glass .navitem[data-id="weekday"] .weekday-podium,
+.nav-glass .navitem[data-id="weekday"] .weekday-podium *{
+ color:#fff!important;stroke:#fff!important;
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol .jw-section-icon{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ opacity:1!important;filter:brightness(0) invert(1);background:transparent!important;
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol svg,
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol svg *{
+ color:#fff!important;stroke:#fff!important;
+}
