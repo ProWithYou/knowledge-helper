@@ -1924,3 +1924,28 @@ body.dark .navlabel{color:#c0c4dc}
 .catalog-card .catalog-cover+span{flex:1;min-width:0}
 .meeting-export{display:inline-flex;gap:6px;margin-inline-start:8px;vertical-align:middle;letter-spacing:normal}
 .meeting-export .secondary{font-size:14px;line-height:1.35;white-space:nowrap}
+
+.study-columns{display:grid;align-items:start;gap:16px;grid-template-columns:minmax(0,1fr)}
+.study-columns>.panel,.study-side.panel{min-width:0;margin:0}
+.study-columns .prose-translation,.study-columns .translation-text{min-width:0;overflow-wrap:anywhere}
+.study-columns .inline-sign video{max-width:100%}
+.study-slot{min-width:0;position:sticky;top:16px}
+.study-side.panel{padding:15px}
+.study-side summary{font-weight:750;cursor:pointer;color:var(--accent);font-size:.94rem}
+.study-scroll{margin-top:12px;max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;font-size:.95rem;line-height:1.65;overflow-wrap:anywhere}
+.study-scroll h3{font-size:1.08em;margin:0 0 10px}
+.study-scroll section+section{border-top:1px solid var(--line);padding-top:14px;margin-top:15px}
+.study-entry{margin:0 3px 13px 0}
+.study-entry.sub{margin-left:14px;font-size:.92em}
+.study-entry>button{display:block;color:var(--ink);font:inherit;text-align:left;background:none;border:0;border-radius:7px;padding:3px;cursor:pointer;width:100%}
+.study-entry>button:hover,.study-entry>button[aria-expanded=true]{background:var(--soft)}
+.study-other{padding:0 0 0 9px;border-left:3px solid var(--accent);margin:9px 0}
+.study-other b,.study-clip b{display:block;font-size:.84em;color:var(--accent);margin:8px 0 3px}
+.study-entry>button.study-clip{display:flex;align-items:center;gap:9px;font-size:.9em}
+.study-clip img{width:54px;height:54px;object-fit:cover;border-radius:8px}
+.study-clip b{margin:0}
+.note-player video{display:block;width:100%;aspect-ratio:16/9;background:#111;border-radius:10px;margin:8px 0}
+@container (min-width:735px){.study-columns:has(.study-side){grid-template-columns:minmax(0,1fr) minmax(286px,35%)}}
+@container (max-width:734px){.study-slot{grid-row:1;position:static}.study-scroll{max-height:55dvh}}
+
+.study-other [data-text-lang]{white-space:pre-line}
