@@ -1230,3 +1230,16 @@ body.dark .navlabel{color:#c0c4dc}
  .main{padding-top:calc(env(safe-area-inset-top,0px) + 82px)}
  html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
 }
+
+@media(max-width:560px){
+ body::before{
+  content:"";position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 105px);
+  background:linear-gradient(160deg,#c9c4f2 0%,#dedbf5 48%,#e7e8f3 78%,transparent 100%);
+  z-index:4;pointer-events:none
+ }
+ body.dark::before{
+  background:linear-gradient(160deg,#342d65 0%,#29264c 48%,#212139 78%,transparent 100%)
+ }
+ .nav-glass{justify-content:flex-end;justify-content:safe flex-end}
+ .sidebar,.dark .sidebar{top:calc(env(safe-area-inset-top,0px) + 5px)}
+}
