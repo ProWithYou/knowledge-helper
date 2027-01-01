@@ -496,12 +496,12 @@ function bibleEditionLabel(l,data=state.bibleData){
 }
 function speakerButton(l,kind,id,translation=false){
  let button='<button class="language-listen" aria-label="'+esc(names[l])+' 문장만 듣기" data-action="sentenceListen" data-kind="'+kind+'" data-n="'+id+'" data-lang="'+l+'">'+speakerGlyph()+'</button>';
- if(translation)return kind==='bible'?bibleEditionLabel(l)+'<span class="listen-options">'+button+bibleFileOptions(l,id)+'</span>':button;
+ if(translation)return kind==='bible'?bibleEditionLabel(l)+button:button;
  if(kind==='meeting'&&l!==prefs.native)return button;
  if(kind==='meeting')return '<span class="listen-options meeting-listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="meetingListenMode" data-mode="all" data-n="'+id+'">전체 재생</button><button type="button" data-action="meetingListenMode" data-mode="native" data-n="'+id+'">기본 언어 재생</button></span></span>';
  if(kind!=='bible')return button;
  if(l!==prefs.native)return bibleEditionLabel(l)+button;
- return bibleEditionLabel(l)+'<span class="listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="verseListenMode" data-mode="all" data-n="'+id+'" data-lang="'+l+'">전체 재생</button><button type="button" data-action="verseListenMode" data-mode="native" data-n="'+id+'" data-lang="'+l+'">기본 언어 재생</button><button type="button" data-action="importVerseAudio" data-n="'+id+'" data-lang="'+l+'">문장 오디오 파일 가져오기</button><button type="button" data-action="importChapterAudio" data-lang="'+l+'">장 낭독 파일 가져오기</button></span></span>';
+ return bibleEditionLabel(l)+button;
 }
 function bibleFileOptions(l,id){
  return '<span class="listen-options-panel"><button type="button" data-action="sentenceListen" data-kind="bible" data-n="'+id+'" data-lang="'+l+'">문장만 듣기</button>'+
