@@ -615,7 +615,7 @@ function toggleVerse(i){
  turnBiblePage(()=>{
  let el=document.getElementById('verse-'+i),top=el?.getBoundingClientRect().top;
  state.expandedBible=state.expandedBible===i?null:i;render();
- if(state.expandedBible===i){let box=document.querySelector('#verse-'+i+' .inline-sign');if(box)playInlineSign(box,(prefs.signLangs||[])[0])}
+ if(state.expandedBible===i){for(let box of document.querySelectorAll('#verse-'+i+' .inline-sign'))playInlineSign(box,box.dataset.signLang)}
  let next=document.getElementById('verse-'+i);if(next&&top!=null)window.scrollBy(0,next.getBoundingClientRect().top-top);
  });
 }
@@ -1056,34 +1056,35 @@ function uniqueBibleLines(num,results,preferred){
  }
  return {langs,lines};
 }
-function inlineSignBible(book,chapter,verse){
- let langs=prefs.signLangs||[];if(!langs.length)return '';
- return '<span class="inline-sign" data-sign-book="'+book+'" data-sign-chapter="'+chapter+'" data-sign-verse="'+verse+'">'+
- '<span class="inline-sign-label">수어 영상 · 절 번호 분석</span><span class="inline-sign-options">'+langs.map((l,i)=>'<button type="button" class="smallbtn" data-inline-sign="'+esc(l)+'">'+esc(catalogById.get(l)?.vernacularName||l)+'</button>').join('')+'</span><span class="inline-sign-player"></span></span>';
+function inlineSignBible(book,chapter,verse,lang){
+ return '<span class="prose-translation sign-translation bible-sign-row inline-sign" data-sign-book="'+book+'" data-sign-chapter="'+chapter+'" data-sign-verse="'+verse+'" data-sign-lang="'+esc(lang)+'">'+
+ '<button type="button" class="smallbtn" data-inline-sign="'+esc(lang)+'">'+esc(catalogById.get(lang)?.vernacularName||lang)+' ▸</button><span class="inline-sign-player"></span></span>';
 }
 async function playInlineSign(box,lang){
  if(!box?.isConnected)return;
  let book=Number(box.dataset.signBook),chapter=Number(box.dataset.signChapter),verse=Number(box.dataset.signVerse);
  let area=box.querySelector('.inline-sign-player'),query=new URLSearchParams({lang,book,chapter}),key='sign:'+lang+':'+book+':'+chapter;
- let request=Symbol();box.signRequest=request;area.textContent='영상의 절 번호 분석 중입니다. 처음에는 시간이 걸릴 수 있습니다…';
+ let request=Symbol();box.signRequest=request;area.textContent='공식 수어 영상 확인 중…';
  try{
-  let saved=await audioStore('get',key),info=null;
-  if(!saved?.blob){let r=await fetch('/knowledge-helper/api/sign-info?'+query);if(!r.ok)throw Error('이 언어의 해당 장 영상이 없습니다.');info=await r.json()}
-  else info={duration:0};
-  let timingResponse=await fetch('/knowledge-helper/api/sign-timing?'+query);
-  let timing=await timingResponse.json();
+  let saved=await audioStore('get',key),source=saved?.blob?URL.createObjectURL(saved.blob):null, timing=null;
+  if(!source&&window.pagesSignChapter){
+   let data=await window.pagesSignChapter(lang,book,chapter);
+   if(!data?.url)throw Error('공식 수어 영상을 확인하지 못했습니다.');
+   source=data.url;timing=data.timing;
+  }else{
+   if(!source){let r=await fetch('/api/sign-info?'+query);if(!r.ok)throw Error('이 언어의 해당 장 영상이 없습니다.');source='/api/sign-video?'+query}
+   let r=await fetch('/api/sign-timing?'+query);if(r.ok)timing=await r.json();
+  }
   if(!box.isConnected||box.signRequest!==request)return;
-  if(!timingResponse.ok)throw Error(timing.error||'절 번호를 분석하지 못했습니다.');
-  let start=timing.starts?.[String(verse)];
-  if(!Number.isFinite(start))throw Error('이 절의 시작 위치를 확인하지 못했습니다. 영상 처음부터 자동 재생하지 않습니다.');
-  let video=document.createElement('video');video.controls=true;video.playsInline=true;video.muted=true;video.className='sign-video';
-  video.src=saved?.blob?URL.createObjectURL(saved.blob):'/knowledge-helper/api/sign-video?'+query;
-  video.addEventListener('loadedmetadata',()=>{
-   video.currentTime=Math.min(Math.max(0,video.duration-.1),start);
-  },{once:true});
-  video.addEventListener('seeked',()=>{video.play().catch(()=>{})},{once:true});
+  let start=timing?.starts?.[String(verse)],next=timing?.starts?.[String(verse+1)];
+  let video=document.createElement('video');video.controls=true;video.playsInline=true;video.className='sign-video';video.src=source;
+  if(Number.isFinite(start))video.addEventListener('loadedmetadata',()=>{video.currentTime=Math.min(Math.max(0,video.duration-.1),start)},{once:true});
+  video.addEventListener('seeked',()=>video.play().catch(()=>{}),{once:true});
+  if(Number.isFinite(next))video.addEventListener('timeupdate',()=>{if(video.currentTime>=next)video.pause()});
   video.addEventListener('error',()=>{if(area.isConnected)area.textContent='수어 영상을 재생할 수 없습니다.'});
   area.replaceChildren(video);
+  if(!Number.isFinite(start)){let note=document.createElement('small');note.textContent='절 시작 시간 미확인 · 장 전체 영상';area.prepend(note)}
+  else video.play().catch(()=>{});
  }catch(e){if(box.isConnected&&box.signRequest===request)area.textContent=e.message}
 }
 document.addEventListener('click',e=>{
@@ -1092,9 +1093,12 @@ document.addEventListener('click',e=>{
 function bibleVerseCard(num,results){
  let {langs,lines}=uniqueBibleLines(num,results,bibleOrder()),base=langs[0];if(!base)return '';
  let expanded=state.expandedBible===num;
+ let sequence=allLanguageOrder().filter(l=>l!==base&&(isSignLanguage(l)||langs.includes(l)));
+ let translations='<span class="prose-translations">'+sequence.map(l=>isSignLanguage(l)?inlineSignBible(state.bBook,state.bChapter,num,l):
+  '<span class="prose-translation">'+speakerButton(l,'bible',num,true)+'<span class="translation-text" data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>';
  return '<span class="prose-unit '+(expanded?'prose-open':'')+'" id="verse-'+num+'"><sup class="verse-num">'+num+'</sup>'+
  '<span class="foldbase prose-base" role="button" tabindex="0" aria-expanded="'+expanded+'" data-action="toggleVerse" data-n="'+num+'" data-fold-kind="bible" data-fold-id="'+num+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+
- (expanded?'<span class="base-listen">'+speakerButton(base,'bible',num)+'</span>'+proseTranslations(langs.slice(1),lines,{kind:'bible',id:num})+inlineSignBible(state.bBook,state.bChapter,num):'')+'</span>';
+ (expanded?'<span class="base-listen">'+speakerButton(base,'bible',num)+'</span>'+translations:'')+'</span>';
 }
 let bibleVersionOpen=null,bibleEditionCache={};
 async function openBibleVersions(lang){
@@ -2072,7 +2076,39 @@ async function refPopup(book,chapter,verses,fromLang){
  }).join('');
  dialog(dlgHead(title)+body);
 }
+function chapterReference(label,lang){
+ if(!/(?:\d+\s*장|chap\.?\s*\d+|гл\.?\s*\d+)/i.test(label))return null;
+ let blocks=referenceBlocks(lang),sources=referenceSources();
+ for(let i=0;i<blocks.length;i++){
+  let refs=blocks[i].refs||[],j=refs.findIndex(r=>r.text.trim()===label.trim());
+  if(j<0)continue;
+  let out={};
+  for(let l of order()){
+   let other=referenceBlocks(l),r=other[i]?.refs?.[j];
+   if(!r||!sources[l]||(l!==lang&&other.length!==blocks.length))continue;
+   try{let url=new URL(r.href,sources[l]);if(url.hostname==='wol.jw.org'&&url.protocol==='https:')out[l]={text:r.text,url:url.href}}catch{}
+  }
+  return out[lang]?out:null;
+ }
+ return null;
+}
+async function openChapterReference(label,lang,sources){
+ let key='chapter-ref:'+sources[lang].url,stored=cache[key];
+ if(!stored){
+  dialog(dlgHead(label)+'<p>공식 장 본문을 가져오는 중입니다.</p>');
+  $('#overlay .dialog')?.classList.add('publication-dialog','publication-full');
+  try{
+   let r=await fetch('/knowledge-helper/api/direct-publication',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources})});
+   stored=await r.json();if(!r.ok||!stored.docs?.[lang])throw Error(stored.error||'본문을 가져오지 못했습니다.');
+   cache[key]=stored;saveCache();
+  }catch(e){
+   dialog(dlgHead(label)+'<p class="note">'+esc(e.message)+'</p><a class="secondary" target="_blank" rel="noopener" href="'+esc(sources[lang].url)+'">공식 원문 열기 ↗</a>');return;
+  }
+ }
+ state.pubView={...stored,lang,chapterFull:true};renderPublication();
+}
 async function publicationPopup(label,lang){
+ let chapter=chapterReference(label,lang);if(chapter)return openChapterReference(label,lang,chapter);
  let sources=referenceSources(),k='publication:'+sources[lang]+':'+label,stored=cache[k];
  if(!stored){
   dialog(dlgHead(label)+'<p>공식 출판물 본문을 가져오는 중입니다.</p>');
@@ -2141,6 +2177,7 @@ function renderPublication(){
  let catalogNotice=p.fromCatalog?'<p class="note">'+esc(Object.keys(p.docs).map(l=>names[l]||l).join(' · '))+(p.errors?.length?' · 대응 본문 미확인 '+esc(p.errors.map(l=>names[l]||l).join(', ')):'')+(Object.values(p.docs).some(x=>x.blocks.length!==d.blocks.length)?' · 문단 구조가 달라 일부 언어의 문장 연결을 표시할 수 없습니다.':'')+'</p>':'';
  dialog('<div class="split publication-head"><h2>'+esc(d.title)+'</h2><div class="publication-actions"><button class="smallbtn" data-action="expandPublication" aria-pressed="false">전체 화면</button><button class="iconbtn" aria-label="닫기" data-action="close">'+icon('close')+'</button></div></div><p class="note">'+esc(d.label)+'</p>'+catalogNotice+'<article class="publication-body">'+body+'</article>');
  $('#overlay .dialog')?.classList.add('publication-dialog');
+ if(p.chapterFull){$('#overlay .dialog')?.classList.add('publication-full');let btn=$('#overlay [data-action=expandPublication]');if(btn){btn.textContent='창으로 보기';btn.setAttribute('aria-pressed','true')}}
  $('#overlay .pub-focus')?.scrollIntoView({block:'nearest'});
 }
 async function playPublicationSentence(bi,si,l){
