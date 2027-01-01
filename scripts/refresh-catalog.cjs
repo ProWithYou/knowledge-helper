@@ -11,7 +11,13 @@ async function main(){
  for(let l of ['ko','en','ru','zh','ja']){
   try{let root=await get(l,[]);ok++;for(let i=0;i<root.cards.length;i++)jobs.push([l,[i]])}catch(e){fail++;console.error(l,e.message)}
  }
- let n=0;async function worker(){while(n<jobs.length){let [l,p]=jobs[n++];try{await get(l,p);ok++}catch(e){fail++;console.error(l,p,e.message)}}}
+ let n=0;async function worker(){while(n<jobs.length){let [l,p]=jobs[n++];try{
+  const page=await get(l,p);ok++;
+  // The first catalog category contains Bible editions.
+  if(p.length===1&&p[0]===0){
+   for(const [i,card] of page.cards.entries())if(card.kind==='lv')jobs.push([l,[0,i]]);
+  }
+ }catch(e){fail++;console.error(l,p,e.message)}}}
  await Promise.all(Array.from({length:3},worker));console.log('Catalog pages',ok,'failed',fail);if(!ok)process.exitCode=1;
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
