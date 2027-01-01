@@ -1686,6 +1686,7 @@ body.dark .navlabel{color:#c0c4dc}
  }
  .study-related-row img{width:84px}
 }
+.study-reader-body .study-numbered-question .answer-box,
 .study-reader-body .study-bullet-question .answer-box{width:calc(100% - 24px);margin-left:24px}
 .study-reader-body .study-bullet-question{padding-left:24px;position:relative}
 .study-reader-body .study-bullet-question::before{content:"•";position:absolute;left:6px}
@@ -1969,4 +1970,35 @@ body.dark .navlabel{color:#c0c4dc}
 @container (max-width:734px){
  .study-columns .bible-prose{max-height:var(--bible-height,58dvh);overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:12px}
  .study-columns .study-scroll{max-height:var(--note-height,32dvh);overflow-y:auto}
+}
+
+/* Drag the separator between the reading and study panels. */
+.study-divider{display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;cursor:col-resize;align-self:stretch;min-height:36px;border-radius:10px;outline-offset:2px}
+.study-divider::after{content:"";display:block;width:5px;height:44px;border-radius:8px;background:var(--accent);opacity:.55}
+.study-divider:hover::after,.study-divider:focus-visible::after{opacity:1}
+@container (min-width:735px){
+ .study-columns:has(.study-divider){grid-template-columns:minmax(0,1fr) 12px minmax(200px,calc((100% - 44px) * var(--note-fraction,.4)));gap:8px}
+ .study-columns:has(.study-divider) .study-divider{cursor:col-resize}
+}
+@container (max-width:734px){
+ .study-columns:has(.study-divider){gap:0}
+ .study-divider{height:32px;min-height:32px;cursor:row-resize}
+ .study-divider::after{width:52px;height:5px}
+ .study-columns .study-scroll{max-height:var(--note-height,32dvh)}
+}
+
+/* Keep the chapter workspace fixed to the viewport. */
+.shell:has(.study-columns .bible-prose){height:100dvh;overflow:hidden}
+.main:has(.study-columns .bible-prose){height:100dvh;min-height:0;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column}
+.main:has(.study-columns .bible-prose) .bible-browser{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.bible-browser:has(.study-columns) .bible-breadcrumb,.bible-browser:has(.study-columns) .bible-sequence-controls{flex-shrink:0}
+.study-columns:has(.bible-prose){flex:1;min-height:0;overflow:hidden;align-items:stretch}
+.study-columns .bible-prose{min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+.study-columns .study-slot{min-height:0;position:static;overflow:hidden}
+.study-columns .study-side{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.study-columns .study-side summary{flex-shrink:0;cursor:default;list-style:none}
+.study-columns .study-scroll{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+@container (max-width:734px){
+ .study-columns:has(.bible-prose){grid-template-rows:minmax(0,calc((100% - 32px) * var(--body-fraction,.6))) 32px minmax(0,1fr)}
+ .study-columns .bible-prose,.study-columns .study-scroll{max-height:none}
 }
