@@ -1243,10 +1243,6 @@ body.dark .navlabel{color:#c0c4dc}
  .nav-glass{justify-content:flex-end;justify-content:safe flex-end}
  .sidebar,.dark .sidebar{top:calc(env(safe-area-inset-top,0px) + 5px)}
 }
-@media(max-width:560px){
- .nav-glass .navitem[data-id="weekday"] .weekday-podium{opacity:1!important}
- .nav-glass .navitem[data-id="weekday"] .weekday-next-symbol{display:none!important}
-}
 
 /* Playback scope uses the same theme as the other menus. */
 .scope-menu,.listen-options{position:relative}
@@ -1282,3 +1278,11 @@ body.dark .navlabel{color:#c0c4dc}
  .nav-glass .navitem{flex:0 0 46px}
 }
 @media(prefers-reduced-motion:reduce){.listen-options-panel{transition:none}}
+
+/* Keep section state visible on touch devices without sticky hover previews. */
+@media(max-width:560px){
+ .navitem[data-id="weekday"] .weekday-nav-mark.is-podium .weekday-podium{opacity:1}
+ .navitem[data-id="weekday"] .weekday-nav-mark.is-podium .weekday-next-symbol{display:none}
+ .navitem[data-id="weekday"] .weekday-nav-mark.is-section .weekday-podium{opacity:0}
+ .navitem[data-id="weekday"] .weekday-nav-mark.is-section .weekday-next-symbol{display:flex;opacity:1;transform:scale(1)}
+}
