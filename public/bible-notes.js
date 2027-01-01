@@ -61,13 +61,30 @@ const BibleNotes=(()=>{
  function draw(data,langs){
   const available=langs.filter(l=>data[l]?.groups?.length),base=available[0];
   if(!base){panel.closest('.study-slot')?.remove();return}
-  panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><div class="study-scroll"></div>';
+  panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><label class="study-size">노트 크기 <input type="range" min="25" max="65" step="5" aria-label="노트 영역 비율"></label><div class="study-scroll"></div>';
+  const slider=panel.querySelector('input'),layout=panel.closest('.study-columns');
+  slider.value=localStorage.getItem('mr-study-size')||40;
+  const resize=()=>{layout?.style.setProperty('--study-share',slider.value+'%');localStorage.setItem('mr-study-size',slider.value)};
+  slider.oninput=resize;resize();
   const body=panel.lastElementChild;
   body.onscroll=()=>{scroll=body.scrollTop};
   for(const group of data[base].groups){
    const section=document.createElement('section');
    section.dataset.section=group.key;
-   section.innerHTML='<h3>'+esc(group.title)+'</h3>';
+   const match=group.key.match(/^\d+-\d+-(\d+)$/);
+   section.innerHTML='<h3>'+(match?'<button class="study-jump" type="button">'+esc(group.title)+'</button>':esc(group.title))+'</h3>';
+   if(match)section.querySelector('button').onclick=()=>{
+    const num=+match[1],verse=document.getElementById('verse-'+num);
+    if(!verse)return;
+    if(state.expandedBible!==num)toggleVerse(num);
+    requestAnimationFrame(()=>{
+     const target=document.getElementById('verse-'+num);
+     target?.scrollIntoView({behavior:'smooth',block:'center'});
+     target?.classList.add('study-target');
+     setTimeout(()=>target?.classList.remove('study-target'),2200);
+     focusVerse(num);
+    });
+   };
    body.append(section);
    for(const [i,row] of group.rows.entries()){
     const pairs=[];
@@ -130,7 +147,7 @@ const BibleNotes=(()=>{
   });
  }
  function focusVerse(num){
-  if(!panel?.open||!num)return;
+  if(!panel||!num)return;
   const section=panel.querySelector('[data-section="'+state.bBook+'-'+state.bChapter+'-'+num+'"]');
   const body=panel.querySelector('.study-scroll');
   if(section&&body)body.scrollTop+=section.getBoundingClientRect().top-body.getBoundingClientRect().top;
