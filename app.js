@@ -905,12 +905,12 @@ function otherPage(){
  return '';
 }
 const catalogRoots={"ko":{"title":"출판물","trail":[""],"cards":[{"title":"성서","subtitle":"","kind":"lv"},{"title":"용어 설명","subtitle":"","kind":"lv"},{"title":"통찰","subtitle":"","kind":"lv"},{"title":"색인","subtitle":"","kind":"lv"},{"title":"파수대","subtitle":"","kind":"lv"},{"title":"깨어라!","subtitle":"","kind":"lv"},{"title":"서적","subtitle":"","kind":"lv"},{"title":"집회 교재","subtitle":"","kind":"lv"},{"title":"왕국 봉사","subtitle":"","kind":"lv"},{"title":"팜플렛/소책자","subtitle":"","kind":"lv"},{"title":"전도지","subtitle":"","kind":"lv"},{"title":"프로그램","subtitle":"","kind":"lv"},{"title":"연재 기사","subtitle":"","kind":"lv"},{"title":"지침/가이드라인","subtitle":"","kind":"lv"}],"readable":false,"url":"https://wol.jw.org/ko/wol/lv/r8/lp-ko/0"},"en":{"title":"Publications","trail":[""],"cards":[{"title":"Bibles","subtitle":"","kind":"lv"},{"title":"Glossary","subtitle":"","kind":"lv"},{"title":"Insight","subtitle":"","kind":"lv"},{"title":"Index","subtitle":"","kind":"lv"},{"title":"Watchtower","subtitle":"","kind":"lv"},{"title":"Awake!","subtitle":"","kind":"lv"},{"title":"Books","subtitle":"","kind":"lv"},{"title":"Meeting Workbooks","subtitle":"","kind":"lv"},{"title":"Kingdom Ministry","subtitle":"","kind":"lv"},{"title":"Brochures and Booklets","subtitle":"","kind":"lv"},{"title":"Tracts","subtitle":"","kind":"lv"},{"title":"Programs","subtitle":"","kind":"lv"},{"title":"Article Series","subtitle":"","kind":"lv"},{"title":"Manuals and Guidelines","subtitle":"","kind":"lv"}],"readable":false,"url":"https://wol.jw.org/en/wol/lv/r1/lp-e/0"},"ru":{"title":"Публикации","trail":[""],"cards":[{"title":"Библии","subtitle":"","kind":"lv"},{"title":"Словарь","subtitle":"","kind":"lv"},{"title":"Понимание Писания","subtitle":"","kind":"lv"},{"title":"Предметные указатели","subtitle":"","kind":"lv"},{"title":"Сторожевая башня","subtitle":"","kind":"lv"},{"title":"Пробудитесь!","subtitle":"","kind":"lv"},{"title":"Книги","subtitle":"","kind":"lv"},{"title":"Рабочие тетради","subtitle":"","kind":"lv"},{"title":"Священное служение","subtitle":"","kind":"lv"},{"title":"Брошюры","subtitle":"","kind":"lv"},{"title":"Буклеты и карточки для служения","subtitle":"","kind":"lv"},{"title":"Программы мероприятий","subtitle":"","kind":"lv"},{"title":"Серии статей","subtitle":"","kind":"lv"},{"title":"Руководства","subtitle":"","kind":"lv"}],"readable":false,"url":"https://wol.jw.org/ru/wol/lv/r2/lp-u/0"},"zh":{"title":"出版物","trail":[""],"cards":[{"title":"圣经","subtitle":"","kind":"lv"},{"title":"词语解释","subtitle":"","kind":"lv"},{"title":"洞悉","subtitle":"","kind":"lv"},{"title":"索引","subtitle":"","kind":"lv"},{"title":"守望台","subtitle":"","kind":"lv"},{"title":"警醒！","subtitle":"","kind":"lv"},{"title":"书籍","subtitle":"","kind":"lv"},{"title":"聚会手册","subtitle":"","kind":"lv"},{"title":"月报","subtitle":"","kind":"lv"},{"title":"册子","subtitle":"","kind":"lv"},{"title":"传单","subtitle":"","kind":"lv"},{"title":"节目表","subtitle":"","kind":"lv"},{"title":"系列文章","subtitle":"","kind":"lv"},{"title":"手册和指南","subtitle":"","kind":"lv"}],"readable":false,"url":"https://wol.jw.org/cmn-Hans/wol/lv/r23/lp-chs/0"},"ja":{"title":"出版物","trail":[""],"cards":[{"title":"聖書","subtitle":"","kind":"lv"},{"title":"用語集","subtitle":"","kind":"lv"},{"title":"洞察","subtitle":"","kind":"lv"},{"title":"索引","subtitle":"","kind":"lv"},{"title":"ものみの塔","subtitle":"","kind":"lv"},{"title":"目ざめよ！","subtitle":"","kind":"lv"},{"title":"書籍","subtitle":"","kind":"lv"},{"title":"集会ワークブック","subtitle":"","kind":"lv"},{"title":"王国宣教","subtitle":"","kind":"lv"},{"title":"冊子類","subtitle":"","kind":"lv"},{"title":"パンフレット","subtitle":"","kind":"lv"},{"title":"プログラム","subtitle":"","kind":"lv"},{"title":"シリーズ記事","subtitle":"","kind":"lv"},{"title":"マニュアルとガイドライン","subtitle":"","kind":"lv"}],"readable":false,"url":"https://wol.jw.org/ja/wol/lv/r7/lp-j/0"}};
-let catalogView={labels:[],lang:null,native:null,path:[],data:null,loading:false,error:'',request:0,parentUrl:''};
+let catalogView={urls:[],labels:[],lang:null,native:null,path:[],data:null,loading:false,error:'',request:0,parentUrl:''};
 // Only page changes and catalog steps create browser history entries.
 function recordNavigation(){
  const c=catalogView;
  const route={page:state.page};
- if(state.page==='publications')Object.assign(route,{path:c.path,labels:c.labels,lang:c.lang,parentUrl:c.parentUrl});
+ if(state.page==='publications')Object.assign(route,{path:c.path,urls:c.urls,labels:c.labels,lang:c.lang,parentUrl:c.parentUrl});
  const prev=history.state?.readerRoute;
  if(prev?.page===route.page&&prev.lang===route.lang&&String(prev.path)===String(route.path))return;
  const entry={...history.state,readerRoute:route};
@@ -922,7 +922,7 @@ function restoreNavigation(route){
  stop();closeDialog();
  state.page=route.page;
  if(route.page==='publications'){
-  Object.assign(catalogView,{native:prefs.native,lang:route.lang||prefs.native,path:[...route.path],labels:[...route.labels],parentUrl:route.parentUrl});
+  Object.assign(catalogView,{native:prefs.native,lang:route.lang||prefs.native,path:[...route.path],urls:[...(route.urls||[])],labels:[...route.labels],parentUrl:route.parentUrl});
   loadCatalog();
  }else{
   render();
@@ -942,11 +942,10 @@ function catalogPage(){
  function card(r,i){
   const image=r.thumbnail?.startsWith('https://wol.jw.org/wol/')?'<img class="catalog-cover" loading="lazy" alt="" src="'+esc(r.thumbnail)+'">':'';
   const title=image+'<span><strong>'+esc(r.title)+'</strong>'+(r.subtitle?'<small>'+esc(r.subtitle)+'</small>':'')+'</span>';
-  if(r.external&&r.url?.startsWith('https://wol.jw.org/'))return '<a class="catalog-card" href="'+esc(r.url)+'" title="공식 페이지 열기">'+title+'<span aria-hidden="true">↗</span></a>';
   return '<button class="catalog-card" data-action="catalogOpen" data-index="'+i+'">'+title+'<span aria-hidden="true">›</span></button>';
  }
  const rows=c.loading?'<p class="note">공식 목록을 가져오는 중입니다…</p>':
-  c.error?'<a class="secondary" href="'+esc(c.parentUrl||catalogRootUrl(c.lang))+'">공식 페이지 열기 ↗</a> <button class="secondary" data-action="catalogRetry">다시 가져오기</button>':
+  c.error?'<p class="note">'+esc(c.error)+'</p><a class="secondary" href="'+esc(c.parentUrl||catalogRootUrl(c.lang))+'">공식 페이지 열기 ↗</a> <button class="secondary" data-action="catalogRetry">다시 가져오기</button>':
   d?.cards?.length?'<div class="catalog-grid">'+d.cards.map(card).join('')+'</div>':
   d?.readable?catalogReaderBody():'<a class="secondary" href="'+esc(d?.url||catalogRootUrl(c.lang))+'">공식 페이지 열기 ↗</a>';
 
@@ -969,12 +968,32 @@ function catalogRootUrl(l){
 }
 async function loadCatalog(){
  let c=catalogView;
- if(c.native!==prefs.native){c.native=prefs.native;c.lang=prefs.native;c.labels=[];c.path=[];c.parentUrl=''}
- let request=++c.request,lang=c.lang,path=[...c.path],key='catalog:'+lang+':'+path.join('.');
+ if(c.native!==prefs.native){c.native=prefs.native;c.lang=prefs.native;c.labels=[];c.path=[];c.urls=[];c.parentUrl=''}
+ let request=++c.request,lang=c.lang,path=[...c.path],url=c.parentUrl;
  c.loading=true;c.error='';c.data=null;c.reader=null;c.readerError='';if(state.page==='publications')render();
  try{
-  let d=window.pagesAudioLinks?null:(path.length===0?catalogRoots[lang]||cache[key]:cache[key]);
-  if(!d){let r=await fetch('/knowledge-helper/api/catalog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,path})});d=await r.json();if(!r.ok)throw Error(d.error);if(!window.pagesAudioLinks){cache[key]=d;saveCache()}}
+  const post=async(endpoint,body)=>{
+   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+   const data=await r.json();if(!r.ok)throw Error(data.error);
+   return data;
+  };
+  const live=()=>post(new URL('/api/catalog-live',window.pagesAudioLinks?'http://127.0.0.1:4173':location.origin).href,{lang,url,languages:order()});
+  const saved=async()=>{
+   const data=await post('/knowledge-helper/api/catalog',{lang,path});
+   if(url&&data.url!==url)throw Error('목록이 변경되었습니다.');
+   return data;
+  };
+  let d;
+  if(!url)d=await saved();
+  else if(!window.pagesAudioLinks)d=await live();
+  else{
+   const article=url.includes('/wol/d/');
+   try{d=await (article?live():saved())}
+   catch{
+    try{d=await (article?saved():live())}
+    catch{throw Error('실시간 자료를 가져오지 못했습니다. 이 기기의 지식 도우미 서버와 브라우저의 로컬 네트워크 접근 권한을 확인하세요.')}
+   }
+  }
   if(request!==c.request)return;c.data=d;
   if(d.docs)c.reader={docs:d.docs,inline:true,fromCatalog:true,lang};
   if(d.trail?.length===path.length+1)c.labels=d.trail.slice(1);
@@ -1944,9 +1963,19 @@ document.addEventListener('click',async e=>{
  switch(a){
  case 'reloadWeekendReview':await ensureWeekendReview(true);break;
  case 'stopPlayback':stop();render();break;
- case 'catalogLanguage':catalogView.lang=l;catalogView.labels=[];catalogView.path=[];catalogView.parentUrl='';await loadCatalog();window.scrollTo(0,0);break;
- case 'catalogOpen':catalogView.parentUrl=catalogView.data.cards[Number(el.dataset.index)].url||catalogView.data.url;catalogView.labels.push(catalogView.data.cards[Number(el.dataset.index)].title);catalogView.path.push(Number(el.dataset.index));await loadCatalog();animatePublicationsNavigation();window.scrollTo(0,0);break;
- case 'catalogBack':catalogView.labels.length=Number(el.dataset.depth);catalogView.path=catalogView.path.slice(0,Number(el.dataset.depth));await loadCatalog();animatePublicationsNavigation(true);window.scrollTo(0,0);break;
+ case 'catalogLanguage':catalogView.lang=l;catalogView.labels=[];catalogView.path=[];catalogView.urls=[];catalogView.parentUrl='';await loadCatalog();window.scrollTo(0,0);break;
+ case 'catalogOpen':{
+  const c=catalogView,i=Number(el.dataset.index),card=c.data.cards[i];
+  const verse=card.url?.match(/\/wol\/b\/[^/]+\/[^/]+\/[^/]+\/(\d+)\/(\d+)$/);
+  if(verse){state.page='bible';await openBibleChapter(+verse[1],+verse[2]);break}
+  c.parentUrl=card.url||'';c.urls.push(c.parentUrl);c.labels.push(card.title);c.path.push(i);
+  await loadCatalog();animatePublicationsNavigation();window.scrollTo(0,0);break;
+ }
+ case 'catalogBack':{
+  const c=catalogView,depth=Number(el.dataset.depth);
+  c.labels.length=depth;c.path.length=depth;c.urls.length=depth;c.parentUrl=c.urls.at(-1)||'';
+  await loadCatalog();animatePublicationsNavigation(true);window.scrollTo(0,0);break;
+ }
  case 'catalogRetry':await loadCatalog();break;
  
  case 'navPlayback':if(narrationActive||state.playing||bibleSequence||alignmentBusy){stop();render()}else if(narrationLast){let last=narrationLast;stop();if(last.replay)await last.replay();else speakNarration(last.text,last.l)}else if(['weekday','weekend'].includes(state.page)){await playFrom(positions[key()]||0)}break;
@@ -1974,7 +2003,7 @@ document.addEventListener('click',async e=>{
  case 'dailyListen':{let item=dailyData()[l];if(item){stop();speakNarration(item.theme+' '+item.paragraphs.join(' '),l)}break}
  case 'resetGlass':prefs.glassCustom={};save();render();break;
  case 'nav':weekdayNavSelection=null;stop();closeDialog();state.expandedMeeting=null;state.expandedHeader=null;state.expandedSection=null;state.expandedBible=null;state.page=el.dataset.id;if(state.page==='dict'){state.page='quiz';state.reviewTab='dict'}if(state.page==='bible')state.bibleNav='books';if(['library','settings'].includes(state.page))refreshLibraryStatus();if(state.page==='publications'){
-  Object.assign(catalogView,{path:[],labels:[],parentUrl:'',reader:null});
+  Object.assign(catalogView,{path:[],urls:[],labels:[],parentUrl:'',reader:null});
   loadCatalog();
  }if(state.page==='quiz')await Promise.all(recent.map(x=>ensureWord(x.word,x.lang)));state.selected=null;if(state.page==='quiz')state.quiz=null;render();if(state.page==='bible')animateBibleNavigation();if(state.page==='publications')animatePublicationsNavigation();window.scrollTo(0,0);if(['weekday','weekend'].includes(state.page))autoLoad(state.page,state.year,state.week);break;
  case 'currentWeek':{
