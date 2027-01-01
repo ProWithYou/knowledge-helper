@@ -1263,7 +1263,7 @@ async function playBibleSequence(){
    state.bBook=book;state.bChapter=chapter;state.bibleData=d;state.bibleNav='read';
    let files={};
    for(let l of langs){
-    try{files[l]=await audioStore('get','bible:'+book+':'+chapter+':'+l);
+    try{files[l]=await officialBibleFile(book,chapter,l)||await audioStore('get','bible:'+book+':'+chapter+':'+l);
      if(!files[l]&&d.audio?.[l])files[l]=await downloadBibleAudio(book,chapter,l,d.audio[l]);
     }catch{files[l]=null}
     if(!valid())return;
@@ -2234,23 +2234,27 @@ async function playVerseLanguages(verse,langs){
   if(token!==playToken)return;
  }
 }
+async function officialBibleFile(book,chapter,lang){
+ try{
+  if(window.pagesBibleAudio)return await window.pagesBibleAudio(lang,book,chapter);
+  if(!window.pagesAudioLinks)return null;
+  let links=await window.pagesAudioLinks,key=lang+':'+book+':'+chapter,src=links['book:'+key],markers=links['markers:'+key];
+  return src&&markers?.length?{src,byVerse:Object.fromEntries(markers.map(m=>[m.verse,[m.start,m.end]]))}:null;
+ }catch{return null}
+}
 async function playRefAudio(book,chapter,verse,l){
- // Pages can retain older text caches without audio metadata.
- if(window.pagesAudioLinks){
-  const links=await window.pagesAudioLinks,id=l+':'+book+':'+chapter;
-  const src=links['book:'+id],marker=links['markers:'+id]?.find(m=>Number(m.verse)===Number(verse));
-  if(src&&marker&&marker.end>marker.start){
-   stop();let a=new Audio(src);player=a;a.playbackRate=prefs.rate;
-   const finish=()=>{a.pause();clearNarrationUnderline(a);if(player===a)player=null};
-   a.onloadedmetadata=()=>{a.currentTime=marker.start};
-   a.ontimeupdate=()=>{if(a.currentTime>=marker.end)finish()};
-   a.onended=finish;a.onerror=()=>{finish();toast('공식 낭독 연결에 실패했습니다. 네트워크를 확인하세요.')};
-   trackNarrationUnderline(a,marker.start,marker.end,()=>bibleNarrationText(verse,l),()=>playRefAudio(book,chapter,verse,l));
-   try{await a.play()}catch(e){finish();toast('낭독 재생 실패 · '+e.message)}
-   return;
-  }
+ // Use the official recording even when the text was restored from an older cache.
+ let official=await officialBibleFile(book,chapter,l),rangeOfficial=official?.byVerse?.[verse];
+ if(official?.src&&rangeOfficial){
+  stop();let a=new Audio(official.src);player=a;a.playbackRate=prefs.rate;
+  const finish=()=>{a.pause();clearNarrationUnderline(a);if(player===a)player=null};
+  a.onloadedmetadata=()=>{a.currentTime=rangeOfficial[0]};
+  a.ontimeupdate=()=>{if(a.currentTime>=rangeOfficial[1])finish()};
+  a.onended=finish;a.onerror=()=>{finish();toast('공식 낭독 연결에 실패했습니다. 네트워크를 확인하세요.')};
+  trackNarrationUnderline(a,rangeOfficial[0],rangeOfficial[1],()=>bibleNarrationText(verse,l),()=>playRefAudio(book,chapter,verse,l));
+  try{await a.play()}catch(e){finish();toast('낭독 재생 실패 · '+e.message)}
+  return;
  }
-
  let k='bible:'+book+':'+chapter,d=cache[k]||state.bibleData,verses=d?.results?.[l]||[],idx=verses.findIndex(v=>v.num===verse),text=verses[idx]?.text;
  let f=null;try{f=await audioStore('get',k+':'+l)}catch{}
  if(!f&&d?.audio?.[l]){try{f=await downloadBibleAudio(book,chapter,l,d.audio[l])}catch{}}
