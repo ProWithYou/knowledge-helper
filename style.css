@@ -1849,3 +1849,8 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .navitem[data-id="weekday"][data-nav-icon] .weekday-nav-mark.is-section .section-art *{
  fill:var(--section-icon-ink,var(--hover-ink,#5149b3))!important;stroke:none!important
 }
+
+/* Chapter navigation beside the reading title */
+.bible-chapter-arrows{display:inline-flex;align-items:center;gap:5px}
+.bible-chapter-arrow{min-width:38px;min-height:38px;padding:6px 10px;font-size:19px;line-height:1}
+.bible-chapter-arrow:disabled{opacity:.4}
