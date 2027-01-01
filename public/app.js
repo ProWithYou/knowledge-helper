@@ -191,12 +191,13 @@ function updateNavigationIcons(){
  let chosen=null;
  if(state.page==='weekday'){
   let sections=[...document.querySelectorAll('.weekday-reader [data-nav-section]')];
-  let threshold=Math.min(180,window.innerHeight*.25);
+  // On phones the fixed navigation occupies the top of the viewport.
+  let mobile=matchMedia('(max-width: 560px)').matches;
+  let threshold=mobile?($('.sidebar')?.getBoundingClientRect().bottom||0)+4:Math.min(80,window.innerHeight*.12);
   for(let section of sections){if(section.getBoundingClientRect().top<=threshold)chosen=section;else break}
-  if(!chosen&&sections[0]?.getBoundingClientRect().top<window.innerHeight*.65)chosen=sections[0];
   if(weekdayNavSelection)chosen=sections.find(s=>s.dataset.navSection===weekdayNavSelection)||chosen;
  }
- let next='weekdayCover',color='';
+ let next=chosen?.dataset.navSection||'weekdayCover',color=chosen?.dataset.navColor||'';
  if(weekdayNavIcon!==next||weekday.dataset.navIcon!==next){
   weekday.firstElementChild?.replaceWith(navIconElement(next));weekday.dataset.navIcon=next;
  }
@@ -245,13 +246,12 @@ function scheduleNavigationIcons(){
  if(navigationFrame)return;navigationFrame=requestAnimationFrame(()=>{navigationFrame=0;updateNavigationIcons();updateWeekendReadingProgress()});
 }
 document.addEventListener('click',e=>{
- if(state.page!=='weekday'||!e.target.closest('.weekday-reader .reading'))return;
- let sections=[...document.querySelectorAll('.weekday-reader [data-nav-section]')],chosen=null;
- for(let section of sections){
-  if(section===e.target||section.contains(e.target)||(section.compareDocumentPosition(e.target)&Node.DOCUMENT_POSITION_FOLLOWING))chosen=section;
-  else break;
+ if(state.page!=='weekday')return;
+ let section=e.target.closest('.weekday-reader [data-nav-section]');
+ if(section){weekdayNavSelection=section.dataset.navSection;updateNavigationIcons()}
+ else if(e.target.closest('.official-week-head,.weekday-reader .official-subhead')&&window.scrollY<100){
+  weekdayNavSelection=null;updateNavigationIcons();
  }
- weekdayNavSelection=chosen?.dataset.navSection||null;updateNavigationIcons();
 },true);
 window.addEventListener('scroll',()=>{weekdayNavSelection=null;scheduleNavigationIcons()},{passive:true});
 window.addEventListener('resize',scheduleNavigationIcons,{passive:true});
