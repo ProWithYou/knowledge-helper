@@ -45,6 +45,28 @@
   }
   return ranges.map(r=>r&&r[1]>r[0]?r.map(x=>+x.toFixed(3)):null);
  }
+ // Only accept cuts at actual recognition segment boundaries, with every
+ // source token accounted for in order. No character-length interpolation.
+ function verifiedRanges(units,segments,lang,duration){
+  if(!units.length||!segments.length||!(duration>0))return null;
+  const expected=units.map(x=>tokens(x,lang));
+  if(expected.some(x=>!x.length))return null;
+  const wanted=expected.flat(),spoken=segments.flatMap(s=>tokens(s.text,lang));
+  if(wanted.length!==spoken.length||wanted.some((w,i)=>w!==spoken[i]))return null;
+  let ends=new Map(),n=0,last=0;
+  for(let s of segments){
+   if(!Number.isFinite(s.start)||!Number.isFinite(s.end)||s.start<last||s.end<s.start||s.end>duration+.05)return null;
+   n+=tokens(s.text,lang).length;ends.set(n,s.end);last=s.end;
+  }
+  let bounds=[0],count=0;
+  for(let i=0;i<expected.length-1;i++){
+   count+=expected[i].length;
+   if(!ends.has(count)||ends.get(count)<=bounds.at(-1))return null;
+   bounds.push(ends.get(count));
+  }
+  bounds.push(duration);
+  return bounds.slice(0,-1).map((t,i)=>[t,bounds[i+1]]);
+ }
  function wordAlign(text,segments,lang){
   let spans=[];
   try{for(let x of new Intl.Segmenter(lang==='zht'?'zh':lang,{granularity:'word'}).segment(text))if(x.isWordLike)spans.push({text:x.segment,offset:x.index,endOffset:x.index+x.segment.length})}
@@ -52,5 +74,5 @@
   let ranges=align(spans.map(x=>x.text),segments,lang);if(!ranges)return null;
   return spans.flatMap((s,i)=>ranges[i]?[{offset:s.offset,endOffset:s.endOffset,start:ranges[i][0],end:ranges[i][1]}]:[]);
  }
- const api={align,tokens,wordAlign};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SpeechAlignment=api;
+ const api={align,tokens,wordAlign,verifiedRanges};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SpeechAlignment=api;
 })(typeof window==='undefined'?globalThis:window);

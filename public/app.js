@@ -1514,25 +1514,32 @@ function offerAudioRetry(audio,token){
 }
 async function playFrom(i,langIndex=0){
  stop();let gs=groups(),q=queueFor(),start=q.findIndex(x=>x.i===i&&order().indexOf(x.l)>=langIndex);if(start<0){toast('재생할 문장이 없습니다.');render();return}
- state.playing=true;let token=playToken,kind=state.page,k=key();let files={};
+ state.playing=true;let token=playToken,kind=state.page,k=key();let files={},playedWhole=new Set();
  async function run(n){
   if(token!==playToken||!state.playing)return;
   if(n>=q.length){stop();render();return}
-  let item=q[n];state.expandedMeeting=item.i;state.seqIndex=item.i;state.activeLang=item.l;positions[k]=item.i;save();render();
+  let item=q[n],paragraphKey=item.l+':'+(gs[item.i].pids?.[item.l]||'');
+  if(paragraphKey.endsWith(':'))paragraphKey=''; 
+  if(paragraphKey&&playedWhole.has(paragraphKey)){await run(n+1);return}
+  state.expandedMeeting=item.i;state.seqIndex=item.i;state.activeLang=item.l;positions[k]=item.i;save();render();
   if(prefs.scroll)document.getElementById('sentence-'+item.i)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
   const next=()=>{if(token!==playToken)return;let dest=prefs.repeat?(n+1<q.length&&q[n+1].i===item.i?n+1:q.findIndex(x=>x.i===item.i)):n+1;queueTimer=setTimeout(()=>run(dest),prefs.gap*1000)};
   try{
    if(!(item.l in files))files[item.l]=await audioStore('get',k+':'+item.l);
    if(token!==playToken)return;
-   let f=files[item.l],range=f?.times?.[item.i]|| (f?.markers?officialRange(f,gs[item.i],item.l):null);
+   let f=files[item.l],range=null,whole=false;
    if(!f&&dataset(kind)?.results[item.l]?.audio){
-    try{f=await downloadNarration(kind,state.year,state.week,item.l,dataset(kind).results[item.l].audio);files[item.l]=f;range=officialRange(f,gs[item.i],item.l)}catch{f=null;range=null}
+    try{f=await downloadNarration(kind,state.year,state.week,item.l,dataset(kind).results[item.l].audio);files[item.l]=f}catch{f=null;range=null}
    }
    if(token!==playToken)return;
-   if(f?.markers){await ensureMeetingAlignment(f,gs[item.i],item.l,k+':'+item.l);if(token!==playToken)return;range=officialRange(f,gs[item.i],item.l)}
+   if(f?.markers){await ensureMeetingAlignment(f,gs[item.i],item.l,k+':'+item.l);if(token!==playToken)return;}
+   if(f?.markers){let choice=meetingPlaybackRange(f,gs[item.i],item.l);range=choice?.range;whole=!!choice?.whole}
+   else if(f&&!f.estimated&&['provided','manual'].includes(f.alignment))range=f.times?.[item.i];
+   if(whole&&paragraphKey){playedWhole.add(paragraphKey);toast('문장 경계가 확인되지 않아 공식 문단 전체를 재생합니다.')}
+
    if((f?.blob||f?.src)&&range&&range[1]>range[0]){
     clearTts();
-    let a=narrationElement(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(item.i,item.l),()=>playFrom(item.i,order().indexOf(item.l)),f.wordTimingsByPid?.[gs[item.i].pids?.[item.l]]?.[gs[item.i].part||0]);
+    let a=narrationElement(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>whole?null:meetingNarrationText(item.i,item.l),()=>playFrom(item.i,order().indexOf(item.l)),f.wordTimingsByPid?.[gs[item.i].pids?.[item.l]]?.[gs[item.i].part||0]);
     let done=false;const end=()=>{if(done)return;done=true;a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null;next()};
     a.ontimeupdate=()=>{if(a.currentTime>=range[1])end()};a.onended=end;a.onerror=()=>{stop();render();toast('음성 파일을 재생하지 못했습니다.')};try{await a.play()}catch(e){if(e.name==='NotAllowedError'){offerAudioRetry(a,token);return}throw e}
    }else{
@@ -1551,15 +1558,17 @@ async function playMeetingSentence(i,l){
  }catch{}
  if(token!==playToken)return;
  if(f?.markers){await ensureMeetingAlignment(f,g,l,key()+':'+l);if(token!==playToken)return}
- let range=f?.times?.[i]||(f?.markers?officialRange(f,g,l):null);
+ let choice=f?.markers?meetingPlaybackRange(f,g,l):null;
+ let range=choice?.range||(!f?.markers&&!f?.estimated&&['provided','manual'].includes(f?.alignment)?f.times?.[i]:null);
+ if(choice?.whole)toast('문장 경계가 확인되지 않아 공식 문단 전체를 재생합니다.');
  if(!(f?.blob||f?.src)||!range||range[1]<=range[0]){speakNarration(text,l,undefined,()=>meetingNarrationText(i,l));return}
- let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(i,l),()=>playMeetingSentence(i,l),f.wordTimingsByPid?.[g.pids?.[l]]?.[g.part||0]);
+ let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>choice?.whole?null:meetingNarrationText(i,l),()=>playMeetingSentence(i,l),f.wordTimingsByPid?.[g.pids?.[l]]?.[g.part||0]);
  let finish=()=>{a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null};
  a.ontimeupdate=()=>{if(a.currentTime>=range[1])finish()};a.onended=finish;
  try{await a.play()}catch(e){finish();toast('재생 실패 · '+e.message)}
 }
 function audioDialog(){
- const kind=state.page,k=key();dialog(dlgHead('음성 관리')+'<p class="note">직접 보유한 공식 낭독 음성 파일을 연결하세요. 파일은 이 기기에만 저장됩니다. 공식 낭독은 자동 연결됩니다. 필요할 때 개인 파일을 연결하고 구간을 수정할 수 있습니다.</p><label class="field">언어<select id="audioLang">'+order().map(l=>'<option value="'+l+'">'+esc(names[l])+'</option>').join('')+'</select></label><label class="field">낭독 파일<input id="audioFile" type="file" accept="audio/*"></label><label class="field">시간 정보 JSON (선택)<input id="timeFile" type="file" accept=".json,application/json"></label><p class="note">JSON 형식 · 문장 묶음 순서의 초 단위 배열 [[시작, 종료], …]. 없으면 기기 내 음성 인식으로 맞춥니다. 인식할 수 없을 때만 무음과 글자 길이로 추정합니다.</p><button class="primary full" data-action="saveAudio">분석하고 저장</button><div id="audioEdit"></div><button class="secondary full" data-action="editAudio">저장된 구간 편집</button>');
+ const kind=state.page,k=key();dialog(dlgHead('음성 관리')+'<p class="note">직접 보유한 공식 낭독 음성 파일을 연결하세요. 파일은 이 기기에만 저장됩니다. 공식 낭독은 자동 연결됩니다. 필요할 때 개인 파일을 연결하고 구간을 수정할 수 있습니다.</p><label class="field">언어<select id="audioLang">'+order().map(l=>'<option value="'+l+'">'+esc(names[l])+'</option>').join('')+'</select></label><label class="field">낭독 파일<input id="audioFile" type="file" accept="audio/*"></label><label class="field">시간 정보 JSON (선택)<input id="timeFile" type="file" accept=".json,application/json"></label><p class="note">JSON 형식 · 문장 묶음 순서의 초 단위 배열 [[시작, 종료], …]. 없으면 음성 인식 결과와 본문이 정확히 일치하는 경계를 확인합니다. 확인되지 않으면 시간 정보 JSON이 필요합니다.</p><button class="primary full" data-action="saveAudio">분석하고 저장</button><div id="audioEdit"></div><button class="secondary full" data-action="editAudio">저장된 구간 편집</button>');
 }
 const decodedAudio=new WeakMap(),alignmentPending=new Map(),alignmentFailed=new Set();
 async function audioSliceWav(blob,start,end){
@@ -1580,36 +1589,29 @@ async function recognizeLocal(blob,lang){
  let d=await r.json();if(!r.ok)throw Error(d.error||'기기 내 음성 인식 실패');return d.segments;
 }
 async function ensureMeetingAlignment(f,g,lang,k){
- if(!f?.blob||!f.markers)return;
+ if(!f?.blob||!f.markers||g.parts<=1)return;
  let pid=String(g.pids?.[lang]||''),marker=f.markers.find(m=>String(m.pid)===pid);
- if(!marker||f.alignedByPid?.[pid])return;
- let id=k+':'+pid;
+ if(!marker||f.verifiedByPid?.[pid])return;
+ let id='verified-v1:'+k+':'+pid;
  if(alignmentFailed.has(id))return;
  if(!alignmentPending.has(id)){
   let job=(async()=>{
    let blob=await audioSliceWav(f.blob,marker.start,marker.end);
    let segments=await recognizeLocal(blob,lang);
-   let lines=g.paragraph?[g.lines[lang].join(' ')]:g.allLines?.[lang]||[];
-   let ranges=SpeechAlignment.align(lines,segments,lang);
-   if(!ranges||ranges.some(r=>!r))throw Error('본문과 인식 결과가 충분히 일치하지 않습니다.');
-   let words=lines.map((line,i)=>{
-    let range=ranges[i],part=segments.filter(s=>s.end>range[0]&&s.start<range[1]);
-    return SpeechAlignment.wordAlign(line,part,lang)?.map(w=>({...w,start:w.start+marker.start,end:w.end+marker.start}))||null;
-   });
-   return {ranges:ranges.map(r=>[+(r[0]+marker.start).toFixed(3),+(r[1]+marker.start).toFixed(3)]),words};
-  })();
-  alignmentPending.set(id,job);
+   let ranges=SpeechAlignment.verifiedRanges(g.allLines?.[lang]||[],segments,lang,marker.end-marker.start);
+   if(!ranges)throw Error('문장 경계를 확인하지 못했습니다.');
+   return ranges.map(r=>[r[0]+marker.start,r[1]+marker.start]);
+  })();alignmentPending.set(id,job);
  }
  alignmentBusy++;syncPlaybackControls();
  try{
-  let result=await alignmentPending.get(id);
-  f.alignedByPid={...(f.alignedByPid||{}),[pid]:result.ranges};
-  f.wordTimingsByPid={...(f.wordTimingsByPid||{}),[pid]:result.words};
+  let ranges=await alignmentPending.get(id);
+  f.verifiedByPid={...(f.verifiedByPid||{}),[pid]:ranges};
   await audioStore('put',k,f);
- }catch(e){
-  if(!alignmentFailed.has(id)){alignmentFailed.add(id);toast('문단 시간으로 재생합니다. '+e.message)}
- }finally{alignmentPending.delete(id);alignmentBusy--;syncPlaybackControls()}
+ }catch{alignmentFailed.add(id)}
+ finally{alignmentPending.delete(id);alignmentBusy--;syncPlaybackControls()}
 }
+
 async function alignUploadedAudio(blob,texts,lang){
  let segments=await recognizeLocal(blob,lang),ranges=SpeechAlignment.align(texts,segments,lang);
  if(!ranges||ranges.some(r=>!r))throw Error('본문과 음성 인식 결과의 일치도가 낮습니다.');
@@ -1640,7 +1642,7 @@ async function saveAudio(){
   if(tf)times=JSON.parse(await tf.text());
   else{
    try{times=await alignUploadedAudio(file,texts,lang);method='speech'}
-   catch(e){times=await estimateTimes(file,texts);method='estimated';toast('음성 인식 사용 불가 · 추정 시간을 저장합니다. '+e.message)}
+   catch(e){throw Error('문장 경계를 확인하지 못했습니다. 시간 정보 JSON을 연결해 주세요. '+e.message)}
   }
   if(!Array.isArray(times)||times.length!==gs.length||times.some(t=>!Array.isArray(t)||t.length!==2||!t.every(Number.isFinite)||t[0]<0||t[1]<=t[0]))throw Error('시간 정보는 문장 묶음 수와 일치하는 유효한 [시작, 종료] 배열이어야 합니다.');
   await audioStore('put',k,{blob:file,times,name:file.name,estimated:method==='estimated',alignment:method});toast('음성과 구간 정보를 저장했습니다.');closeDialog();render();
@@ -1861,7 +1863,7 @@ document.addEventListener('click',async e=>{
   let k=el.dataset.key,f=await audioStore('get',k),s=[...document.querySelectorAll('.timeStart')],t=[...document.querySelectorAll('.timeEnd')];
   let times=s.map((v,j)=>[Number(v.value),Number(t[j].value)]);
   if(times.some(v=>!v.every(Number.isFinite)||v[0]<0||v[1]<=v[0])){toast('시작과 종료 시간을 확인하세요.');break}
-  await audioStore('put',k,{...f,times,estimated:false});closeDialog();toast('시간 정보를 저장했습니다.');break}
+  await audioStore('put',k,{...f,times,estimated:false,alignment:'manual'});closeDialog();toast('시간 정보를 저장했습니다.');break}
  case 'deleteAudio':if(confirm('저장된 음성을 삭제할까요?')){await audioStore('delete',el.dataset.key);closeDialog();toast('음성을 삭제했습니다.')}break;
  case 'moveLang':{let j=i+n;if(j>=0&&j<prefs.learn.length){[prefs.learn[i],prefs.learn[j]]=[prefs.learn[j],prefs.learn[i]];save();render()}break}
  case 'removeLang':prefs.learn.splice(i,1);save();render();break;
@@ -2142,11 +2144,14 @@ async function playPublicationSentence(bi,si,l){
  }catch{}
  if(token!==playToken||state.pubView!==p)return;
  let b=d.blocks[bi],parts=sentences(b.text,l),baseParts=publicationParts(bi),localIndex=Math.min(parts.length-1,Math.floor(si*parts.length/baseParts.length));
- let range=f&&officialRange(f,{pids:{[l]:String(b.id).replace(/^p/,'')},parts:parts.length,part:localIndex,allLines:{[l]:parts}},l);
+ let pg={pids:{[l]:String(b.id).replace(/^p/,'')},parts:parts.length,part:localIndex,allLines:{[l]:parts}};
+ let range=f&&officialRange(f,pg,l),whole=false;
+ if(!range&&f){range=officialParagraphRange(f,pg,l);whole=!!range}
+ if(whole)toast('문장 경계가 확인되지 않아 공식 문단 전체를 재생합니다.');
  if(!(f?.blob||f?.src)||!range||range[1]<=range[0]){
   if(speakNarration(text,l,undefined,()=>narrationText($(scope+'.publication-sentence[data-key="'+bi+'-'+si+'"]'),l))){let btn=$(scope+'[data-action="pubListen"][data-bi="'+bi+'"][data-si="'+si+'"][data-lang="'+l+'"]');if(btn)btn.dataset.tts='true'}return;
  }
- let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>narrationText($(scope+'.publication-sentence[data-key="'+bi+'-'+si+'"]'),l),()=>playPublicationSentence(bi,si,l));
+ let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>whole?null:narrationText($(scope+'.publication-sentence[data-key="'+bi+'-'+si+'"]'),l),()=>playPublicationSentence(bi,si,l));
  let end=()=>{a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null};
  a.ontimeupdate=()=>{if(a.currentTime>=range[1])end()};a.onended=end;
  try{await a.play()}catch(e){end();toast('재생 실패 · '+e.message)}
@@ -2226,23 +2231,21 @@ async function audioEnergy(blob){
   return {step:step/sr,values};
  }catch{return null}finally{await ctx.close()}
 }
+function officialParagraphRange(f,g,lang){
+ let pid=g?.pids?.[lang],m=f?.markers?.find(x=>String(x.pid)===String(pid));
+ return m&&Number.isFinite(m.start)&&Number.isFinite(m.end)&&m.end>m.start?[m.start,m.end]:null;
+}
 function officialRange(f,g,lang){
- let pid=g?.pids?.[lang],m=f.markers?.find(x=>String(x.pid)===String(pid));if(!m||m.end<=m.start)return null;
- if(g.parts<=1)return [m.start,m.end];
- let aligned=f.alignedByPid?.[String(pid)]?.[g.part];
- if(aligned&&aligned[1]>aligned[0])return aligned;
- const lines=g.allLines?.[lang]||[],weights=lines.map(t=>Math.max(1,t.replace(/\s/g,'').length)),total=weights.reduce((a,b)=>a+b,0);
- if(!total)return [m.start,m.end];
- function boundary(part){
-  if(part<=0)return m.start;if(part>=weights.length)return m.end;
-  let frac=weights.slice(0,part).reduce((a,b)=>a+b,0)/total,target=m.start+(m.end-m.start)*frac;
-  let energy=f.energy;if(!energy)return target;
-  let radius=Math.min(.7,(m.end-m.start)/weights.length*.25),best=target,score=Infinity;
-  for(let t=Math.max(m.start+.02,target-radius);t<Math.min(m.end-.02,target+radius);t+=energy.step){
-   let e=energy.values[Math.floor(t/energy.step)]||0,v=e+Math.abs(t-target)*.008;if(v<score){score=v;best=t}
-  }return best;
- }
- return [boundary(g.part),boundary(g.part+1)];
+ let whole=officialParagraphRange(f,g,lang);if(!whole)return null;
+ if(g.parts<=1)return whole;
+ let r=f.verifiedByPid?.[String(g.pids[lang])]?.[g.part];
+ return r&&r[0]>=whole[0]&&r[1]<=whole[1]&&r[1]>r[0]?r:null;
+}
+function meetingPlaybackRange(f,g,lang){
+ let range=officialRange(f,g,lang);
+ if(range)return {range,whole:false};
+ let whole=officialParagraphRange(f,g,lang);
+ return whole?{range:whole,whole:true}:null;
 }
 
 async function downloadBibleAudio(book,chapter,lang,info){
