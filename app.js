@@ -399,10 +399,10 @@ function toggleSection(index){
 }
 function meeting(){
  let legacy=meetingLegacy(),data=dataset(),base=data?.results?.[prefs.native]||Object.values(data?.results||{})[0];
- if(!data&&state.page==='weekend'){
+ if(!data&&['weekday','weekend'].includes(state.page)){
   let url='https://wol.jw.org/ko/wol/meetings/r8/lp-ko/'+state.year+'/'+state.week;
-  return '<header class="official-watch-head" style="--banner:'+weekendBannerColor()+'"><div class="meeting-date-row watch-date-row"><div class="meeting-date-text"><div class="watch-date">'+esc(weekLabel(state.year,state.week))+'</div></div>'+meetingDateControls()+'</div></header>'+
-   '<section class="panel empty"><p>'+(state.syncing?'공식 자료를 가져오는 중입니다…':'이 주차의 공식 자료가 현재 웹 저장 자료에 없습니다.')+'</p><button class="secondary" data-action="sync" '+(state.syncing?'disabled':'')+'>다시 시도</button> <a href="'+url+'" target="_blank" rel="noopener">공식 집회 자료 보기 ↗</a></section>';
+  return (state.page==='weekday'?legacy.slice(0,legacy.indexOf('</header>')+9):'<header class="official-watch-head" style="--banner:'+weekendBannerColor()+'"><div class="meeting-date-row watch-date-row"><div class="meeting-date-text"><div class="watch-date">'+esc(weekLabel(state.year,state.week))+'</div></div>'+meetingDateControls()+'</div></header>')+
+   '<section class="panel empty"><p>'+(state.syncing?'공식 자료를 가져오는 중입니다…':'이 주의 집회 자료를 불러오지 못했습니다. 공식 집회 일정에서 자료가 있는지 확인해 주세요.')+'</p><button class="secondary" data-action="sync" '+(state.syncing?'disabled':'')+'>다시 시도</button> <a href="'+url+'" target="_blank" rel="noopener">공식 집회 자료 보기 ↗</a></section>';
  }
  if(!base?.layoutVersion||!base.header)return legacy;
  let h=base.header,day=state.page==='weekday',gs=groups(),blocks=base.blocks;
@@ -910,7 +910,7 @@ function catalogPage(){
  if(d)for(let i=1;i<d.trail.length;i++)crumbs+=' <span aria-hidden="true">›</span> <button class="smallbtn" data-action="catalogBack" data-depth="'+i+'">'+esc(d.trail[i])+'</button>';
  let rows=c.loading?'<p class="note">공식 목록을 가져오는 중입니다…</p>':c.error?'<p class="note">'+esc(({ko:'이 항목의 목록을 아직 저장하지 못했습니다.',en:'This listing is not saved yet.',ru:'Этот список ещё не сохранён.',zh:'此列表尚未保存。',ja:'この一覧はまだ保存されていません。'})[c.lang]||'목록을 가져오지 못했습니다.')+'</p><a class="secondary" href="'+esc(c.parentUrl||catalogRootUrl(c.lang))+'" target="_blank" rel="noopener">공식 목록 열기 ↗</a> <button class="secondary" data-action="catalogRetry">다시 가져오기</button>':d?.cards?.length?'<div class="catalog-grid">'+d.cards.map((r,i)=>'<button class="catalog-card" data-action="catalogOpen" data-index="'+i+'"><span><strong>'+esc(r.title)+'</strong>'+(r.subtitle?'<small>'+esc(r.subtitle)+'</small>':'')+'</span><span aria-hidden="true">›</span></button>').join('')+'</div>':d?.readable?catalogReaderBody():'<p class="note">표시할 항목이 없습니다.</p>';
 
- return pageHead(navLabel(12),'출판물을 선택하고 문장을 누르면 다른 언어가 펼쳐집니다.')+'<section class="panel"><div class="catalog-crumbs">'+crumbs+'</div>'+(d&&!c.loading?'<h2>'+esc(d.trail.at(-1)||navLabel(12))+'</h2>':'')+rows+'</section></div>';
+ return pageHead(navLabel(12),'출판물을 선택하고 문장을 누르면 다른 언어가 펼쳐집니다.')+'<section class="panel">'+(c.path.length?'<div class="catalog-crumbs">'+crumbs+'</div>':'')+(d&&!c.loading&&d.trail.length>1?'<h2>'+esc(d.trail.at(-1))+'</h2>':'')+rows+'</section></div>';
 }
 function catalogReaderBody(){
  let c=catalogView,p=c.reader;
@@ -1926,7 +1926,7 @@ document.addEventListener('click',async e=>{
  case 'dailyRetry':loadDaily(true);break;
  case 'dailyToday':state.dailyDate=localDateString(new Date());state.dailyExpanded=null;render();alignDateChange();loadDaily();break;
  case 'dailyFold':state.dailyExpanded=state.dailyExpanded===n?null:n;render();break;
- case 'illustrationListen':{let text=el.parentElement.querySelector('[data-text-lang]')?.textContent;if(text){stop();speakNarration(text,l)}break}
+ case 'illustrationListen':{let line=el.parentElement.querySelector('[data-text-lang]'),text=el.dataset.description||line?.textContent;if(text){stop();speakNarration(text,l,null,()=>line)}break}
  case 'dailyLineListen':{let text=state.dailyUnits?.[n]?.[l];if(text){stop();speakNarration(text,l)}break}
  case 'dailyListen':{let item=dailyData()[l];if(item){stop();speakNarration(item.theme+' '+item.paragraphs.join(' '),l)}break}
  case 'resetGlass':prefs.glassCustom={};save();render();break;
@@ -2020,14 +2020,6 @@ document.addEventListener('click',async e=>{
  case 'bibleRef':await refPopup(Number(el.dataset.book),Number(el.dataset.chapter),(el.dataset.verses||el.dataset.verse).split(',').map(Number),l);break;
  case 'publication':await publicationPopup(el.dataset.label,l);break;
  case 'dailyPub':await dailyPublicationPopup(l,Number(el.dataset.refIndex));break;
- case 'studyJump':{
-  let box=$('#overlay .study-reader'),scroll=box?.querySelector('.study-reader-scroll'),idx=Number(el.dataset.section);
-  if(scroll){let target=idx<0?null:box.querySelector('#pub-section-'+idx);
-   scroll.scrollTo({top:target?target.getBoundingClientRect().top-scroll.getBoundingClientRect().top+scroll.scrollTop-16:0,behavior:'smooth'});
-   box.querySelectorAll('.study-nav-link').forEach(b=>b.classList.toggle('is-current',b.dataset.section===el.dataset.section));
-   box.querySelector('.study-mobile-nav')?.removeAttribute('open');
-  }break
- }
  case 'printStudy':window.print();break;
  case 'expandPublication':{let box=$('#overlay .dialog');box?.classList.toggle('publication-full');el.setAttribute('aria-pressed',String(box?.classList.contains('publication-full')));el.textContent=box?.classList.contains('publication-full')?'창으로 보기':'전체 화면';break}
  case 'togglePub':togglePublicationSentence(Number(el.dataset.bi),Number(el.dataset.si));break;
@@ -2297,22 +2289,15 @@ function renderPublication(){
   let studyBullet=sectionHeading?.level===2 && /[?？]/.test(b.text) && !studyList;
   let answerKey='pub-answer:'+d.url+':'+(b.id||bi),question=p.chapterFull&&(b.role==='question'||/[?？](?:\s*\([^)]*\))?\s*$/.test(b.text));
   return '<div class="prose-paragraph '+(marked?'pub-focus':'')+(p.studyReader&&String(b.id)==='47'?' study-picture-caption':'')+(studyList?' study-numbered-question':'')+(studyBullet?' study-bullet-question':'')+(p.studyReader&&(b.role==='question'||/[?？]\s*$/.test(b.text))?' study-question':'')+'">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+
-   (question?'<textarea class="answer-box" aria-label="답변" placeholder="답을 적는 칸" data-answer="'+esc(answerKey)+'">'+esc(read('mr-answers',{})[answerKey]||'')+'</textarea>':'')+'</div>';
+   (question?'<textarea class="answer-box" aria-label="답변" data-answer="'+esc(answerKey)+'">'+esc(read('mr-answers',{})[answerKey]||'')+'</textarea>':'')+'</div>';
  }).join('');
  let catalogNotice=p.fromCatalog?'<p class="note">'+esc(Object.keys(p.docs).map(l=>names[l]||l).join(' · '))+(p.errors?.length?' · 대응 본문 미확인 '+esc(p.errors.map(l=>names[l]||l).join(', ')):'')+(Object.values(p.docs).some(x=>x.blocks.length!==d.blocks.length)?' · 문단 구조가 달라 일부 언어의 문장 연결을 표시할 수 없습니다.':'')+'</p>':'';
  if(p.studyReader){
-  let chapter=p.chapterLabel?.match(/\d+/)?.[0]||'',headings=d.blocks.map((b,i)=>({b,i})).filter(x=>x.b.kind==='heading'&&x.b.level===2);
-  let nav=
-   headings.map(({b,i})=>'<button type="button" class="study-nav-link" data-action="studyJump" data-section="'+i+'">'+esc(b.text)+'</button>').join('');
-  let officialUrl=d.printUrl||d.url;
-  dialog('<header class="study-reader-bar"><div class="study-toolbar"><button class="study-home" data-action="close" aria-label="닫고 돌아가기"><img src="'+(location.pathname.startsWith('/knowledge-helper')?'/knowledge-helper/':'/')+'app-icon.svg" alt=""></button>'+
-   '<div class="study-toolbar-links"><button data-action="nav" data-id="bible">'+icon('book')+' 성경</button><button data-action="nav" data-id="publications">'+icon('publications')+' 출판물</button><button data-action="nav" data-id="weekday">'+icon('person')+' 집회</button></div>'+
-   '<button class="study-close" data-action="close" aria-label="닫기">'+icon('close')+'</button></div>'+
-   '<div class="study-subtoolbar"><span>'+esc(p.chapterLabel||'회중 성서 연구')+'</span><strong>'+esc(d.title)+'</strong><a href="'+esc(officialUrl)+'" target="_blank" rel="noopener">공식 원문 ↗</a></div></header>' +
-   '<div class="study-reader-layout"><aside class="study-reader-sidebar"><div class="study-sidebar-title">'+esc(d.title)+'<small>'+esc(chapter==='23'&&p.lang==='ko'?'용기 있게 하느님과 함께 걸으십시오':p.chapterLabel||'회중 성서 연구')+'</small></div><div class="study-sidebar-caption">소제목</div><nav aria-label="소제목">'+nav+'</nav></aside>'+
+  let chapter=p.chapterLabel?.match(/\d+/)?.[0]||'';
+  dialog('<header class="study-reader-bar"><button type="button" class="study-close" data-action="close" aria-label="닫기">'+icon('close')+'</button></header>'+
+   '<div class="study-reader-layout">'+
    '<div class="study-reader-scroll"><div class="study-reader-banner" aria-hidden="true"></div>'+
    '<div class="study-chapter-line"><span>'+esc(d.chapterHeading||(chapter==='23'&&p.lang==='ko'?'23 다윗':chapter?chapter+'장':'회중 성서 연구'))+'</span><span>'+esc(d.pageLabel||(chapter==='23'?'110':''))+'</span></div>'+
-   '<details class="study-mobile-nav"><summary>소제목 보기</summary><nav aria-label="소제목">'+nav+'</nav></details>'+
    '<article class="publication-body study-reader-body"><h1>'+esc(d.title)+'</h1>'+
    '<div class="study-print-row"><button class="study-print-button" data-action="printStudy"><span class="study-print-preview" aria-hidden="true">'+icon('book')+'</span> 인쇄판</button>'+
    '</div>'+body+'</article></div></div>');
@@ -2345,9 +2330,12 @@ async function togglePublicationImage(button){
   let doc=p.docs[l];if(!doc)continue;
   let b=doc.blocks.find(x=>x.kind==='image'&&x.src?.match(/\/([^/?]+)(?:\?|$)/)?.[1]===key);
   let description=index[doc.url]?.[key]||b?.alt||b?.caption||'';
-  if(description)lines.push('<div class="publication-image-language" lang="'+esc(l)+'"><strong>'+esc(names[l]||l)+'</strong><span>'+esc(description)+'</span></div>');
+  if(description)lines.push('<div class="publication-image-language" lang="'+esc(l)+'"><strong>'+esc(names[l]||l)+'</strong>'+
+   '<div class="illustration-language"><button type="button" class="language-listen" data-tts="true" data-action="illustrationListen" data-lang="'+esc(l)+'" data-description="'+esc(description)+'" aria-label="'+esc(names[l]||l)+' 설명 듣기">'+speakerGlyph()+'</button>'+
+   '<span data-text-lang="'+esc(l)+'">'+renderWords(description,l)+'</span></div></div>');
  }
  panel.innerHTML=lines.join('')||'<span>공식 삽화 설명이 없습니다.</span>';
+ scheduleInlineGloss();
 }
 let studyAudioIndex;
 function loadStudyAudioIndex(){
@@ -2530,6 +2518,8 @@ async function autoLoad(kind,y,w){
  if(cache[k]&&order().every(l=>cache[k].results?.[l])){hydrateReferences(kind,y,w);return;}
  if(attemptedSync.has(k)||state.syncing)return;
  attemptedSync.add(k);await syncData(kind,y,w);
+ // Follow the latest selection if the user moved again during the request.
+ if(key()!==k)autoLoad(state.page,state.year,state.week);
 }
 
 if('speechSynthesis'in window){
