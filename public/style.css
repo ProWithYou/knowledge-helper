@@ -1308,3 +1308,21 @@ body.dark .navlabel{color:#c0c4dc}
 .listen-options.touch-open .listen-options-panel{
  transform:translate(var(--listen-shift,0px),-50%) scaleX(1)
 }
+@media(max-width:560px){
+ .sidebar,.dark .sidebar{align-items:center}
+ .nav-glass{
+  justify-content:flex-start!important;
+  padding-right:54px;
+  scroll-padding-right:54px;
+ }
+ .nav-playback-separate{
+  position:absolute;right:4px;top:50%;bottom:auto;
+  width:46px;max-width:none;margin:0;padding:0;
+  border:0;background:transparent;box-shadow:none;
+  transform:translateY(-50%);z-index:2;
+ }
+ .nav-playback-separate .nav-play-button{
+  width:44px;height:44px;min-width:0;padding:5px
+ }
+ .nav-playback-separate .nav-play-location{display:none}
+}
