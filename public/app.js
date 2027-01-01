@@ -1975,6 +1975,7 @@ document.addEventListener('click',async e=>{
  case 'printStudy':window.print();break;
  case 'expandPublication':{let box=$('#overlay .dialog');box?.classList.toggle('publication-full');el.setAttribute('aria-pressed',String(box?.classList.contains('publication-full')));el.textContent=box?.classList.contains('publication-full')?'창으로 보기':'전체 화면';break}
  case 'togglePub':togglePublicationSentence(Number(el.dataset.bi),Number(el.dataset.si));break;
+ case 'publicationImage':await togglePublicationImage(el);break;
  case 'pubListen':await playPublicationSentence(Number(el.dataset.bi),Number(el.dataset.si),l);break;
  case 'refPlay':await playRefAudio(Number(el.dataset.book),Number(el.dataset.chapter),Number(el.dataset.verse),l);break;
  case 'refFile':await connectRefAudio(Number(el.dataset.book),Number(el.dataset.chapter),l);break;
@@ -2217,21 +2218,21 @@ function renderPublication(){
    let b=d.blocks[i];
    if(b.kind==='image'){
     let src='';try{let u=new URL(b.src,'https://wol.jw.org');if(u.protocol==='https:'&&u.hostname==='wol.jw.org'&&/^\/[a-zA-Z-]+\/wol\/mp\//.test(u.pathname))src=u.href}catch{}
-    row={src,alt:b.alt||'',parts:[]};rows.push(row);
+    row={src,alt:b.alt||'',bi:i,parts:[]};rows.push(row);
    }else{
     if(!row){row={src:'',alt:'',parts:[]};rows.push(row)}
     row.parts.push(publicationParts(i).map((_,si)=>publicationSentence(i,si)).join(' '));
    }
   }
   return '<section class="study-related" id="pub-section-'+start+'"><h3>'+renderWords(heading.text,p.lang)+'</h3>'+
-   rows.map(r=>'<div class="study-related-row">'+(r.src?'<img loading="lazy" src="'+esc(r.src)+'" alt="'+esc(r.alt)+'">':'')+
+   rows.map(r=>'<div class="study-related-row">'+(r.src?'<button type="button" class="publication-image-toggle" data-action="publicationImage" data-bi="'+r.bi+'" aria-expanded="false" aria-label="삽화 설명 보기"><img loading="lazy" src="'+esc(r.src)+'" alt="'+esc(r.alt)+'"></button>':'')+
     '<div>'+r.parts.map(x=>'<div>'+x+'</div>').join('')+'</div></div>').join('')+'</section>';
  }
  let body=d.blocks.map((b,bi)=>{
   if(relatedIndex>=0&&bi>=relatedIndex)return bi===relatedIndex?relatedSection(bi):'';
   if(b.kind==='image'){
    let src;try{let u=new URL(b.src,'https://wol.jw.org');if(u.protocol!=='https:'||u.hostname!=='wol.jw.org'||!/^\/[a-zA-Z-]+\/wol\/mp\//.test(u.pathname))return '';src=u.href}catch{return ''}
-   return '<figure class="publication-illustration"><a href="'+esc(src)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(src)+'" alt="'+esc(b.alt||'출판물 삽화')+'"></a></figure>';
+   return '<figure class="publication-illustration"><button type="button" class="publication-image-toggle" data-action="publicationImage" data-bi="'+bi+'" aria-expanded="false" aria-label="삽화 설명 보기"><img loading="lazy" src="'+esc(src)+'" alt="'+esc(b.alt||'출판물 삽화')+'"></button></figure>';
   }
   if(b.kind==='heading')return '<h3 class="prose-heading '+(p.studyReader?'study-heading-level-'+b.level:'')+'" id="pub-section-'+bi+'">'+renderWords(b.text,p.lang)+'</h3>';
   let marked=num&&new RegExp('^'+num+'(?:[ .]|$)').test(b.text);
@@ -2266,6 +2267,31 @@ function renderPublication(){
  $('#overlay .dialog')?.classList.add('publication-dialog');
  if(p.chapterFull){$('#overlay .dialog')?.classList.add('publication-full');let btn=$('#overlay [data-action=expandPublication]');if(btn){btn.textContent='창으로 보기';btn.setAttribute('aria-pressed','true')}}
  $('#overlay .pub-focus')?.scrollIntoView({block:'nearest'});
+}
+let studyImageIndex;
+function loadStudyImageIndex(){
+ if(!studyImageIndex)studyImageIndex=fetch(new URL('study-image-descriptions.json',document.baseURI))
+  .then(r=>r.ok?r.json():{}).catch(()=>({}));
+ return studyImageIndex;
+}
+async function togglePublicationImage(button){
+ let p=state.pubView,host=button.closest('.publication-illustration,.study-related-row');
+ if(!p||!host)return;
+ let panel=host.querySelector('.publication-image-description');
+ if(panel){panel.remove();button.setAttribute('aria-expanded','false');return}
+ panel=document.createElement('div');panel.className='publication-image-description';
+ panel.textContent='삽화 설명을 불러오는 중입니다.';host.append(panel);button.setAttribute('aria-expanded','true');
+ let index=await loadStudyImageIndex();
+ if(!panel.isConnected||state.pubView!==p)return;
+ let base=p.docs[p.lang]?.blocks[Number(button.dataset.bi)],key=base?.src?.match(/\/([^/?]+)(?:\?|$)/)?.[1];
+ let langs=[p.lang,...order().filter(l=>l!==p.lang&&p.docs[l])],lines=[];
+ for(let l of langs){
+  let doc=p.docs[l];if(!doc)continue;
+  let b=doc.blocks.find(x=>x.kind==='image'&&x.src?.match(/\/([^/?]+)(?:\?|$)/)?.[1]===key);
+  let description=index[doc.url]?.[key]||b?.alt||b?.caption||'';
+  if(description)lines.push('<div class="publication-image-language" lang="'+esc(l)+'"><strong>'+esc(names[l]||l)+'</strong><span>'+esc(description)+'</span></div>');
+ }
+ panel.innerHTML=lines.join('')||'<span>공식 삽화 설명이 없습니다.</span>';
 }
 let studyAudioIndex;
 function loadStudyAudioIndex(){

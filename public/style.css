@@ -1734,3 +1734,22 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .navitem:focus-visible .weekday-podium{stroke:var(--hover-ink,#5149b3)!important}
 .nav-glass .navitem:focus-visible .section-art,
 .nav-glass .navitem:focus-visible .section-art *{fill:var(--hover-ink,#5149b3)!important}
+
+.publication-image-toggle{
+ display:block;padding:0;border:0;background:transparent;cursor:pointer;
+ max-width:100%;text-align:left
+}
+.publication-illustration .publication-image-toggle{width:100%}
+.publication-image-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.publication-image-description{
+ margin:10px 0 0;padding:12px 16px;border-left:3px solid var(--accent);
+ background:var(--soft,#e9e8f5);color:var(--ink);font-size:15px;
+ line-height:1.55;white-space:normal;box-sizing:border-box
+}
+.publication-image-language + .publication-image-language{
+ margin-top:10px;padding-top:10px;border-top:1px solid var(--line)
+}
+.publication-image-language strong{display:block;color:var(--accent);font-size:13px;margin-bottom:3px}
+.study-related-row{flex-wrap:wrap}
+.study-related-row .publication-image-description{flex:0 0 100%}
+.study-related-row .publication-image-toggle{flex:none}
