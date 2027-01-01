@@ -1832,3 +1832,21 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .navitem[data-id="weekday"]:is(.active,:hover,:focus-visible) .weekday-next-symbol .section-art{
  color:var(--hover-ink,#5149b3)!important
 }
+
+/* Use the section's own color for its navigation symbol in every state. */
+.nav-glass .navitem[data-id="weekday"][data-nav-icon="gem"]{--section-icon-ink:#3c7f8b}
+.nav-glass .navitem[data-id="weekday"][data-nav-icon="wheat"]{--section-icon-ink:#d68f00}
+.nav-glass .navitem[data-id="weekday"][data-nav-icon="sheep"]{--section-icon-ink:#942926}
+.nav-glass .navitem[data-id="weekday"][data-nav-icon="gem"],
+.nav-glass .navitem[data-id="weekday"][data-nav-icon="wheat"],
+.nav-glass .navitem[data-id="weekday"][data-nav-icon="sheep"]{
+ --hover-ink:var(--section-icon-ink);
+}
+.nav-glass .navitem[data-id="weekday"][data-nav-icon] .weekday-nav-mark.is-section .weekday-next-symbol,
+.nav-glass .navitem[data-id="weekday"][data-nav-icon] .weekday-nav-mark.is-section .weekday-next-symbol .section-art{
+ color:var(--section-icon-ink,var(--hover-ink,#5149b3))!important
+}
+.nav-glass .navitem[data-id="weekday"][data-nav-icon] .weekday-nav-mark.is-section .section-art,
+.nav-glass .navitem[data-id="weekday"][data-nav-icon] .weekday-nav-mark.is-section .section-art *{
+ fill:var(--section-icon-ink,var(--hover-ink,#5149b3))!important;stroke:none!important
+}
