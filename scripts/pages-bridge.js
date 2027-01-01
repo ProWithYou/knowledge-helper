@@ -12,8 +12,8 @@
   if(route==='/api/bible')return {book:b.book,chapter:b.chapter,languages:b.languages,versions:b.versions||{}};
   return b;
  };
- const signIndex=original(base+'sign-chapters.json').then(r=>r.json()).catch(()=>({}));
- const signTimings=original(base+'sign-timings.json').then(r=>r.json()).catch(()=>({}));
+ const signIndex=original(base+'sign-chapters.json?v=9').then(r=>r.json()).catch(()=>({}));
+ const signTimings=original(base+'sign-timings.json?v=9').then(r=>r.json()).catch(()=>({}));
  window.pagesSignChapter=async(lang,book,chapter)=>{
   let index=await signIndex,entry=index[lang]?.[book]?.[chapter];
   if(!entry)return null;
