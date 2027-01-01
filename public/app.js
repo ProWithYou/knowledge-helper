@@ -938,7 +938,15 @@ function catalogPage(){
   const item=current?'<span aria-current="page">'+esc(label)+'</span>':'<button type="button" data-action="catalogBack" data-depth="'+i+'">'+esc(label)+'</button>';
   return '<span class="catalog-step">'+(i?'<span aria-hidden="true">›</span>':'')+item+'</span>';
  }).join('');
- let rows=c.loading?'<p class="note">공식 목록을 가져오는 중입니다…</p>':c.error?'<p class="note">'+esc(({ko:'이 항목의 목록을 아직 저장하지 못했습니다.',en:'This listing is not saved yet.',ru:'Этот список ещё не сохранён.',zh:'此列表尚未保存。',ja:'この一覧はまだ保存されていません。'})[c.lang]||'목록을 가져오지 못했습니다.')+'</p><a class="secondary" href="'+esc(c.parentUrl||catalogRootUrl(c.lang))+'" target="_blank" rel="noopener">공식 목록 열기 ↗</a> <button class="secondary" data-action="catalogRetry">다시 가져오기</button>':d?.cards?.length?'<div class="catalog-grid">'+d.cards.map((r,i)=>'<button class="catalog-card" data-action="catalogOpen" data-index="'+i+'"><span><strong>'+esc(r.title)+'</strong>'+(r.subtitle?'<small>'+esc(r.subtitle)+'</small>':'')+'</span><span aria-hidden="true">›</span></button>').join('')+'</div>':d?.readable?catalogReaderBody():'<p class="note">표시할 항목이 없습니다.</p>';
+ function card(r,i){
+  const title='<span><strong>'+esc(r.title)+'</strong>'+(r.subtitle?'<small>'+esc(r.subtitle)+'</small>':'')+'</span>';
+  if(r.external&&r.url?.startsWith('https://wol.jw.org/'))return '<a class="catalog-card" href="'+esc(r.url)+'" title="공식 페이지 열기">'+title+'<span aria-hidden="true">↗</span></a>';
+  return '<button class="catalog-card" data-action="catalogOpen" data-index="'+i+'">'+title+'<span aria-hidden="true">›</span></button>';
+ }
+ const rows=c.loading?'<p class="note">공식 목록을 가져오는 중입니다…</p>':
+  c.error?'<a class="secondary" href="'+esc(c.parentUrl||catalogRootUrl(c.lang))+'">공식 페이지 열기 ↗</a> <button class="secondary" data-action="catalogRetry">다시 가져오기</button>':
+  d?.cards?.length?'<div class="catalog-grid">'+d.cards.map(card).join('')+'</div>':
+  d?.readable?catalogReaderBody():'<a class="secondary" href="'+esc(d?.url||catalogRootUrl(c.lang))+'">공식 페이지 열기 ↗</a>';
 
  return '<div class="contentpage"><nav aria-label="출판물 경로"><h1 class="pageheading catalog-crumbs">'+crumbs+'</h1></nav><section class="panel">'+rows+'</section></div>';
 }
@@ -948,8 +956,9 @@ function catalogReaderBody(){
  if(!p)return '<p class="note">본문을 가져오는 중입니다…</p>';
  state.pubView=p;
  let d=p.docs[p.lang];if(!d)return '';
- let body=d.blocks.map((b,bi)=>b.kind==='heading'?'<h3 class="prose-heading">'+renderWords(b.text,p.lang)+'</h3>':'<div class="prose-paragraph">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+'</div>').join('');
- return '<article class="catalog-reader publication-body">'+body+'</article>';
+ let body=d.blocks.map((b,bi)=>b.kind==='image'&&b.src?.startsWith('/')?
+  '<figure class="publication-illustration"><button type="button" class="publication-image-toggle" data-action="publicationImage" data-bi="'+bi+'" aria-expanded="false" aria-label="삽화 설명 보기"><img loading="lazy" src="https://wol.jw.org'+esc(b.src)+'" alt="'+esc(b.alt||'')+'"></button></figure>':b.kind==='heading'?'<h3 class="prose-heading">'+renderWords(b.text,p.lang)+'</h3>':'<div class="prose-paragraph">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+'</div>').join('');
+ return '<a class="sourceLink" href="'+esc(d.url)+'">공식 원문 ↗</a><article class="catalog-reader publication-body">'+body+'</article>';
 }
 function catalogRootUrl(l){
  let root=catalogRoots[l]?.url;if(root)return root;
@@ -962,13 +971,14 @@ async function loadCatalog(){
  let request=++c.request,lang=c.lang,path=[...c.path],key='catalog:'+lang+':'+path.join('.');
  c.loading=true;c.error='';c.data=null;c.reader=null;c.readerError='';if(state.page==='publications')render();
  try{
-  let d=path.length===0?catalogRoots[lang]||cache[key]:cache[key];
-  if(!d){let r=await fetch('/api/catalog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,path})});d=await r.json();if(!r.ok)throw Error(d.error);cache[key]=d;saveCache()}
+  let d=window.pagesAudioLinks?null:(path.length===0?catalogRoots[lang]||cache[key]:cache[key]);
+  if(!d){let r=await fetch('/api/catalog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,path})});d=await r.json();if(!r.ok)throw Error(d.error);if(!window.pagesAudioLinks){cache[key]=d;saveCache()}}
   if(request!==c.request)return;c.data=d;
+  if(d.docs)c.reader={docs:d.docs,inline:true,fromCatalog:true,lang};
   if(d.trail?.length===path.length+1)c.labels=d.trail.slice(1);
  }catch(e){if(request===c.request)c.error=e.message||'목록을 가져오지 못했습니다.'}
  finally{if(request===c.request){c.loading=false;if(state.page==='publications')render()}}
- if(request===c.request&&c.data?.readable)await readCatalog(request);
+ if(request===c.request&&c.data?.readable&&!c.reader)await readCatalog(request);
 }
 async function readCatalog(request){
  let c=catalogView,lang=c.lang,path=[...c.path],langs=[...new Set([lang,...order()])],key='catalog-read:'+lang+':'+path.join('.')+':'+langs.join(',');
@@ -1933,7 +1943,7 @@ document.addEventListener('click',async e=>{
  case 'reloadWeekendReview':await ensureWeekendReview(true);break;
  case 'stopPlayback':stop();render();break;
  case 'catalogLanguage':catalogView.lang=l;catalogView.labels=[];catalogView.path=[];catalogView.parentUrl='';await loadCatalog();window.scrollTo(0,0);break;
- case 'catalogOpen':catalogView.parentUrl=catalogView.data?.url||catalogView.parentUrl;catalogView.labels.push(catalogView.data.cards[Number(el.dataset.index)].title);catalogView.path.push(Number(el.dataset.index));await loadCatalog();animatePublicationsNavigation();window.scrollTo(0,0);break;
+ case 'catalogOpen':catalogView.parentUrl=catalogView.data.cards[Number(el.dataset.index)].url||catalogView.data.url;catalogView.labels.push(catalogView.data.cards[Number(el.dataset.index)].title);catalogView.path.push(Number(el.dataset.index));await loadCatalog();animatePublicationsNavigation();window.scrollTo(0,0);break;
  case 'catalogBack':catalogView.labels.length=Number(el.dataset.depth);catalogView.path=catalogView.path.slice(0,Number(el.dataset.depth));await loadCatalog();animatePublicationsNavigation(true);window.scrollTo(0,0);break;
  case 'catalogRetry':await loadCatalog();break;
  

@@ -2,22 +2,30 @@ module.exports=({get,parse,walk,txt,langs,regions,siteLang,blocks})=>{
  const cache=new Map();
  function root(lang){if(!langs[lang])throw Error('지원하지 않는 언어입니다.');return 'https://wol.jw.org/'+(siteLang[lang]||lang)+'/wol/lv/'+regions[lang]+'/'+langs[lang]+'/0'}
  function valid(url,lang){
-  try{let u=new URL(url);return u.origin==='https://wol.jw.org'&&u.pathname.startsWith(new URL(root(lang)).pathname.split('/wol/')[0]+'/wol/')&&/\/wol\/(?:lv|publication|d)\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9/-]+$/i.test(u.pathname)}catch{return false}
+  try{let u=new URL(url);return u.origin==='https://wol.jw.org'&&u.pathname.startsWith(new URL(root(lang)).pathname.split('/wol/')[0]+'/wol/')&&/\/wol\/(?:lv|publication|d|binav|b)\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9/-]+$/i.test(u.pathname)}catch{return false}
  }
  function has(n,c){return (n.attrs.class||'').split(/\s+/).includes(c)}
  async function page(url,lang){
   if(!valid(url,lang))throw Error('공식 출판물 주소 오류');
   let key=lang+':'+url;
   if(!cache.has(key))cache.set(key,(async()=>{
-   let html=await get(url),tree=parse(html),cards=walk(tree,n=>n.tag==='a'&&has(n,'cardContainer')).map(n=>{
+   let html=await get(url),tree=parse(html);
+   const article=walk(tree,n=>n.tag==='article'&&n.attrs.id==='article')[0];
+   if(!article)throw Error('목록을 확인할 수 없습니다.');
+   const directory=!url.includes('/wol/d/')&&!url.includes('/wol/b/');
+   const seen=new Set();
+   const cards=directory?walk(article,n=>n.tag==='a'&&!has(n,'backNav')&&n.attrs.href).map(n=>{
     let href;try{href=new URL(n.attrs.href,url).href}catch{return null}
-    if(!valid(href,lang)||href.split('#')[0]===url.split('#')[0])return null;
+    if(!valid(href,lang)||href.split('#')[0]===url.split('#')[0]||seen.has(href))return null;
+    if(url.includes('/wol/lv/')&&!has(n,'cardContainer'))return null;
     let title=walk(n,x=>has(x,'cardLine1'))[0],sub=walk(n,x=>has(x,'cardLine2'))[0];
-    if(!title||!txt(title))return null;
+    title=title||walk(n,x=>has(x,'title'))[0]||n;
+    if(!txt(title))return null;
+    seen.add(href);
     return {title:txt(title),subtitle:sub?txt(sub):'',url:href,kind:new URL(href).pathname.split('/wol/')[1].split('/')[0]};
-   }).filter(Boolean);
+   }).filter(Boolean):[];
    let title=txt(walk(tree,n=>n.tag==='title')[0]||{tag:'',children:[]}).split(' — ')[0];
-   return {url,title,cards,html};
+   return {url,title,cards,html:cards.length?null:html};
   })().catch(e=>{cache.delete(key);throw e}));
   return cache.get(key);
  }
@@ -38,7 +46,7 @@ module.exports=({get,parse,walk,txt,langs,regions,siteLang,blocks})=>{
  }
  async function browse(lang,path){
   let p=await resolve(lang,path);
-  return {title:p.title,trail:p.trail.map(x=>x.title),cards:p.cards.map(({title,subtitle,kind})=>({title,subtitle,kind})),readable:!p.cards.length&&/\/wol\/(?:d|publication)\//.test(p.url),url:p.url};
+  return {title:p.title,trail:p.trail.map(x=>x.title),cards:p.cards,readable:!p.cards.length&&/\/wol\/d\//.test(p.url),url:p.url};
  }
  async function equivalent(base,lang){
   let p=await page(root(lang),lang);

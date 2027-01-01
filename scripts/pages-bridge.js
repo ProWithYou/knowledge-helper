@@ -3,7 +3,7 @@
  const original=window.fetch.bind(window),base='/knowledge-helper/';
  window.pagesAudioLinks=original(base+'audio-links.json').then(r=>r.json()).catch(()=>({}));
  const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
- const catalogIndex=original(base+'catalog-index.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+ const catalogIndex=original(base+'catalog-index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
  const error=()=>new Response(JSON.stringify({error:'이 자료는 웹 버전에 아직 저장되지 않았습니다. 로컬 앱에서 열어 주세요.'}),{status:503,headers:{'Content-Type':'application/json'}});
  const canonical=(route,b)=>{
   if(route==='/api/daily')return {date:b.date,lang:b.lang};
@@ -115,8 +115,17 @@
    }
   }
   if(route==='/api/catalog'){
-   let index=await catalogIndex,id=index[JSON.stringify([body.lang,body.path||[]])];
-   if(id){let r=await original(base+'pages-data/'+id+'.json',{cache:'no-cache'});if(r.ok)return r}
+   const index=await catalogIndex,path=body.path||[],id=index[JSON.stringify([body.lang,path])];
+   if(!id)return error();
+   const r=await original(base+'pages-data/'+id+'.json',{cache:'no-cache'});
+   if(!r.ok)return error();
+   const data=await r.json();
+   if(data.docs){
+    const doc=data.docs[body.lang];if(!doc)return error();
+    return Response.json({url:doc.url,title:doc.title,readable:true,cards:[],docs:data.docs});
+   }
+   data.cards.forEach((card,i)=>{card.external=!index[JSON.stringify([body.lang,[...path,i]])]});
+   return Response.json(data);
   }
   let id=await hash(route+'\n'+JSON.stringify(canonical(route,body)));
   let r=await original(base+'pages-data/'+id+'.json',{cache:'no-store'});return r.ok?r:error();
