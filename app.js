@@ -330,7 +330,26 @@ function meetingHeadingContent(data,index,baseText,baseLang){
  if(!lines[base])lines[base]=baseText;
  let open=state.expandedSection===index;
  return '<span class="header-base section-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleSection" data-n="'+index+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+
- (open?'<span class="header-translations">'+Object.keys(lines).map(l=>'<span class="header-translation"><button class="language-listen" data-tts="true" data-action="sectionListen" data-n="'+index+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 제목 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>':'');
+ (open?'<span class="header-translations">'+Object.keys(lines).map(l=>'<span class="header-translation"><button class="language-listen" data-action="sectionListen" data-n="'+index+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 제목 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>':'');
+}
+async function playMeetingHeading(index,lang){
+ const d=dataset()?.results?.[lang],heading=d?.blocks?.filter(b=>b.kind==='heading')[index],info=d?.audio;
+ if(!heading||!info){toast('이 제목의 공식 낭독 정보가 없습니다.');return}
+ const marker=info.markers?.find(m=>String(m.pid)===String(heading.id).replace(/^p/,''));
+ if(!marker||marker.end<=marker.start){toast('이 제목의 낭독 구간을 찾지 못했습니다.');return}
+ stop();let token=playToken;
+ try{
+  let file=await downloadNarration(state.page,state.year,state.week,lang,info);
+  if(token!==playToken)return;
+  let a=new Audio(file.src||URL.createObjectURL(file.blob));player=a;a.playbackRate=prefs.rate;
+  const el=document.querySelector('.section-base[data-n="'+index+'"]');
+  const finish=()=>{a.pause();clearNarrationUnderline(a);if(a.src.startsWith('blob:'))URL.revokeObjectURL(a.src);if(player===a)player=null};
+  a.onloadedmetadata=()=>{a.currentTime=marker.start};
+  a.ontimeupdate=()=>{if(a.currentTime>=marker.end)finish()};
+  a.onended=finish;a.onerror=()=>{finish();toast('공식 낭독을 재생하지 못했습니다.')};
+  trackNarrationUnderline(a,marker.start,marker.end,()=>el,()=>playMeetingHeading(index,lang));
+  await a.play();
+ }catch(e){if(token===playToken){stop();toast('공식 낭독 연결 실패 · '+e.message)}}
 }
 function toggleSection(index){
  let el=document.querySelector('.section-base[data-n="'+index+'"]'),top=el?.getBoundingClientRect().top;
@@ -1700,7 +1719,7 @@ document.addEventListener('click',async e=>{
  case 'toggleRef':toggleRef(el.closest('.ref-fold'));break;
  case 'toggleHeader':toggleHeader(el.dataset.field);break;
  case 'toggleSection':toggleSection(n);break;
- case 'sectionListen':{let text=meetingHeadingLines(dataset(),n)[l];if(text){stop();speakNarration(text,l)}break}
+ case 'sectionListen':await playMeetingHeading(n,l);break
  case 'headerListen':{
   let data=dataset(),text=data?.results?.[l]?.header?.[el.dataset.field]||(el.dataset.field==='title'?data?.results?.[l]?.title:'');
   if(text){stop();speakNarration(text,l)}break;
