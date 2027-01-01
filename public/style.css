@@ -1243,3 +1243,7 @@ body.dark .navlabel{color:#c0c4dc}
  .nav-glass{justify-content:flex-end;justify-content:safe flex-end}
  .sidebar,.dark .sidebar{top:calc(env(safe-area-inset-top,0px) + 5px)}
 }
+@media(max-width:560px){
+ .nav-glass .navitem[data-id="weekday"] .weekday-podium{opacity:1!important}
+ .nav-glass .navitem[data-id="weekday"] .weekday-next-symbol{display:none!important}
+}
