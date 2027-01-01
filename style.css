@@ -1527,3 +1527,31 @@ body.dark .navlabel{color:#c0c4dc}
   display:grid!important; opacity:1!important; visibility:visible!important; transform:none!important;
  }
 }
+
+/* Align the home icon, navigation and playback to the same mobile center line. */
+@media (max-width:560px) {
+ .shell .sidebar,.shell .sidebar.dark {
+  align-items:center!important;
+ }
+ .shell .sidebar > .home-brand,
+ .shell .sidebar > .nav-glass,
+ .shell .sidebar > .nav-playback-separate {
+  align-self:center!important;
+  margin-block:0!important;
+  inset-block:auto!important;
+  transform:none!important;
+  box-sizing:border-box;
+ }
+ .shell .sidebar > .home-brand,
+ .shell .sidebar > .nav-glass,
+ .shell .sidebar > .nav-playback-separate {
+  height:54px!important;
+ }
+ .shell .sidebar > .nav-glass {
+  align-items:center!important;
+ }
+ .shell .sidebar .nav-glass > .navitem {
+  align-items:center!important;
+  align-self:center!important;
+ }
+}
