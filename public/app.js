@@ -516,6 +516,7 @@ function meetingTranslations(g,i,lines){
 }
 async function loadMeetingSign(row){
  let area=row?.querySelector('.sign-translation-result');if(!area||!row.isConnected)return;
+ let request=Symbol();row.signRequest=request;
  let lang=row.dataset.signLang,doc=row.dataset.signDoc,pid=row.dataset.signPid;
  if(!doc){area.textContent='이 문장에 대응하는 공식 수어 영상을 확인하지 못했습니다.';return}
  area.textContent='공식 수어 영상 확인 중…';
@@ -525,13 +526,19 @@ async function loadMeetingSign(row){
   if(window.pagesMeetingSign)info=await window.pagesMeetingSign(lang,doc,pid);
   else {let r=await fetch('/api/sign-doc?'+q);if(!r.ok)throw Error();info=await r.json()}
   if(!info?.url)throw Error();
-  if(!row.isConnected)return;
-  let v=document.createElement('video');v.controls=true;v.playsInline=true;v.muted=true;v.className='sign-video';v.src=info.url||('/api/sign-doc-video?'+q);
-  v.addEventListener('loadedmetadata',()=>{if(Number.isFinite(info.start))v.currentTime=info.start;v.play().catch(()=>{})},{once:true});
+  if(!row.isConnected||row.signRequest!==request)return;
+  let v=document.createElement('video');v.controls=true;v.playsInline=true;v.muted=true;v.defaultMuted=true;v.className='sign-video';
+  const play=()=>{v.play().catch(()=>{ /* Controls allow manual playback if autoplay is blocked. */ })};
+  v.addEventListener('loadedmetadata',()=>{
+   if(Number.isFinite(info.start)&&info.start>0){
+    v.addEventListener('seeked',play,{once:true});v.currentTime=info.start;
+   }else play();
+  },{once:true});
   if(Number.isFinite(info.end))v.addEventListener('timeupdate',()=>{if(v.currentTime>=info.end)v.pause()});
-  area.replaceChildren(v);
+  v.addEventListener('error',()=>{if(area.isConnected)area.textContent='수어 영상을 재생하지 못했습니다.'},{once:true});
+  area.replaceChildren(v);v.src=info.url;
   if(!info.timed){let note=document.createElement('small');note.textContent='출판물 전체 영상 · 문장별 시간 정보 없음';area.prepend(note)}
- }catch{if(row.isConnected)area.textContent='이 문장에 대응하는 공식 수어 영상을 확인하지 못했습니다.'}
+ }catch{if(row.isConnected&&row.signRequest===request)area.textContent='이 문장에 대응하는 공식 수어 영상을 확인하지 못했습니다.'}
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-meeting-sign]');if(b)loadMeetingSign(b.closest('.sign-translation'))});
 function sentenceCard(g,i){
@@ -545,7 +552,9 @@ function sentenceCard(g,i){
 function toggleMeeting(i){
  let el=document.getElementById('sentence-'+i),top=el?.getBoundingClientRect().top;
  state.expandedSection=null;state.expandedHeader=null;state.expandedMeeting=state.expandedMeeting===i?null:i;render();
- if(state.expandedMeeting===i){let row=document.querySelector('#sentence-'+i+' .sign-translation');if(row)loadMeetingSign(row)}
+ if(state.expandedMeeting===i){
+  document.querySelectorAll('#sentence-'+i+' .sign-translation').forEach(row=>loadMeetingSign(row));
+ }
  let next=document.getElementById('sentence-'+i);if(next&&top!=null)window.scrollBy(0,next.getBoundingClientRect().top-top);
 }
 let publicationsTurnFrame=0;

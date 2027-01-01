@@ -1880,3 +1880,21 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .navitem:is(.active,:hover,:focus-visible) > .publications-nav-icon:not(.flipping):not(.has-stack) > *{
  visibility:hidden;
 }
+
+/* Each sign language has its own player below the sentence. */
+.sign-translation.prose-translation{
+ display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:10px 0;
+}
+.sign-translation-result{display:block;width:100%;min-width:0}
+.sign-translation-result .sign-video{display:block;width:min(100%,720px);height:auto}
+.sign-translation-result small{display:block;color:var(--muted)}
+/* The opening midweek symbol uses purple. */
+.nav-glass .navitem[data-id="weekday"]:has(.is-podium){--hover-ink:#5854c8}
+.nav-glass .navitem[data-id="weekday"] .is-podium .weekday-podium,
+.nav-glass .navitem[data-id="weekday"] .is-podium .weekday-podium *{
+ color:#c2b8ff!important;stroke:#c2b8ff!important;
+}
+.nav-glass .navitem[data-id="weekday"]:is(.active,:hover,:focus-visible) .is-podium .weekday-podium,
+.nav-glass .navitem[data-id="weekday"]:is(.active,:hover,:focus-visible) .is-podium .weekday-podium *{
+ color:#5854c8!important;stroke:#5854c8!important;
+}
