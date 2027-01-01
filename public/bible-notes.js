@@ -58,13 +58,7 @@ const BibleNotes=(()=>{
   // Keep ambiguous notes together, labelled with the verse, to avoid false matches.
   return {text:target.map(x=>x.text).join('\n\n'),title:other.title};
  }
- function draw(data,langs){
-  const available=langs.filter(l=>data[l]?.groups?.length),base=available[0];
-  if(!base){panel.closest('.study-slot')?.remove();return}
-  panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><div class="study-scroll"></div>';
-  const layout=panel.closest('.study-columns');
-  panel.open=true;
-  panel.querySelector('summary').addEventListener('click',e=>e.preventDefault());
+ function setupDivider(layout){
   if(layout&&!layout.querySelector('.study-divider')){
    const divider=document.createElement('div');
    divider.className='study-divider';divider.tabIndex=0;
@@ -104,6 +98,15 @@ const BibleNotes=(()=>{
    };
    apply();
   }
+ }
+ function draw(data,langs){
+  const available=langs.filter(l=>data[l]?.groups?.length),base=available[0];
+  if(!base){panel.closest('.study-slot')?.remove();return}
+  panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><div class="study-scroll"></div>';
+  const layout=panel.closest('.study-columns');
+  panel.open=true;
+  panel.querySelector('summary').addEventListener('click',e=>e.preventDefault());
+  setupDivider(layout);
   const body=panel.lastElementChild;
   body.onscroll=()=>{scroll=body.scrollTop};
   for(const group of data[base].groups){
@@ -167,6 +170,7 @@ const BibleNotes=(()=>{
   if(!slot){panel=null;activeKey='';return}
   const id=state.bBook+'-'+state.bChapter,langs=bibleOrder(),key=id+':'+langs.join(',');
   if(activeKey===key&&panel){
+   setupDivider(slot.closest('.study-columns'));
    slot.append(panel);
    const body=panel.querySelector('.study-scroll');
    if(body)body.scrollTop=scroll;
