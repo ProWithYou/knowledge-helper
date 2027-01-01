@@ -984,6 +984,7 @@ function languageOrderRows(){
 function settingsPage(){return pageHead('설정','언어 순서에 맞춰 본문과 재생 순서가 자동으로 바뀝니다.')+
  '<section class="panel own-language-panel"><h3>'+icon('globe')+' 자신의 언어</h3><p class="note">내비게이션과 기본 표시 언어를 선택합니다.</p>'+ownLanguagePicker()+'</section>'+
  '<section class="panel"><h3>'+icon('globe')+' 언어와 순서</h3><p class="note">자신의 언어 다음에 학습 언어가 표시됩니다. 각 행의 설정에서 해당 언어의 읽기와 음성을 조정합니다.</p><div class="languageorder">'+languageOrderRows()+'</div><div class="language-add-row"><div class="add-language-picker"><button type="button" class="native-menu-trigger" data-add-menu aria-haspopup="listbox" aria-expanded="false">추가할 언어 ▾</button><select id="addLanguage" hidden aria-label="추가할 언어">'+langOptions('',order())+'</select><div class="native-menu" role="listbox" hidden><input class="catalog-search" id="catalogSearch" placeholder="언어 검색" aria-label="언어 검색"><div class="catalog-options">'+addLanguageChoices()+'</div></div></div><button class="primary" data-action="addLang" '+(order().length===Object.keys(names).length?'disabled':'')+'>언어 추가</button></div></section>'+
+ '<section class="panel"><h3>성경 판본</h3><p class="note">성경에 표시할 판본과 수어를 선택합니다.</p>'+bibleLanguageBar()+'</section>'+
  libraryContents()+answerBackupSettings()+
  '<section class="panel"><h3>'+icon('settings')+' 읽기와 듣기</h3><label class="field">글자 크기 <input id="fontSize" type="range" min="14" max="26" value="'+prefs.size+'"></label><label class="field">재생 속도<select id="rate">'+[0.75,1,1.25,1.5].map(x=>'<option '+(x===prefs.rate?'selected':'')+' value="'+x+'">'+x+'×</option>').join('')+'</select></label><label class="field">언어 사이 쉬는 시간 (초)<input id="gap" type="number" min="0" max="5" step=".1" value="'+prefs.gap+'"></label>'+
  [['dateScrollTop','날짜 변경 시 맨 위로 이동'],['scroll','재생 중 자동 스크롤'],['repeat','현재 문장 반복'],['dark','어두운 화면'],['autoSync','주차 자료 자동 가져오기']].map(([k,t])=>'<label class="checkrow"><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'>'+t+'</label>').join('')+
@@ -1128,7 +1129,7 @@ async function openBibleVersions(lang){
   let d=await r.json();if(!r.ok||!d.editions?.[lang])throw Error('판본 정보를 가져오지 못했습니다.');
   bibleEditionCache[lang]=d.editions[lang].available;
  }catch(e){bibleEditionCache[lang]=[];toast(e.message)}
- if(state.page==='bible'&&bibleVersionOpen===lang)render();
+ if(['bible','settings'].includes(state.page)&&bibleVersionOpen===lang)render();
 }
 function bibleLanguageBar(){
  let text=bibleOrder(),signs=prefs.signLangs||[];
@@ -1143,7 +1144,7 @@ function bibleLanguageBar(){
 }
 async function changeBibleVersion(lang,version){
  let old=prefs.bibleVersions||{},next={...old,[lang]:version};
- if(state.bibleNav!=='read'){prefs.bibleVersions=next;save();return}
+ if(state.page!=='bible'||state.bibleNav!=='read'){prefs.bibleVersions=next;save();return}
  stop();
  let book=state.bBook,chapter=state.bChapter;
  try{
@@ -1232,7 +1233,7 @@ function biblePage(){
  let view=state.bibleNav||'books',results=state.bibleData?.results,base=results&&(results[bibleOrder()[0]]||Object.values(results)[0]),paragraphs=[];
  if(base)for(let v of base.filter((v,i,a)=>a.findIndex(x=>Number(x.num)===Number(v.num))===i)){let p=v.paragraph??0;let last=paragraphs.at(-1);if(!last||last.p!==p){last={p,verses:[]};paragraphs.push(last)}last.verses.push(v)}
  let reading=view==='read'&&base?'<div class="bible-breadcrumb"><button class="secondary" data-action="bibleBooks">← 성경 책</button><button class="secondary" data-action="bibleChapters">장 선택</button><h2>'+esc(bookNames(bibleOrder()[0])[state.bBook-1])+' '+state.bChapter+'장</h2></div>'+chapterSignControls()+bibleSequenceControls()+'<section class="panel bible-prose"><p class="note">절을 누르면 다른 언어가 펼쳐집니다.</p>'+paragraphs.map(p=>'<div class="prose-paragraph">'+p.verses.map(v=>bibleVerseCard(v.num,results)).join(' ')+'</div>').join('')+'</section>':'';
- return pageHead('성경','언어 버튼에서 성경 판본을 선택하고 책과 장을 열어보세요.')+'<div class="bible-browser">'+bibleLanguageBar()+(view==='books'?bibleBookGrid():view==='chapters'?bibleChapterGrid():reading||(state.bibleLoading?'<div class="panel empty">성경 본문을 가져오는 중입니다…</div>':'<div class="panel empty">장 자료를 가져오지 못했습니다. <p class="note">'+esc(state.bibleError||'이 언어의 웹 저장 자료를 확인할 수 없습니다.')+'</p><button class="secondary" data-action="bibleRetry">다시 시도</button> <button class="secondary" data-action="bibleChapters">장 선택으로</button></div>'))+'</div></div>';
+ return pageHead('성경','책과 장을 선택해 성경 본문을 열어보세요.')+'<div class="bible-browser">'+(view==='books'?bibleBookGrid():view==='chapters'?bibleChapterGrid():reading||(state.bibleLoading?'<div class="panel empty">성경 본문을 가져오는 중입니다…</div>':'<div class="panel empty">장 자료를 가져오지 못했습니다. <p class="note">'+esc(state.bibleError||'이 언어의 웹 저장 자료를 확인할 수 없습니다.')+'</p><button class="secondary" data-action="bibleRetry">다시 시도</button> <button class="secondary" data-action="bibleChapters">장 선택으로</button></div>'))+'</div></div>';
 }
 function bibleSequenceControls(){
  let scope=localStorage.getItem('mr-bible-play-scope')||'chapter';
@@ -1941,7 +1942,7 @@ document.addEventListener('click',async e=>{
  case 'bibleSelectVersion':{
   bibleVersionOpen=null;state.bibleSign=null;state.bibleLang=l;state.expandedBible=null;
   await changeBibleVersion(l,el.dataset.version);render();
-  if(state.bibleNav==='read'&&!state.bibleData?.results?.[l])await loadBible(state.bBook,state.bChapter);
+  if(state.page==='bible'&&state.bibleNav==='read'&&!state.bibleData?.results?.[l])await loadBible(state.bBook,state.bChapter);
   break;
  }
  case 'bibleSelectSign':state.bibleSign=l;bibleVersionOpen=null;render();break;
