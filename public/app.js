@@ -60,7 +60,14 @@ function icon(k){
  if(k==='publications')return '<svg class="publications-nav-icon" aria-hidden="true" viewBox="0 0 96 96"><image class="publications-menu-art" href="/publications-menu.svg" width="96" height="96"/><g class="publications-paper-stack"></g><g class="publications-paper-flutter"></g></svg>';
  if(k==='weekdayCover')return '<img class="weekday-cover-icon" src="/weekday-menu.svg" alt="" aria-hidden="true">';
  if(k==='weekend')return '<svg class="weekend-reading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="weekendReadClip"><rect class="weekend-read-clip-left" x="0" y="4" width="12" height="0"/><rect class="weekend-read-clip-right" x="12" y="4" width="12" height="0"/></clipPath></defs><path d="M2.5 4.5c3.8-.8 6.8-.2 9.5 2.1 2.7-2.3 5.7-2.9 9.5-2.1v14.2c-3.8-.8-6.8-.1-9.5 2-2.7-2.1-5.7-2.8-9.5-2zM12 6.6v14.1" stroke-width="1.6"/><g clip-path="url(#weekendReadClip)" stroke-width="1.05"><path d="M4.8 7.1c2.1-.1 4 .4 5.4 1.3M13.8 8.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 9.1c2.1-.1 4 .4 5.4 1.3M13.8 10.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 11.1c2.1-.1 4 .4 5.4 1.3M13.8 12.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 13.1c2.1-.1 4 .4 5.4 1.3M13.8 14.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 15.1c2.1-.1 4 .4 5.4 1.3M13.8 16.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 17.1c2.1-.1 4 .4 5.4 1.3M13.8 18.4c1.4-.9 3.3-1.4 5.4-1.3"/></g></svg>';
- if(officialSectionGlyphs[k])return '<span class="jw-section-icon" aria-hidden="true">'+String.fromCodePoint(officialSectionGlyphs[k])+'</span>';
+ if(officialSectionGlyphs[k]){
+  let art={
+   gem:'<path d="M4 8 8 3h8l4 5-8 13zM4 8h16M8 3l4 5 4-5M8 8l4 13 4-13"/>',
+   wheat:'<path d="M12 22V3M12 8C8 8 6 5 6 3c4 0 6 2 6 5zm0 5c-4 0-7-3-7-6 4 0 7 3 7 6zm0 5c-4 0-7-3-7-6 4 0 7 3 7 6zm0-10c4 0 6-3 6-5-4 0-6 2-6 5zm0 5c4 0 7-3 7-6-4 0-7 3-7 6zm0 5c4 0 7-3 7-6-4 0-7 3-7 6z"/>',
+   sheep:'<path d="M5 12c-3-2-1-6 2-6 1-3 5-3 7-1 3-2 6 0 6 3 3 1 3 4 1 6l-3 2v5h-3v-5H9v5H6v-6c-2-1-3-2-3-4M19 9l3-2M5 8 2 6"/><circle cx="18" cy="10" r=".8" fill="currentColor" stroke="none"/>'
+  }[k];
+  return '<svg class="section-art" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>';
+ }
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[k]||paths.book)+'</svg>'}
 function studyNavigationIcon(k){
  let art={
@@ -1371,6 +1378,44 @@ function speakNarration(text,l,onend,resolve){
  if(!ok)finish();return ok;
 }
 function queueFor(){let gs=groups();return gs.flatMap((g,i)=>order().filter(l=>g.lines[l]).map(l=>({i,l,text:g.lines[l].join(' ')})))}
+// Safari requires an audio element to be started during a user gesture.
+let sharedNarrationAudio=null, silentAudioUrl='';
+function silentWav(){
+ if(silentAudioUrl)return silentAudioUrl;
+ let bytes=new Uint8Array(46),v=new DataView(bytes.buffer);
+ const put=(i,s)=>{for(let c of s)bytes[i++]=c.charCodeAt(0)};
+ put(0,'RIFF');v.setUint32(4,38,true);put(8,'WAVE');put(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ put(36,'data');v.setUint32(40,2,true);
+ silentAudioUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));return silentAudioUrl;
+}
+function narrationElement(src){
+ if(!sharedNarrationAudio)sharedNarrationAudio=new Audio();
+ let a=sharedNarrationAudio;
+ a.ontimeupdate=null;a.onended=null;a.onerror=null;a.onloadedmetadata=null;
+ a.src=src;a.preload='auto';return a;
+}
+function primeNarration(){
+ if(!sharedNarrationAudio)sharedNarrationAudio=new Audio();
+ let a=sharedNarrationAudio;
+ if(!a.paused)return;
+ let src=silentWav();a.src=src;
+ let p=a.play();if(p)p.then(()=>{if(a.src===src)a.pause()}).catch(()=>{});
+}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('[data-action]');
+ if(b&&['play','navPlayback','startAt','paragraph','meetingListenMode'].includes(b.dataset.action))primeNarration();
+},true);
+function offerAudioRetry(audio,token){
+ if(token!==playToken)return;
+ state.playing=false;render();
+ dialog(dlgHead('낭독 재생')+'<p class="note">브라우저에서 자동 재생을 차단했습니다. 아래 버튼을 눌러 낭독을 시작하세요.</p><button class="primary full" id="retryNarration">▶ 낭독 재생</button>');
+ $('#retryNarration').onclick=()=>{
+  state.playing=true;let p=audio.play();
+  if(p)p.then(()=>{closeDialog();render()}).catch(()=>{state.playing=false;toast('낭독을 재생하지 못했습니다.')});
+ };
+}
 async function playFrom(i,langIndex=0){
  stop();let gs=groups(),q=queueFor(),start=q.findIndex(x=>x.i===i&&order().indexOf(x.l)>=langIndex);if(start<0){toast('재생할 문장이 없습니다.');render();return}
  state.playing=true;let token=playToken,kind=state.page,k=key();let files={};
@@ -1391,9 +1436,9 @@ async function playFrom(i,langIndex=0){
    if(f?.markers){await ensureMeetingAlignment(f,gs[item.i],item.l,k+':'+item.l);if(token!==playToken)return;range=officialRange(f,gs[item.i],item.l)}
    if((f?.blob||f?.src)&&range&&range[1]>range[0]){
     clearTts();
-    let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(item.i,item.l),()=>playFrom(item.i,order().indexOf(item.l)),f.wordTimingsByPid?.[gs[item.i].pids?.[item.l]]?.[gs[item.i].part||0]);
+    let a=narrationElement(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(item.i,item.l),()=>playFrom(item.i,order().indexOf(item.l)),f.wordTimingsByPid?.[gs[item.i].pids?.[item.l]]?.[gs[item.i].part||0]);
     let done=false;const end=()=>{if(done)return;done=true;a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null;next()};
-    a.ontimeupdate=()=>{if(a.currentTime>=range[1])end()};a.onended=end;a.onerror=()=>{stop();render();toast('음성 파일을 재생하지 못했습니다.')};await a.play();
+    a.ontimeupdate=()=>{if(a.currentTime>=range[1])end()};a.onended=end;a.onerror=()=>{stop();render();toast('음성 파일을 재생하지 못했습니다.')};try{await a.play()}catch(e){if(e.name==='NotAllowedError'){offerAudioRetry(a,token);return}throw e}
    }else{
     if(!speakNarration(item.text,item.l,next,()=>meetingNarrationText(item.i,item.l))){stop();render()}
    }
