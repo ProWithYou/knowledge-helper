@@ -138,6 +138,8 @@ async function articleLayout(html,url,content,kind,metadataOnly=false){
   let h1=walk(header,n=>n.tag==='h1')[0],h2=walk(header,n=>n.tag==='h2')[0];
   let date=walk(header,n=>(n.attrs.class||'').includes('contextTtl'))[0],song=walk(header,n=>(n.attrs.class||'').includes('pubRefs'))[0];
   head={title:h1?txt(h1):'',reading:h2?txt(h2):'',date:date?txt(date):'',song:song?txt(song):''};
+  const pid=n=>n?.attrs?.['data-pid']||n?.attrs?.id?.replace(/^p/,'')||null;
+  head.pids={title:pid(h1),reading:pid(h2),date:pid(date),song:pid(song)};
   let color=walk(header,n=>/du-bgColor--[a-zA-Z]+-600/.test(n.attrs.class||''))[0];
   let name=color?.attrs.class.match(/du-bgColor--([a-zA-Z]+)-600/)?.[1];head.color=bannerColors[name]||'';
  }
@@ -147,6 +149,8 @@ async function articleLayout(html,url,content,kind,metadataOnly=false){
  let theme=before.find(n=>(n.attrs.class||'').includes('themeScrp'));
  let summary=before.filter(n=>n.tag==='p'&&(n.attrs.class||'').includes('pubRefs')&&(!header||!walk(header,()=>true).includes(n)));
  head.theme=theme?txt(theme):'';head.summary=summary.map(txt).join(' ');
+ if(head.pids){const pid=n=>n?.attrs?.['data-pid']||n?.attrs?.id?.replace(/^p/,'')||null;
+ head.pids.theme=pid(theme);if(summary.length===1)head.pids.summary=pid(summary[0]);}
  let all=walk(body,()=>true),figs=all.filter(n=>n.tag==='figure');
  for(let field of all.filter(n=>(n.attrs.class||'').split(/\s+/).includes('gen-field')&&walk(n,c=>c.tag==='textarea').length)){
   let index=all.indexOf(field),previous=all.slice(0,index).reverse().find(n=>n.tag==='p'&&content.some(b=>String(b.id)===String(n.attrs['data-pid']||n.attrs.id)));
