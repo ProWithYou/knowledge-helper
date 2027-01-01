@@ -479,8 +479,9 @@ function bibleEditionLabel(l,data=state.bibleData){
  let e=data?.editions?.[l];
  return '<span class="bible-edition" title="'+esc(e?.title||'판본 확인 필요')+'">'+esc(e?.title||'판본 확인 필요')+'</span>';
 }
-function speakerButton(l,kind,id){
+function speakerButton(l,kind,id,translation=false){
  let button='<button class="language-listen" aria-label="'+esc(names[l])+' 문장만 듣기" data-action="sentenceListen" data-kind="'+kind+'" data-n="'+id+'" data-lang="'+l+'">'+speakerGlyph()+'</button>';
+ if(translation)return (kind==='bible'?bibleEditionLabel(l):'')+button;
  if(kind==='meeting'&&l!==prefs.native)return button;
  if(kind==='meeting')return '<span class="listen-options meeting-listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="meetingListenMode" data-mode="all" data-n="'+id+'">전체 재생</button><button type="button" data-action="meetingListenMode" data-mode="native" data-n="'+id+'">기본 언어 재생</button></span></span>';
  if(kind!=='bible')return button;
@@ -493,7 +494,7 @@ function markSentenceTts(kind,id,l){
  if(btn)btn.dataset.tts='true';
 }
 function proseTranslations(langs,lines,context=null){
- return '<span class="prose-translations">'+langs.map(l=>'<span class="prose-translation">'+(context?speakerButton(l,context.kind,context.id):'<span class="langtag '+l+'">'+esc(names[l])+'</span>')+'<span class="translation-text" data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>';
+ return '<span class="prose-translations">'+langs.map(l=>'<span class="prose-translation">'+(context?speakerButton(l,context.kind,context.id,true):'<span class="langtag '+l+'">'+esc(names[l])+'</span>')+'<span class="translation-text" data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>';
 }
 function meetingSignTranslation(i,l,g){
  let data=dataset(),base=data?.results?.[prefs.native]||Object.values(data?.results||{})[0];
@@ -504,7 +505,7 @@ function meetingSignTranslation(i,l,g){
 }
 function meetingTranslations(g,i,lines){
  return '<span class="prose-translations">'+allLanguageOrder().filter(l=>l!==prefs.native&&(isSignLanguage(l)||lines[l])).map(l=>
-  isSignLanguage(l)?meetingSignTranslation(i,l,g):'<span class="prose-translation">'+speakerButton(l,'meeting',i)+'<span class="translation-text" data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>'
+  isSignLanguage(l)?meetingSignTranslation(i,l,g):'<span class="prose-translation">'+speakerButton(l,'meeting',i,true)+'<span class="translation-text" data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>'
  ).join('')+'</span>';
 }
 async function loadMeetingSign(row){
