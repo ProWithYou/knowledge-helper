@@ -2011,3 +2011,10 @@ body.dark .navlabel{color:#c0c4dc}
  .study-divider::before{content:"";position:absolute;inset:-5px 0;touch-action:none}
  .study-divider::after{height:4px;width:44px}
 }
+/* A chapter without study material uses the whole reading area. */
+.study-columns:has(.bible-prose):not(:has(.study-side)){
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr);
+ gap:0;
+}
+.study-columns:not(:has(.study-side)) .study-divider{display:none}
