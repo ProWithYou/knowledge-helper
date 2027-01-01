@@ -1215,3 +1215,18 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .navitem[data-id="weekday"] .weekday-next-symbol svg *{
  color:#fff!important;stroke:#fff!important;
 }
+
+@media(max-width:560px){
+ .sidebar,.dark .sidebar{height:62px;gap:5px}
+ .sidebar .home-brand{width:48px;height:48px;padding:4px}
+ .sidebar .home-brand .brandmark{width:38px;height:38px}
+ .nav-glass{height:58px;padding:4px;gap:4px}
+ .nav-glass .navitem{flex:0 0 46px;width:46px;min-width:46px;height:46px;min-height:46px}
+ .nav-glass .navitem > svg:first-child,
+ .nav-glass .navitem > .weekday-nav-mark,
+ .nav-glass .navitem > .weekday-cover-icon:first-child{width:34px!important;height:34px!important}
+ .nav-glass .navitem > .jw-section-icon:first-child{font-size:26px!important}
+ .nav-glass .nav-play-button{width:44px;height:44px}
+ .main{padding-top:calc(env(safe-area-inset-top,0px) + 82px)}
+ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
+}
