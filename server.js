@@ -435,6 +435,25 @@ if(require.main===module)http.createServer(async(req,res)=>{
   try{let body='';for await(const c of req){body+=c;if(body.length>15000)throw Error('요청이 너무 큽니다.')}let data=await directPublication(JSON.parse(body));res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
   catch(e){res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:e.message}))}return;
  }
+ if(req.url==='/api/catalog-live'){
+  const origin=req.headers.origin;
+  if(origin==='https://prowithyou.github.io'){
+   res.setHeader('Access-Control-Allow-Origin',origin);
+   res.setHeader('Access-Control-Allow-Methods','POST');
+   res.setHeader('Access-Control-Allow-Headers','Content-Type');
+   res.setHeader('Access-Control-Allow-Private-Network','true');
+  }else if(origin&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)){
+   res.writeHead(403);res.end();return;
+  }
+  if(req.method==='OPTIONS'){res.writeHead(204);res.end();return}
+  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json')){res.writeHead(400);res.end();return}
+  res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
+  try{
+   let body='';for await(const c of req){body+=c;if(body.length>4096)throw Error('요청이 너무 큽니다.')}
+   res.end(JSON.stringify(await catalog.live(JSON.parse(body))));
+  }catch(e){res.writeHead(502);res.end(JSON.stringify({error:e.message}))}
+  return;
+ }
  if((req.url==='/api/catalog' || req.url==='/api/catalog-read')&&req.method==='POST'){
   try{
    let body='';for await(const c of req){body+=c;if(body.length>10000)throw Error('요청이 너무 큽니다.')}

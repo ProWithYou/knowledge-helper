@@ -5,9 +5,10 @@ module.exports=({get,parse,walk,txt,langs,regions,siteLang,blocks})=>{
   try{let u=new URL(url);return u.origin==='https://wol.jw.org'&&u.pathname.startsWith(new URL(root(lang)).pathname.split('/wol/')[0]+'/wol/')&&/\/wol\/(?:lv|publication|d|binav|b)\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9/-]+$/i.test(u.pathname)}catch{return false}
  }
  function has(n,c){return (n.attrs.class||'').split(/\s+/).includes(c)}
- async function page(url,lang){
+ async function page(url,lang,fresh=false){
   if(!valid(url,lang))throw Error('공식 출판물 주소 오류');
   let key=lang+':'+url;
+  if(fresh)cache.delete(key);
   if(!cache.has(key))cache.set(key,(async()=>{
    let html=await get(url),tree=parse(html);
    const article=walk(tree,n=>n.tag==='article'&&n.attrs.id==='article')[0];
@@ -84,5 +85,28 @@ module.exports=({get,parse,walk,txt,langs,regions,siteLang,blocks})=>{
   if(!docs[lang])throw Error('본문을 가져오지 못했습니다.');
   return {docs,errors};
  }
- return {browse,read};
+ async function live({lang,url,languages=[]}){
+  if(!Object.hasOwn(langs,lang)||!valid(url,lang)||!Array.isArray(languages)||languages.length>30)throw Error('잘못된 출판물 요청입니다.');
+  const id=new URL(url).pathname.match(/\/wol\/d\/[^/]+\/[^/]+\/(\d+)$/)?.[1];
+  if(!id){
+   const {title,cards}=await page(url,lang,true);
+   if(!cards.length)throw Error('공식 목록을 확인하지 못했습니다.');
+   return {url,title,cards,readable:false};
+  }
+  // Document numbers, unlike list positions, identify the same article across editions.
+  const docs={},errors=[];
+  await Promise.all([...new Set([lang,...languages])].filter(l=>Object.hasOwn(langs,l)).map(async l=>{
+   try{
+    const target=root(l).replace('/wol/lv/','/wol/d/').replace(/0$/,id);
+    const html=await get(target),tree=parse(html);
+    const title=txt(walk(tree,n=>n.tag==='title')[0]||{tag:'',children:[]}).split(' — ')[0];
+    const content=blocks(html,true);
+    if(!content.some(b=>b.text))throw Error('empty');
+    docs[l]={url:target,title,label:title,blocks:content};
+   }catch{errors.push(l)}
+  }));
+  if(!docs[lang])throw Error('기본 언어의 공식 본문을 가져오지 못했습니다.');
+  return {url,title:docs[lang].title,cards:[],docs,errors,readable:true};
+ }
+ return {browse,read,live};
 };
