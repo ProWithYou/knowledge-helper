@@ -1333,3 +1333,8 @@ body.dark .navlabel{color:#c0c4dc}
  padding:0!important;margin:-1px!important;overflow:hidden!important;
  clip-path:inset(50%)!important;white-space:nowrap!important
 }
+@media(max-width:560px){
+ html,body{background:#e9eaf2}
+ body.dark{background:#18192c}
+ body::before,body.dark::before{content:none!important;display:none!important}
+}
