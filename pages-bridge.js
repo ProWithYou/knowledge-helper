@@ -14,10 +14,14 @@
  };
  const signIndex=original(base+'sign-chapters.json?v=9').then(r=>r.json()).catch(()=>({}));
  const signTimings=original(base+'sign-timings.json?v=10').then(r=>r.json()).catch(()=>({}));
+ const markerBooks=new Map();
  window.pagesSignChapter=async(lang,book,chapter)=>{
   let index=await signIndex,entry=index[lang]?.[book]?.[chapter];
   if(!entry)return null;
-  return {...entry,timing:(await signTimings)[lang+'-'+book+'-'+chapter]||null};
+  let key=lang+'-'+book;
+  if(!markerBooks.has(key))markerBooks.set(key,original(base+'sign-markers/'+key+'.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})));
+  let official=(await markerBooks.get(key))[chapter];
+  return {...entry,...(official||{}),timing:official||(await signTimings)[lang+'-'+book+'-'+chapter]||null};
  };
  const chapterSnapshot=original(base+'wcg-23.json').then(r=>r.json()).catch(()=>null);
  window.fetch=async(input,init={})=>{
