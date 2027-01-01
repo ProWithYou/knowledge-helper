@@ -130,7 +130,18 @@ function sections(kind=state.page){
 function groups(kind=state.page){let out=[];sections(kind).forEach((s,si)=>s.paragraphs.forEach((p,pi)=>{
  const lines={};for(const l of order()){let v=p.lines[l];if(v)lines[l]=Array.isArray(v)?v:sentences(v,l)}
  let counts=Object.values(lines).map(v=>v.length);let equal=counts.every(n=>n===counts[0]);
- if(!equal){out.push({id:si+'-'+pi+'-0',label:p.label,lines:Object.fromEntries(Object.entries(lines).map(([l,v])=>[l,[v.join(' ')]])),paragraph:true,pids:p.pids,part:0,parts:1,allLines:lines});return}
+ if(!equal){
+  let base=order().find(l=>lines[l]?.length);if(!base)return;
+  let others=Object.fromEntries(Object.entries(lines).filter(([l,v])=>l!==base&&v.length));
+  let aligned=DailyAlignment.group(lines[base],others,a=>a.join(' '));
+  let allLines={[base]:aligned.map(g=>g.base)};
+  for(let l of Object.keys(others))allLines[l]=aligned.map(g=>g.translations[l]||'');
+  aligned.forEach((g,i)=>{
+   let unit={[base]:[g.base]};
+   for(let [l,t] of Object.entries(g.translations))if(t)unit[l]=[t];
+   out.push({id:si+'-'+pi+'-'+i,label:p.label,lines:unit,paragraph:false,pids:p.pids,part:i,parts:aligned.length,allLines});
+  });return
+ }
  for(let i=0;i<(counts[0]||0);i++)out.push({id:si+'-'+pi+'-'+i,label:p.label,lines:Object.fromEntries(Object.entries(lines).map(([l,v])=>[l,[v[i]]])),paragraph:false,pids:p.pids,part:i,parts:counts[0]||1,allLines:lines});
  }));return out}
 const navLabels={
@@ -473,6 +484,7 @@ function speakerButton(l,kind,id){
  if(kind==='meeting'&&l!==prefs.native)return button;
  if(kind==='meeting')return '<span class="listen-options meeting-listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="meetingListenMode" data-mode="all" data-n="'+id+'">전체 재생</button><button type="button" data-action="meetingListenMode" data-mode="native" data-n="'+id+'">기본 언어 재생</button></span></span>';
  if(kind!=='bible')return button;
+ if(l!==prefs.native)return bibleEditionLabel(l)+button;
  return bibleEditionLabel(l)+'<span class="listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="verseListenMode" data-mode="all" data-n="'+id+'" data-lang="'+l+'">전체 재생</button><button type="button" data-action="verseListenMode" data-mode="native" data-n="'+id+'" data-lang="'+l+'">기본 언어 재생</button></span></span>';
 }
 function markSentenceTts(kind,id,l){
