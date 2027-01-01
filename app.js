@@ -2207,28 +2207,49 @@ function togglePublicationSentence(bi,si){
 function renderPublication(){
  let p=state.pubView;if(!p)return;let d=p.docs[p.lang];if(!d)return;
  let focus=d.label.match(/(\d+)(?:[-–]\d+)?항/),num=focus?Number(focus[1]):null;
+ let relatedIndex=p.studyReader?d.blocks.findLastIndex(b=>b.kind==='heading'&&b.level===2):-1;
+ function relatedSection(start){
+  let heading=d.blocks[start],rows=[],row=null;
+  for(let i=start+1;i<d.blocks.length;i++){
+   let b=d.blocks[i];
+   if(b.kind==='image'){
+    let src='';try{let u=new URL(b.src,'https://wol.jw.org');if(u.protocol==='https:'&&u.hostname==='wol.jw.org'&&/^\/[a-zA-Z-]+\/wol\/mp\//.test(u.pathname))src=u.href}catch{}
+    row={src,alt:b.alt||'',parts:[]};rows.push(row);
+   }else{
+    if(!row){row={src:'',alt:'',parts:[]};rows.push(row)}
+    row.parts.push(publicationParts(i).map((_,si)=>publicationSentence(i,si)).join(' '));
+   }
+  }
+  return '<section class="study-related" id="pub-section-'+start+'"><h3>'+renderWords(heading.text,p.lang)+'</h3>'+
+   rows.map(r=>'<div class="study-related-row">'+(r.src?'<img loading="lazy" src="'+esc(r.src)+'" alt="'+esc(r.alt)+'">':'')+
+    '<div>'+r.parts.map(x=>'<div>'+x+'</div>').join('')+'</div></div>').join('')+'</section>';
+ }
  let body=d.blocks.map((b,bi)=>{
+  if(relatedIndex>=0&&bi>=relatedIndex)return bi===relatedIndex?relatedSection(bi):'';
   if(b.kind==='image'){
    let src;try{let u=new URL(b.src,'https://wol.jw.org');if(u.protocol!=='https:'||u.hostname!=='wol.jw.org'||!/^\/[a-zA-Z-]+\/wol\/mp\//.test(u.pathname))return '';src=u.href}catch{return ''}
    return '<figure class="publication-illustration"><a href="'+esc(src)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(src)+'" alt="'+esc(b.alt||'출판물 삽화')+'"></a></figure>';
   }
   if(b.kind==='heading')return '<h3 class="prose-heading '+(p.studyReader?'study-heading-level-'+b.level:'')+'" id="pub-section-'+bi+'">'+renderWords(b.text,p.lang)+'</h3>';
   let marked=num&&new RegExp('^'+num+'(?:[ .]|$)').test(b.text);
-  let answerKey='pub-answer:'+d.url+':'+(b.id||bi),question=p.chapterFull&&(b.role==='question'||/[?？]\s*$/.test(b.text));
-  return '<div class="prose-paragraph '+(marked?'pub-focus':'')+(p.studyReader&&String(b.id)==='47'?' study-picture-caption':'')+(p.studyReader&&(b.role==='question'||/[?？]\s*$/.test(b.text))?' study-question':'')+'">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+
+  let sectionHeading=p.studyReader?d.blocks.slice(0,bi).findLast(x=>x.kind==='heading'):null;
+  let studyList=sectionHeading?.level===2 && /^\s*\d+[.]/.test(b.text);
+  let studyBullet=sectionHeading?.level===2 && /[?？]/.test(b.text) && !studyList;
+  let answerKey='pub-answer:'+d.url+':'+(b.id||bi),question=p.chapterFull&&(b.role==='question'||/[?？](?:\s*\([^)]*\))?\s*$/.test(b.text));
+  return '<div class="prose-paragraph '+(marked?'pub-focus':'')+(p.studyReader&&String(b.id)==='47'?' study-picture-caption':'')+(studyList?' study-numbered-question':'')+(studyBullet?' study-bullet-question':'')+(p.studyReader&&(b.role==='question'||/[?？]\s*$/.test(b.text))?' study-question':'')+'">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+
    (question?'<textarea class="answer-box" aria-label="답변" placeholder="답을 적는 칸" data-answer="'+esc(answerKey)+'">'+esc(read('mr-answers',{})[answerKey]||'')+'</textarea>':'')+'</div>';
  }).join('');
  let catalogNotice=p.fromCatalog?'<p class="note">'+esc(Object.keys(p.docs).map(l=>names[l]||l).join(' · '))+(p.errors?.length?' · 대응 본문 미확인 '+esc(p.errors.map(l=>names[l]||l).join(', ')):'')+(Object.values(p.docs).some(x=>x.blocks.length!==d.blocks.length)?' · 문단 구조가 달라 일부 언어의 문장 연결을 표시할 수 없습니다.':'')+'</p>':'';
  if(p.studyReader){
   let chapter=p.chapterLabel?.match(/\d+/)?.[0]||'',headings=d.blocks.map((b,i)=>({b,i})).filter(x=>x.b.kind==='heading'&&x.b.level===2);
-  let nav='<button type="button" data-action="studyJump" data-section="-1" class="study-nav-link is-current">본문</button>'+
+  let nav=
    headings.map(({b,i})=>'<button type="button" class="study-nav-link" data-action="studyJump" data-section="'+i+'">'+esc(b.text)+'</button>').join('');
   let officialUrl=d.printUrl||d.url;
   dialog('<header class="study-reader-bar"><div class="study-toolbar"><button class="study-home" data-action="close" aria-label="닫고 돌아가기"><img src="'+(location.pathname.startsWith('/knowledge-helper')?'/knowledge-helper/':'/')+'app-icon.svg" alt=""></button>'+
    '<div class="study-toolbar-links"><button data-action="nav" data-id="bible">'+icon('book')+' 성경</button><button data-action="nav" data-id="publications">'+icon('publications')+' 출판물</button><button data-action="nav" data-id="weekday">'+icon('person')+' 집회</button></div>'+
    '<button class="study-close" data-action="close" aria-label="닫기">'+icon('close')+'</button></div>'+
    '<div class="study-subtoolbar"><span>'+esc(p.chapterLabel||'회중 성서 연구')+'</span><strong>'+esc(d.title)+'</strong><a href="'+esc(officialUrl)+'" target="_blank" rel="noopener">공식 원문 ↗</a></div></header>' +
-   '<div class="study-reader-layout"><aside class="study-reader-sidebar"><div class="study-sidebar-title">'+esc(d.title)+'<small>'+esc(p.chapterLabel||'회중 성서 연구')+'</small></div><div class="study-sidebar-caption">소제목</div><nav aria-label="소제목">'+nav+'</nav></aside>'+
+   '<div class="study-reader-layout"><aside class="study-reader-sidebar"><div class="study-sidebar-title">'+esc(d.title)+'<small>'+esc(chapter==='23'&&p.lang==='ko'?'용기 있게 하느님과 함께 걸으십시오':p.chapterLabel||'회중 성서 연구')+'</small></div><div class="study-sidebar-caption">소제목</div><nav aria-label="소제목">'+nav+'</nav></aside>'+
    '<div class="study-reader-scroll"><div class="study-reader-banner" aria-hidden="true"></div>'+
    '<div class="study-chapter-line"><span>'+esc(d.chapterHeading||(chapter==='23'&&p.lang==='ko'?'23 다윗':chapter?chapter+'장':'회중 성서 연구'))+'</span><span>'+esc(d.pageLabel||(chapter==='23'?'110':''))+'</span></div>'+
    '<details class="study-mobile-nav"><summary>소제목 보기</summary><nav aria-label="소제목">'+nav+'</nav></details>'+
@@ -2243,11 +2264,21 @@ function renderPublication(){
  if(p.chapterFull){$('#overlay .dialog')?.classList.add('publication-full');let btn=$('#overlay [data-action=expandPublication]');if(btn){btn.textContent='창으로 보기';btn.setAttribute('aria-pressed','true')}}
  $('#overlay .pub-focus')?.scrollIntoView({block:'nearest'});
 }
+let studyAudioIndex;
+function loadStudyAudioIndex(){
+ if(!studyAudioIndex)studyAudioIndex=fetch(new URL('study-audio.json',document.baseURI))
+  .then(r=>r.ok?r.json():{}).catch(()=>({}));
+ return studyAudioIndex;
+}
 async function playPublicationSentence(bi,si,l){
  let p=state.pubView,d=p?.docs[l],lines=publicationParts(bi)[si],text=lines?.[l];if(!d||!text)return;
  let scope=p.inline?'#app .catalog-reader ':'#overlay ';
  stop();let token=playToken,k='pub-audio:'+d.url+':'+l,f=null;
  try{f=await audioStore('get',k);
+  if(!f){
+   let entry=(await loadStudyAudioIndex())[d.url];
+   if(entry?.url&&entry?.markers?.length)f={src:entry.url,markers:entry.markers};
+  }
   if(!f&&navigator.onLine){
    let r=await fetch('/knowledge-helper/api/pub-audio-info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:d.url,lang:l}),signal:AbortSignal.timeout(7000)});
    if(r.ok){let info=await r.json(),a=await fetch('/knowledge-helper/api/pub-audio?docid='+info.docid+'&lang='+l,{signal:AbortSignal.timeout(30000)});
