@@ -1147,3 +1147,25 @@ body.dark .navlabel{color:#c0c4dc}
  .navitem[data-id="weekday"]:hover .weekday-nav-mark.is-section:not(.entering) .weekday-podium{animation:none}
  .navitem[data-id="weekday"]:hover .weekday-nav-mark.is-section:not(.entering) .weekday-next-symbol{animation:none}
 }
+
+/* Keep navigation reachable at the top on phones. */
+@media(max-width:560px){
+ .sidebar,.dark .sidebar{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 5px);bottom:auto;
+  left:6px;right:6px;width:auto;height:52px;padding:0;margin:0;
+  display:flex;flex-direction:row;align-items:center;gap:4px;z-index:20
+ }
+ .sidebar .home-brand{position:static;flex:none;width:40px;height:40px;padding:3px}
+ .sidebar .home-brand .brandmark{width:32px;height:32px}
+ .nav-glass{flex:1;min-width:0;height:48px;overflow-x:auto;overflow-y:hidden;
+  justify-content:flex-start;scrollbar-width:none;padding:3px;gap:3px}
+ .nav-glass::-webkit-scrollbar{display:none}
+ .nav-glass .navlabel,.nav-glass .nav-caption,.nav-glass .nav-play-location{display:none!important}
+ .nav-glass .navitem{flex:0 0 36px;width:36px;min-width:36px;height:38px;min-height:38px;padding:3px;justify-content:center}
+ .nav-glass .nav-playback{flex:none;margin:0;width:auto}
+ .nav-glass .nav-play-button{width:34px;height:36px;padding:4px}
+ .nav-glass .nav-play-button span:not(.stop-square){display:none}
+ .main{padding-top:calc(env(safe-area-inset-top,0px) + 70px);padding-bottom:24px}
+ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 65px)}
+ .bottomplayer{bottom:10px}
+}
