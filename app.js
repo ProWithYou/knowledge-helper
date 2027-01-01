@@ -335,7 +335,7 @@ function meetingHeadingContent(data,index,baseText,baseLang){
  if(!lines[base])lines[base]=baseText;
  let open=state.expandedSection===index;
  return '<span class="header-base section-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleSection" data-n="'+index+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+
- (open?'<span class="header-translations">'+Object.keys(lines).map(l=>'<span class="header-translation"><button class="language-listen" data-action="sectionListen" data-n="'+index+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 제목 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>':'');
+ (open?'<span class="header-translations">'+Object.keys(lines).filter(l=>l!==base).map(l=>'<span class="header-translation"><button class="language-listen" data-action="sectionListen" data-n="'+index+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 제목 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>':'');
 }
 async function playMeetingHeading(index,lang){
  const d=dataset()?.results?.[lang],heading=d?.blocks?.filter(b=>b.kind==='heading')[index];
