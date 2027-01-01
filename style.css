@@ -74,7 +74,7 @@
 .main{padding-bottom:32px}
 .meeting-toolbar{justify-content:space-between}
 .navitem[data-id="weekday"] svg,.navitem[data-id="weekend"] svg{color:var(--nav-icon-color,inherit);transition:color .18s ease}
-@font-face{font-family:JWSectionIcons;src:url('/jw-icons.woff') format('woff');font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:JWSectionIcons;src:url('/knowledge-helper/jw-icons.woff') format('woff');font-style:normal;font-weight:400;font-display:block}
 .jw-section-icon{font-family:JWSectionIcons!important;font-style:normal;font-weight:400;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:23px;-webkit-font-smoothing:antialiased}
 .navitem .jw-section-icon{width:20px;height:20px;color:var(--nav-icon-color,inherit)}
 .section-symbol .jw-section-icon{font-size:22px;color:inherit}
@@ -460,16 +460,16 @@ body[data-glass-mode="solid"] .sidebar .home-brand{
 }
 
 /* Locally stored fonts used by WOL, selected per text language. */
-@font-face{font-family:NotoSans;src:url("/fonts/NotoSans-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSans;src:url("/fonts/NotoSans-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansKR;src:url("/fonts/NotoSansKR-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansKR;src:url("/fonts/NotoSansKR-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansJP;src:url("/fonts/NotoSansJP-DemiLight.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansJP;src:url("/fonts/NotoSansJP-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansSC;src:url("/fonts/NotoSansSC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansSC;src:url("/fonts/NotoSansSC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansTC;src:url("/fonts/NotoSansTC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansTC;src:url("/fonts/NotoSansTC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSans;src:url("/knowledge-helper/fonts/NotoSans-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSans;src:url("/knowledge-helper/fonts/NotoSans-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansKR;src:url("/knowledge-helper/fonts/NotoSansKR-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansKR;src:url("/knowledge-helper/fonts/NotoSansKR-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansJP;src:url("/knowledge-helper/fonts/NotoSansJP-DemiLight.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansJP;src:url("/knowledge-helper/fonts/NotoSansJP-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansSC;src:url("/knowledge-helper/fonts/NotoSansSC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansSC;src:url("/knowledge-helper/fonts/NotoSansSC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansTC;src:url("/knowledge-helper/fonts/NotoSansTC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansTC;src:url("/knowledge-helper/fonts/NotoSansTC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
 [data-text-lang="ko"],.word[data-lang="ko"]{font-family:NotoSansKR,sans-serif}
 [data-text-lang="ja"],.word[data-lang="ja"]{font-family:NotoSansJP,sans-serif}
 [data-text-lang="zh"],.word[data-lang="zh"]{font-family:NotoSansSC,sans-serif}
@@ -1360,4 +1360,20 @@ body.dark .navlabel{color:#c0c4dc}
   width:100%;height:46px;min-width:0;flex:1;padding:5px;border-radius:24px
  }
  .sidebar .nav-playback-separate .nav-play-button svg{width:22px;height:22px}
+}
+/* Scripture references give the passage the full reading width. */
+.ref-fold,.ref-fold .foldbase,.ref-fold .foldextra,.ref-fold .verse-text{
+ width:100%;min-width:0
+}
+.ref-fold .verse-language{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;
+ align-items:start;gap:12px;width:100%;padding:8px 0
+}
+.ref-fold .langline{display:block;width:100%;margin:0}
+.ref-fold .langtext{width:100%;overflow-wrap:break-word;word-break:normal}
+.ref-fold .verse-audio{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ref-fold .verse-audio .bible-edition{margin:0;text-align:center;max-width:100px}
+@media(max-width:560px){
+ .ref-fold .verse-language{grid-template-columns:minmax(0,1fr);gap:6px}
+ .ref-fold .verse-audio{justify-self:end}
 }
