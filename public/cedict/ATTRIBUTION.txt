@@ -1,0 +1,7 @@
+CC-CEDICT, MDBG Chinese-English dictionary
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+Creative Commons Attribution-ShareAlike 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Source data distributed in cc-cedict 1.2.1, updated 2026-12-13.
+Adapted into lookup shards with simplified and traditional indexes.
+Definitions are English.

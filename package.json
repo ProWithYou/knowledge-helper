@@ -1,0 +1,1 @@
+{"name":"meeting-reader","version":"1.0.0","private":true,"description":"Offline-first multilingual meeting reader","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}

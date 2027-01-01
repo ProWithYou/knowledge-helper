@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>org.meetingreader.localspeech</string>
+<key>CFBundleName</key><string>Meeting Reader</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>녹음과 본문의 시간을 맞추기 위해 기기 안에서만 음성을 인식합니다.</string>
+</dict></plist>

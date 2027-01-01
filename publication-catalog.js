@@ -1,0 +1,78 @@
+module.exports=({get,parse,walk,txt,langs,regions,siteLang,blocks})=>{
+ const cache=new Map();
+ function root(lang){if(!langs[lang])throw Error('지원하지 않는 언어입니다.');return 'https://wol.jw.org/'+(siteLang[lang]||lang)+'/wol/lv/'+regions[lang]+'/'+langs[lang]+'/0'}
+ function valid(url,lang){
+  try{let u=new URL(url);return u.origin==='https://wol.jw.org'&&u.pathname.startsWith(new URL(root(lang)).pathname.split('/wol/')[0]+'/wol/')&&/\/wol\/(?:lv|publication|d)\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9/-]+$/i.test(u.pathname)}catch{return false}
+ }
+ function has(n,c){return (n.attrs.class||'').split(/\s+/).includes(c)}
+ async function page(url,lang){
+  if(!valid(url,lang))throw Error('공식 출판물 주소 오류');
+  let key=lang+':'+url;
+  if(!cache.has(key))cache.set(key,(async()=>{
+   let html=await get(url),tree=parse(html),cards=walk(tree,n=>n.tag==='a'&&has(n,'cardContainer')).map(n=>{
+    let href;try{href=new URL(n.attrs.href,url).href}catch{return null}
+    if(!valid(href,lang)||href.split('#')[0]===url.split('#')[0])return null;
+    let title=walk(n,x=>has(x,'cardLine1'))[0],sub=walk(n,x=>has(x,'cardLine2'))[0];
+    if(!title||!txt(title))return null;
+    return {title:txt(title),subtitle:sub?txt(sub):'',url:href,kind:new URL(href).pathname.split('/wol/')[1].split('/')[0]};
+   }).filter(Boolean);
+   let title=txt(walk(tree,n=>n.tag==='title')[0]||{tag:'',children:[]}).split(' — ')[0];
+   return {url,title,cards,html};
+  })().catch(e=>{cache.delete(key);throw e}));
+  return cache.get(key);
+ }
+ async function resolve(lang,path){
+  if(!Array.isArray(path)||path.length>12||path.some(i=>!Number.isInteger(i)||i<0||i>20000))throw Error('목록 경로 오류');
+  let p=await page(root(lang),lang),trail=[{title:'',url:p.url}],signature=[],steps=[];
+  for(let i of path){
+   let card=p.cards[i];if(!card)throw Error('이 언어에서 해당 항목을 찾지 못했습니다.');
+   // Check publication symbols and years when comparing paths across languages.
+   let u=new URL(card.url),symbol=u.pathname.match(/\/publication\/[^/]+\/[^/]+\/([^/]+)/)?.[1];
+   let year=(card.title+' '+card.subtitle).match(/\b(?:19|20)\d{2}\b/)?.[0];
+   signature.push({kind:card.kind,symbol:symbol||'',year:year||''});
+   steps.push({index:i,count:p.cards.length,kind:card.kind,symbol:symbol||'',year:year||'',url:card.url,root:steps.length===0});
+   trail.push({title:card.title,url:card.url});
+   p=await page(card.url,lang);
+  }
+  return {...p,trail,signature,steps};
+ }
+ async function browse(lang,path){
+  let p=await resolve(lang,path);
+  return {title:p.title,trail:p.trail.map(x=>x.title),cards:p.cards.map(({title,subtitle,kind})=>({title,subtitle,kind})),readable:!p.cards.length&&/\/wol\/(?:d|publication)\//.test(p.url),url:p.url};
+ }
+ async function equivalent(base,lang){
+  let p=await page(root(lang),lang);
+  for(let step of base.steps){
+   let card;
+   if(step.symbol)card=p.cards.find(c=>new URL(c.url).pathname.match(/\/publication\/[^/]+\/[^/]+\/([^/]+)/)?.[1]===step.symbol);
+   else if(step.year){
+    let matches=p.cards.filter(c=>c.kind===step.kind&&(c.title+' '+c.subtitle).match(/\b(?:19|20)\d{2}\b/)?.[0]===step.year);
+    if(matches.length===1)card=matches[0];
+    else if(matches.length>1&&p.cards.length===step.count)card=p.cards[step.index];
+   }else if(step.root&&p.cards.length===step.count)card=p.cards[step.index];
+   else {
+    let id=new URL(step.url).pathname.match(/\/lv\/[^/]+\/[^/]+\/0\/(\d+)$/)?.[1];
+    if(id)card=p.cards.find(c=>new URL(c.url).pathname.endsWith('/0/'+id));
+    if(!card&&step.kind==='d'&&p.cards.length===step.count)card=p.cards[step.index];
+   }
+   if(!card||card.kind!==step.kind)throw Error('대응 항목 미확인');
+   p=await page(card.url,lang);
+  }
+  return p;
+ }
+ async function read(lang,path,languages){
+  let base=await resolve(lang,path),docs={},errors=[];
+  if(base.cards.length)throw Error('먼저 본문 항목을 선택하세요.');
+  await Promise.all([...new Set([lang,...languages])].filter(l=>langs[l]).map(async l=>{
+   try{
+    let p=l===lang?base:await equivalent(base,l);
+    if(p.cards.length)throw Error('대응 항목 미확인');
+    let content=blocks(p.html);if(!content.length)throw Error('본문 없음');
+    docs[l]={title:p.title,url:p.url,blocks:content,label:p.title};
+   }catch{errors.push(l)}
+  }));
+  if(!docs[lang])throw Error('본문을 가져오지 못했습니다.');
+  return {docs,errors};
+ }
+ return {browse,read};
+};
