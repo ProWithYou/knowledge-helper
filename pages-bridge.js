@@ -12,6 +12,13 @@
   if(route==='/api/bible')return {book:b.book,chapter:b.chapter,languages:b.languages,versions:b.versions||{}};
   return b;
  };
+ const studyBooks=new Map();
+ const studyBible=async(l,book,chapter)=>{
+  if(!['ko','en','ru','es','fr','ja','zh','zht'].includes(l))return null;
+  let key=l+'-'+book;
+  if(!studyBooks.has(key))studyBooks.set(key,original(base+'study-bible/'+key+'.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})));
+  return (await studyBooks.get(key))[chapter]||null;
+ };
  const bibleAudioBooks=new Map();
  window.pagesBibleAudio=async(lang,book,chapter)=>{
   if(!/^[a-z]+$/.test(lang)||!Number.isInteger(book)||book<1||book>66)return null;
@@ -69,6 +76,15 @@
      }catch{}
     }));
    }
+   if(route==='/api/bible')await Promise.all(body.languages.map(async(l,i)=>{
+    if(body.versions?.[l]==='nwt')return;
+    let study=await studyBible(l,body.book,body.chapter);if(!study?.verses?.length)return;
+    let part=parts[i]||{results:{},urls:{},audio:{},editions:{},errors:[]};
+    let baseEdition=part.editions?.[l]?.available?.find(e=>e.code==='nwt')||{code:'nwt',title:({ko:'신세계역 성경',en:'New World Translation',ru:'Перевод «Новый мир»'})[l]||'New World Translation'};
+    let edition={code:'nwtsty',title:study.title,url:study.url};
+    let paragraphs=new Map((part.results[l]||[]).map(v=>[v.num,v.paragraph]));
+    part.results[l]=study.verses.map(v=>({...v,paragraph:paragraphs.get(v.num)??v.num}));part.urls[l]=study.url;part.editions[l]={...edition,available:[baseEdition,edition]};parts[i]=part;
+   }));
    let valid=parts.filter(Boolean);if(!valid.length)return error();
    let result={...valid[0],errors:parts.flatMap(x=>x?.errors||[])};
    for(let prop of ['results','urls','audio','editions','available'])if(valid.some(x=>x[prop]))result[prop]=Object.assign({},...valid.map(x=>x[prop]||{}));
@@ -83,7 +99,16 @@
    return r.ok?r:error();
   }
   if(route==='/api/direct-publication'){
-   let snap=await chapterSnapshot,entries=Object.entries(body.sources||{});
+   let entries=Object.entries(body.sources||{}),docs={};
+   await Promise.all(entries.map(async([l,ref])=>{
+    try{let u=new URL(ref.url);if(u.origin!=='https://wol.jw.org')return;
+     let r=await original(base+'study-publications/'+await hash(u.href)+'.json');
+     if(r.ok)docs[l]=await r.json();
+    }catch{}
+   }));
+   if(Object.keys(docs).length)return new Response(JSON.stringify({docs,errors:[]}),{headers:{'Content-Type':'application/json'}});
+
+   let snap=await chapterSnapshot;
    if(snap&&entries.length&&entries.every(([l,r])=>snap.docs?.[l]?.url===r.url)){
     let docs=Object.fromEntries(entries.map(([l])=>[l,snap.docs[l]]));
     return new Response(JSON.stringify({docs,errors:[]}),{headers:{'Content-Type':'application/json'}});
