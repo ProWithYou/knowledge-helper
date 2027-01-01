@@ -1854,3 +1854,28 @@ body.dark .navlabel{color:#c0c4dc}
 .bible-chapter-arrows{display:inline-flex;align-items:center;gap:5px}
 .bible-chapter-arrow{min-width:38px;min-height:38px;padding:6px 10px;font-size:19px;line-height:1}
 .bible-chapter-arrow:disabled{opacity:.4}
+
+/* Recolor the original navigation artwork on selection and hover. */
+.nav-glass .navitem:is(.active,:hover,:focus-visible){
+ --nav-fill:color-mix(in srgb,var(--hover-ink,#5149b3) 14%,#fff);
+}
+.nav-glass .navitem:is(.active,:hover,:focus-visible) > svg:first-child{
+ color:var(--hover-ink,#5149b3)!important;
+}
+.nav-glass .navitem:is(.active,:hover,:focus-visible) > .bible-nav-icon:not(.page-turning),
+.nav-glass .navitem:is(.active,:hover,:focus-visible) > .publications-nav-icon:not(.flipping):not(.has-stack){
+ background:var(--hover-ink,#5149b3)!important;
+ -webkit-mask-position:center;mask-position:center;
+ -webkit-mask-size:contain;mask-size:contain;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+.nav-glass .navitem:is(.active,:hover,:focus-visible) > .bible-nav-icon:not(.page-turning){
+ -webkit-mask-image:url("./bible-menu.svg");mask-image:url("./bible-menu.svg");
+}
+.nav-glass .navitem:is(.active,:hover,:focus-visible) > .publications-nav-icon:not(.flipping):not(.has-stack){
+ -webkit-mask-image:url("./publications-menu.svg");mask-image:url("./publications-menu.svg");
+}
+.nav-glass .navitem:is(.active,:hover,:focus-visible) > .bible-nav-icon:not(.page-turning) > *,
+.nav-glass .navitem:is(.active,:hover,:focus-visible) > .publications-nav-icon:not(.flipping):not(.has-stack) > *{
+ visibility:hidden;
+}
