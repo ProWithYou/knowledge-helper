@@ -12,6 +12,14 @@
   if(route==='/api/bible')return {book:b.book,chapter:b.chapter,languages:b.languages,versions:b.versions||{}};
   return b;
  };
+ const signIndex=original(base+'sign-chapters.json').then(r=>r.json()).catch(()=>({}));
+ const signTimings=original(base+'sign-timings.json').then(r=>r.json()).catch(()=>({}));
+ window.pagesSignChapter=async(lang,book,chapter)=>{
+  let index=await signIndex,entry=index[lang]?.[book]?.[chapter];
+  if(!entry)return null;
+  return {...entry,timing:(await signTimings)[lang+'-'+book+'-'+chapter]||null};
+ };
+ const chapterSnapshot=original(base+'wcg-23.json').then(r=>r.json()).catch(()=>null);
  window.fetch=async(input,init={})=>{
   let raw=typeof input==='string'?input:input.url,u=new URL(raw,location.href);
   if(u.origin!==location.origin||!u.pathname.startsWith(base+'api/'))return original(input,init);
@@ -36,6 +44,13 @@
    let id=await hash(JSON.stringify(normalized));
    let r=await original(base+'theocratic-data/'+id+'.json',{cache:'no-cache'});
    return r.ok?r:error();
+  }
+  if(route==='/api/direct-publication'){
+   let snap=await chapterSnapshot,entries=Object.entries(body.sources||{});
+   if(snap&&entries.length&&entries.every(([l,r])=>snap.docs?.[l]?.url===r.url)){
+    let docs=Object.fromEntries(entries.map(([l])=>[l,snap.docs[l]]));
+    return new Response(JSON.stringify({docs,errors:[]}),{headers:{'Content-Type':'application/json'}});
+   }
   }
   if(route==='/api/catalog'){
    let index=await catalogIndex,id=index[JSON.stringify([body.lang,body.path||[]])];
