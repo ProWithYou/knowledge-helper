@@ -1,0 +1,44 @@
+name: Refresh published study materials
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: refresh-pages
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh official meeting snapshots
+        run: |
+          git fetch origin gh-pages
+          git worktree add --detach /tmp/knowledge-pages origin/gh-pages
+          PORT=4389 node server.js > /tmp/reader.log 2>&1 &
+          reader_pid=$!
+          trap 'kill "$reader_pid" || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4389/ >/dev/null && break || sleep 1; done
+          READER_ORIGIN=http://127.0.0.1:4389 node scripts/refresh-pages.cjs /tmp/knowledge-pages
+          git -C /tmp/knowledge-pages config user.name "github-actions[bot]"
+          git -C /tmp/knowledge-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/knowledge-pages add pages-data audio-links.json
+          if ! git -C /tmp/knowledge-pages diff --cached --quiet; then
+            git -C /tmp/knowledge-pages commit -m "Refresh official meeting materials"
+            git -C /tmp/knowledge-pages push origin HEAD:gh-pages
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/knowledge-pages
+      - uses: actions/deploy-pages@v4
