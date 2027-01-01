@@ -1333,7 +1333,7 @@ function bibleReadingBreadcrumb(){
   let title=target?bookNames(bibleOrder()[0])[target.book-1]+' '+target.chapter+'장':label;
   return '<button class="secondary bible-chapter-arrow" data-action="bibleAdjacent" data-direction="'+direction+'" aria-label="'+label+'" title="'+esc(title)+'" '+(target?'':'disabled')+'>'+(direction<0?'←':'→')+'</button>';
  }
- return '<div class="bible-breadcrumb"><button class="secondary" data-action="bibleBooks">← 성경 책</button><h2>'+esc(bookNames(bibleOrder()[0])[book-1])+' '+chapter+'장</h2><div class="bible-chapter-arrows">'+arrow(-1)+arrow(1)+'</div></div>';
+ return '<div class="bible-breadcrumb"><button class="secondary" data-action="bibleBooks">← 성경 책</button><h2>'+esc(bookNames(bibleOrder()[0])[book-1])+' '+chapter+'장</h2><div class="bible-chapter-arrows">'+arrow(-1)+arrow(1)+'</div>'+bibleSequenceControls()+'</div>';
 }
 async function openBibleChapter(book,chapter,back=false){
  stop();
@@ -1347,14 +1347,14 @@ async function openBibleChapter(book,chapter,back=false){
 function biblePage(){
  let view=state.bibleNav||'books',results=state.bibleData?.results,base=results&&(results[bibleOrder()[0]]||Object.values(results)[0]),paragraphs=[];
  if(base)for(let v of base.filter((v,i,a)=>a.findIndex(x=>Number(x.num)===Number(v.num))===i)){let p=v.paragraph??0;let last=paragraphs.at(-1);if(!last||last.p!==p){last={p,verses:[]};paragraphs.push(last)}last.verses.push(v)}
- let reading=view==='read'&&base?bibleReadingBreadcrumb()+chapterSignControls()+bibleSequenceControls()+BibleNotes.layout('<section class="panel bible-prose"><p class="note">절을 누르면 다른 언어가 펼쳐집니다.</p>'+paragraphs.map(p=>'<div class="prose-paragraph">'+p.verses.map(v=>bibleVerseCard(v.num,results)).join(' ')+'</div>').join('')+'</section>'):'';
- return pageHead('성경','책과 장을 선택해 성경 본문을 열어보세요.')+'<div class="bible-browser">'+(view==='books'?bibleBookGrid():view==='chapters'?bibleChapterGrid():reading||(state.bibleLoading?'<div class="panel empty">성경 본문을 가져오는 중입니다…</div>':'<div class="panel empty">장 자료를 가져오지 못했습니다. <p class="note">'+esc(state.bibleError||'이 언어의 웹 저장 자료를 확인할 수 없습니다.')+'</p><button class="secondary" data-action="bibleRetry">다시 시도</button> <button class="secondary" data-action="bibleChapters">장 선택으로</button></div>'))+'</div></div>';
+ let reading=view==='read'&&base?bibleReadingBreadcrumb()+chapterSignControls()+BibleNotes.layout('<section class="panel bible-prose"><p class="note">절을 누르면 다른 언어가 펼쳐집니다.</p>'+paragraphs.map(p=>'<div class="prose-paragraph">'+p.verses.map(v=>bibleVerseCard(v.num,results)).join(' ')+'</div>').join('')+'</section>'):'';
+ return (view==='read'?'':'<h1 class="pageheading">성경</h1>')+'<div class="bible-browser">'+(view==='books'?bibleBookGrid():view==='chapters'?bibleChapterGrid():reading||(state.bibleLoading?'<div class="panel empty">성경 본문을 가져오는 중입니다…</div>':'<div class="panel empty">장 자료를 가져오지 못했습니다. <p class="note">'+esc(state.bibleError||'이 언어의 웹 저장 자료를 확인할 수 없습니다.')+'</p><button class="secondary" data-action="bibleRetry">다시 시도</button> <button class="secondary" data-action="bibleChapters">장 선택으로</button></div>'))+'</div></div>';
 }
 function bibleSequenceControls(){
  let scope=localStorage.getItem('mr-bible-play-scope')||'chapter';
- return '<div class="bible-sequence-controls"><button class="primary" data-action="bibleSequence">'+(bibleSequence?'■ 전체 재생 중지':'▶ 전체 재생')+'</button>'+
- '<div class="field scope-picker"><span id="scope-label">재생 범위</span><details class="scope-menu"><summary class="native-menu-trigger" aria-labelledby="scope-label scope-current"><span id="scope-current">'+esc(({chapter:'이 장만 듣기',book:'이 책의 다음 장까지',continuous:'다음 책까지 계속'})[scope])+'</span> ▾</summary><div class="scope-options">'+Object.entries({chapter:'이 장만 듣기',book:'이 책의 다음 장까지',continuous:'다음 책까지 계속'}).map(([v,t])=>'<button type="button" data-scope="'+v+'" aria-pressed="'+(v===scope)+'">'+t+'</button>').join('')+'</div></details></div>'+
- '<span class="note">절 안의 문장을 선택 언어 순서대로 재생합니다.</span></div>';
+ let labels={chapter:'이 장만 듣기',book:'이 책의 다음 장까지',continuous:'계속 듣기'};
+ return '<div class="bible-sequence-controls"><button class="secondary" data-action="bibleSequence" aria-label="전체 재생" title="전체 재생">'+(bibleSequence?'■':'▶')+'</button>'+
+ '<details class="scope-menu"><summary class="secondary" title="재생 범위" aria-label="재생 범위"><span>▾</span></summary><div class="scope-choices">'+Object.entries(labels).map(([k,v])=>'<button type="button" data-scope="'+k+'">'+v+'</button>').join('')+'</div></details></div>';
 }
 async function playBibleSequence(){
  stop();let token=playToken,book=state.bBook,chapter=state.bChapter,scope=localStorage.getItem('mr-bible-play-scope')||'chapter',langs=order();
