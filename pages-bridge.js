@@ -3,6 +3,7 @@
  const original=window.fetch.bind(window),base='/knowledge-helper/';
  window.pagesAudioLinks=original(base+'audio-links.json').then(r=>r.json()).catch(()=>({}));
  const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
+ const catalogIndex=original(base+'catalog-index.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
  const error=()=>new Response(JSON.stringify({error:'이 자료는 웹 버전에 아직 저장되지 않았습니다. 로컬 앱에서 열어 주세요.'}),{status:503,headers:{'Content-Type':'application/json'}});
  const canonical=(route,b)=>{
   if(route==='/api/daily')return {date:b.date,lang:b.lang};
@@ -27,6 +28,10 @@
    let result={...valid[0],errors:parts.flatMap(x=>x?.errors||[])};
    for(let prop of ['results','urls','audio','editions','available'])if(valid.some(x=>x[prop]))result[prop]=Object.assign({},...valid.map(x=>x[prop]||{}));
    return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}});
+  }
+  if(route==='/api/catalog'){
+   let index=await catalogIndex,id=index[JSON.stringify([body.lang,body.path||[]])];
+   if(id){let r=await original(base+'pages-data/'+id+'.json',{cache:'no-cache'});if(r.ok)return r}
   }
   let id=await hash(route+'\n'+JSON.stringify(canonical(route,body)));
   let r=await original(base+'pages-data/'+id+'.json',{cache:'no-store'});return r.ok?r:error();

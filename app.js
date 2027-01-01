@@ -32,41 +32,41 @@ function languageDisplay(l){
 }
 const locales={ko:'ko-KR',en:'en-US',ru:'ru-RU',es:'es-ES',fr:'fr-FR',ja:'ja-JP'};
 const paths={
- database:'<ellipse cx="12" cy="5" rx="8" ry="3"/knowledge-helper/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/knowledge-helper/>',
- gem:'<path d="m3 9 4-5h10l4 5-9 12zM3 9h18M8 4l4 5 4-5m-4 5v12"/knowledge-helper/>',
- wheat:'<path d="M12 21V5m0 4c-4 0-6-3-6-6 4 0 6 3 6 6zm0 4c4 0 6-3 6-6-4 0-6 3-6 6zm0 4c-4 0-6-3-6-6 4 0 6 3 6 6z"/knowledge-helper/>',
- sheep:'<path d="M6 15a4 4 0 0 1-1-7 4 4 0 0 1 5-4 4 4 0 0 1 6 1 4 4 0 0 1 4 6c0 3-2 5-5 5H8m0 0v4m8-4v4m1-10h.1"/knowledge-helper/>',
- headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14v5a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 1zm18 0v5a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 1z"/knowledge-helper/>',
- book:'<path d="M3 5.5c4-1 7-.5 9 2 2-2.5 5-3 9-2v13c-4-1-7-.5-9 2-2-2.5-5-3-9-2z"/knowledge-helper/><path d="M12 8v12"/knowledge-helper/>',
- calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/knowledge-helper/><path d="M7 3v4m10-4v4M3 10h18"/knowledge-helper/>',
- weekend:'<path d="M4 5h7v15H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm16 0h-7v15h6a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/knowledge-helper/>',
- dict:'<path d="M5 3h13a2 2 0 0 1 2 2v14H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm-2 13a3 3 0 0 1 3-3h14M8 9l2-4 2 4m-3-1h2"/knowledge-helper/>',
- quiz:'<path d="M9 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1"/knowledge-helper/><path d="m7 3 1 3h6l1-3m-7 11 2 2 5-6"/knowledge-helper/>',
- folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/knowledge-helper/>',
- settings:'<path d="M4 7h16M4 17h16"/knowledge-helper/><circle cx="9" cy="7" r="3" fill="currentColor"/knowledge-helper/><circle cx="15" cy="17" r="3" fill="currentColor"/knowledge-helper/>',
- play:'<path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/knowledge-helper/>',
- pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/knowledge-helper/>',
- next:'<path d="m9 6 6 6-6 6"/knowledge-helper/>',prev:'<path d="m15 6-6 6 6 6"/knowledge-helper/>',
- sound:'<path d="M3 9h4l5-4v14l-5-4H3zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/knowledge-helper/>',
- globe:'<circle cx="12" cy="12" r="9"/knowledge-helper/><path d="M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18z"/knowledge-helper/>',
- search:'<circle cx="10" cy="10" r="6"/knowledge-helper/><path d="m15 15 5 5"/knowledge-helper/>',
- download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/knowledge-helper/>',
- close:'<path d="m6 6 12 12M18 6 6 18"/knowledge-helper/>',
- repeat:'<path d="M4 8h13l-3-3m3 3-3 3M20 16H7l3-3m-3 3 3 3"/knowledge-helper/>',
- spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/knowledge-helper/>'
+ database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ gem:'<path d="m3 9 4-5h10l4 5-9 12zM3 9h18M8 4l4 5 4-5m-4 5v12"/>',
+ wheat:'<path d="M12 21V5m0 4c-4 0-6-3-6-6 4 0 6 3 6 6zm0 4c4 0 6-3 6-6-4 0-6 3-6 6zm0 4c-4 0-6-3-6-6 4 0 6 3 6 6z"/>',
+ sheep:'<path d="M6 15a4 4 0 0 1-1-7 4 4 0 0 1 5-4 4 4 0 0 1 6 1 4 4 0 0 1 4 6c0 3-2 5-5 5H8m0 0v4m8-4v4m1-10h.1"/>',
+ headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14v5a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 1zm18 0v5a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 1z"/>',
+ book:'<path d="M3 5.5c4-1 7-.5 9 2 2-2.5 5-3 9-2v13c-4-1-7-.5-9 2-2-2.5-5-3-9-2z"/><path d="M12 8v12"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+ weekend:'<path d="M4 5h7v15H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm16 0h-7v15h6a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/>',
+ dict:'<path d="M5 3h13a2 2 0 0 1 2 2v14H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm-2 13a3 3 0 0 1 3-3h14M8 9l2-4 2 4m-3-1h2"/>',
+ quiz:'<path d="M9 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1"/><path d="m7 3 1 3h6l1-3m-7 11 2 2 5-6"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/>',
+ play:'<path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/>',
+ pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+ next:'<path d="m9 6 6 6-6 6"/>',prev:'<path d="m15 6-6 6 6 6"/>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18z"/>',
+ search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ repeat:'<path d="M4 8h13l-3-3m3 3-3 3M20 16H7l3-3m-3 3 3 3"/>',
+ spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>'
 };
 const officialSectionGlyphs={gem:0xe720,wheat:0xe898,sheep:0xe800};
 function icon(k){
- if(k==='publications')return '<svg class="publications-nav-icon" aria-hidden="true" viewBox="0 0 96 96"><image class="publications-menu-art" href="/knowledge-helper/publications-menu.svg" width="96" height="96"/knowledge-helper/><g class="publications-paper-stack"></g><g class="publications-paper-flutter"></g></svg>';
+ if(k==='publications')return '<svg class="publications-nav-icon" aria-hidden="true" viewBox="0 0 96 96"><image class="publications-menu-art" href="/knowledge-helper/publications-menu.svg" width="96" height="96"/><g class="publications-paper-stack"></g><g class="publications-paper-flutter"></g></svg>';
  if(k==='weekdayCover')return '<img class="weekday-cover-icon" src="/knowledge-helper/weekday-menu.svg" alt="" aria-hidden="true">';
- if(k==='weekend')return '<svg class="weekend-reading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="weekendReadClip"><rect class="weekend-read-clip-left" x="0" y="4" width="12" height="0"/knowledge-helper/><rect class="weekend-read-clip-right" x="12" y="4" width="12" height="0"/knowledge-helper/></clipPath></defs><path d="M2.5 4.5c3.8-.8 6.8-.2 9.5 2.1 2.7-2.3 5.7-2.9 9.5-2.1v14.2c-3.8-.8-6.8-.1-9.5 2-2.7-2.1-5.7-2.8-9.5-2zM12 6.6v14.1" stroke-width="1.6"/knowledge-helper/><g clip-path="url(#weekendReadClip)" stroke-width="1.05"><path d="M4.8 7.1c2.1-.1 4 .4 5.4 1.3M13.8 8.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 9.1c2.1-.1 4 .4 5.4 1.3M13.8 10.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 11.1c2.1-.1 4 .4 5.4 1.3M13.8 12.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 13.1c2.1-.1 4 .4 5.4 1.3M13.8 14.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 15.1c2.1-.1 4 .4 5.4 1.3M13.8 16.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 17.1c2.1-.1 4 .4 5.4 1.3M13.8 18.4c1.4-.9 3.3-1.4 5.4-1.3"/knowledge-helper/></g></svg>';
+ if(k==='weekend')return '<svg class="weekend-reading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="weekendReadClip"><rect class="weekend-read-clip-left" x="0" y="4" width="12" height="0"/><rect class="weekend-read-clip-right" x="12" y="4" width="12" height="0"/></clipPath></defs><path d="M2.5 4.5c3.8-.8 6.8-.2 9.5 2.1 2.7-2.3 5.7-2.9 9.5-2.1v14.2c-3.8-.8-6.8-.1-9.5 2-2.7-2.1-5.7-2.8-9.5-2zM12 6.6v14.1" stroke-width="1.6"/><g clip-path="url(#weekendReadClip)" stroke-width="1.05"><path d="M4.8 7.1c2.1-.1 4 .4 5.4 1.3M13.8 8.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 9.1c2.1-.1 4 .4 5.4 1.3M13.8 10.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 11.1c2.1-.1 4 .4 5.4 1.3M13.8 12.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 13.1c2.1-.1 4 .4 5.4 1.3M13.8 14.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 15.1c2.1-.1 4 .4 5.4 1.3M13.8 16.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 17.1c2.1-.1 4 .4 5.4 1.3M13.8 18.4c1.4-.9 3.3-1.4 5.4-1.3"/></g></svg>';
  if(officialSectionGlyphs[k])return '<span class="jw-section-icon" aria-hidden="true">'+String.fromCodePoint(officialSectionGlyphs[k])+'</span>';
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[k]||paths.book)+'</svg>'}
 function studyNavigationIcon(k){
  let art={
- quiz:'<path d="M3 6.5c3-1 6-.6 9 1.4 3-2 6-2.4 9-1.4v13c-3-1-6-.6-9 1.4-3-2-6-2.4-9-1.4zM12 8v13"/knowledge-helper/><g class="dict-turn"><path d="M12 8c-2-2-5-2.5-8-2v11c3-.5 6 0 8 2z" fill="var(--nav-fill)"/knowledge-helper/><path d="M5.5 9c2-.2 3.5.3 5 1.3M5.5 12c2-.2 3.5.3 5 1.3"/knowledge-helper/></g><path class="dict-search" d="m16 12 2 2m-2-2a2 2 0 1 0 0 .01"/knowledge-helper/>',
- library:'<path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/knowledge-helper/><ellipse class="db-top" cx="12" cy="6" rx="8" ry="3"/knowledge-helper/>',
- settings:'<path d="M3 7h18M3 17h18"/knowledge-helper/><circle class="setting-knob knob-one" cx="9" cy="7" r="3" fill="currentColor"/knowledge-helper/><circle class="setting-knob knob-two" cx="15" cy="17" r="3" fill="currentColor"/knowledge-helper/>'
+ quiz:'<path d="M3 6.5c3-1 6-.6 9 1.4 3-2 6-2.4 9-1.4v13c-3-1-6-.6-9 1.4-3-2-6-2.4-9-1.4zM12 8v13"/><g class="dict-turn"><path d="M12 8c-2-2-5-2.5-8-2v11c3-.5 6 0 8 2z" fill="var(--nav-fill)"/><path d="M5.5 9c2-.2 3.5.3 5 1.3M5.5 12c2-.2 3.5.3 5 1.3"/></g><path class="dict-search" d="m16 12 2 2m-2-2a2 2 0 1 0 0 .01"/>',
+ library:'<path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/><ellipse class="db-top" cx="12" cy="6" rx="8" ry="3"/>',
+ settings:'<path d="M3 7h18M3 17h18"/><circle class="setting-knob knob-one" cx="9" cy="7" r="3" fill="currentColor"/><circle class="setting-knob knob-two" cx="15" cy="17" r="3" fill="currentColor"/>'
  }[k];
  return art?'<svg class="study-nav-icon study-nav-'+k+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>':icon(k);
 }
@@ -174,12 +174,14 @@ function glassSettings(){
  '<button class="secondary" data-action="resetGlass">선택한 디자인 초기화</button><p class="note">예제 굴절 계산을 적용했습니다. <a href="https://github.com/archisvaze/liquid-glass" target="_blank" rel="noopener">Archis Vaze · MIT</a></p></div>';
 }
 function render(){
+ let movingPublicationIcon=$('.publications-nav-icon.flipping');
  applyGlassAppearance();
  let openedLanguageSettings=[...document.querySelectorAll('details[data-language-settings][open]')].map(x=>x.dataset.languageSettings);
 
  document.body.dataset.homeAlign=prefs.homeAlign||'top';document.body.dataset.glassMode=prefs.glassMode||'auto';
  document.body.classList.toggle('dark',prefs.dark);document.querySelector('meta[name=theme-color]')?.setAttribute('content',prefs.dark?'#29264c':'#dcd9f5');document.documentElement.style.setProperty('--fontsize',prefs.size+'px');
  $('#app').innerHTML='<div class="shell"><aside class="sidebar"><button class="brand home-brand" data-action="home" aria-label="'+esc(navLabel(10))+'" title="'+esc(navLabel(10))+'"><span class="brandmark"><img src="/knowledge-helper/app-icon.svg" alt=""></span><span class="brandtext"><strong>Meeting Reader</strong><small>LANGUAGE STUDIO</small></span></button><button class="navitem home-mobile" data-action="home" title="'+esc(navLabel(10))+'">'+icon('globe')+'<span>'+esc(navLabel(10))+'</span></button><nav class="nav-glass" aria-label="'+esc(navLabel(6))+'">'+nav.filter(([id])=>id!=='library').map(([id,ic],i)=>((i===0||i===2||i===5)?'<div class="navlabel">'+esc(navLabel(i===0?6:i===2?7:5))+'</div>':'')+'<button aria-label="'+esc(navItemLabel(id))+'" class="navitem '+(state.page===id||(id==='settings'&&state.page==='library')?'active':'')+(id==='settings'?' extra':'')+'" data-action="nav" data-id="'+id+'">'+(id==='bible'?bibleNavigationIcon():id==='weekday'?weekdayNavMark('weekdayCover'):['quiz','settings'].includes(id)?studyNavigationIcon(id):icon(ic))+'<span class="nav-caption"><span class="nav-caption-text">'+esc(navItemLabel(id))+'</span></span></button>').join('')+'</nav><div class="nav-playback nav-playback-separate" id="navPlayback"></div></aside><main class="main" data-page="'+state.page+'">'+(state.page==='weekday'||state.page==='weekend'?meeting():otherPage())+'</main></div>';
+ if(movingPublicationIcon){let fresh=$('.publications-nav-icon');if(fresh)fresh.replaceWith(movingPublicationIcon)}
  for(let d of document.querySelectorAll('details[data-language-settings]'))if(openedLanguageSettings.includes(d.dataset.languageSettings))d.open=true;
  scheduleInlineGloss();updateNavigationIcons();syncPublicationsIcon();scheduleNavigationIcons();syncPlaybackControls();
  if(state.page==='weekend')queueMicrotask(()=>ensureWeekendReview());
@@ -234,7 +236,7 @@ function updateWeekendReadingProgress(){
 }
 function weekdayNavMark(name){
  let section=name!=='weekdayCover';
- let person='<svg class="weekday-podium" aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g class="weekday-person"><path d="M40 32 C32 23 37 14 48 14 S64 23 56 32 L53 37 69 46 69 57 M40 32 L43 37 25 46 25 57 M48 43 V55"/knowledge-helper/></g><path class="weekday-lectern" d="M13 61 H83 L71 79 M13 61 26 79"/knowledge-helper/></svg>';
+ let person='<svg class="weekday-podium" aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g class="weekday-person"><path d="M40 32 C32 23 37 14 48 14 S64 23 56 32 L53 37 69 46 69 57 M40 32 L43 37 25 46 25 57 M48 43 V55"/></g><path class="weekday-lectern" d="M13 61 H83 L71 79 M13 61 26 79"/></svg>';
  return '<span class="weekday-nav-mark '+(section?'is-section entering':'is-podium')+'" aria-hidden="true">'+person+'<span class="weekday-next-symbol">'+icon(section?name:'gem')+'</span></span>';
 }
 function navIconElement(name){
@@ -518,7 +520,7 @@ function toggleMeeting(i){
 }
 let publicationsTurnFrame=0;
 function publicationPaper(x,y,w=49,h=w,bend=0,opacity=1){
- return '<path d="M'+x+' '+y+' Q'+(x+w/2)+' '+(y-bend)+' '+(x+w)+' '+y+' L'+(x+w)+' '+(y+h)+' Q'+(x+w/2)+' '+(y+h-bend)+' '+x+' '+(y+h)+' Z" fill="var(--nav-fill, #554ba8)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity="'+opacity+'"/knowledge-helper/>';
+ return '<path d="M'+x+' '+y+' Q'+(x+w/2)+' '+(y-bend)+' '+(x+w)+' '+y+' L'+(x+w)+' '+(y+h)+' Q'+(x+w/2)+' '+(y+h-bend)+' '+x+' '+(y+h)+' Z" fill="var(--nav-fill, #554ba8)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity="'+opacity+'"/>';
 }
 function syncPublicationsIcon(){
  let svg=$('.navitem[data-id="publications"] .publications-nav-icon');if(!svg)return;
@@ -530,43 +532,39 @@ function animatePublicationsNavigation(back=false){
  let icon=$('.navitem[data-id="publications"] .publications-nav-icon');if(!icon)return;
  cancelAnimationFrame(publicationsTurnFrame);syncPublicationsIcon();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- let group=icon.querySelector('.publications-paper-flutter');
- icon.classList.add('flipping');
- let start=performance.now(),duration=1050,count=14;
+ let group=icon.querySelector('.publications-paper-flutter'),ns='http://www.w3.org/2000/svg',count=10;
+ let sheets=Array.from({length:count+3},()=>{
+  let p=document.createElementNS(ns,'path');
+  p.setAttribute('d','M0 0 H49 V49 H0 Z');p.setAttribute('fill','var(--nav-fill, #554ba8)');
+  p.setAttribute('stroke','white');p.setAttribute('stroke-width','2.2');p.setAttribute('stroke-linejoin','round');
+  group.append(p);return p;
+ });
+ const place=(p,x,y,opacity)=>{p.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');p.setAttribute('opacity',String(Math.max(0,Math.min(1,opacity))))};
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ icon.classList.add('flipping');
+ let start=null;
  function frame(now){
   if(!icon.isConnected)return;
-  let t=Math.min(1,(now-start)/duration);if(back)t=1-t;
+  if(start===null)start=now;
+  let elapsed=Math.min(1,(now-start)/950),t=back?1-elapsed:elapsed;
   let open=smooth(t/.27)*(1-smooth((t-.72)/.28));
-  // The front square moves down and left, the rear square up and right.
   let front=[10-5*open,31+13*open],rear=[25+14*open,16-10*open];
-  let out=publicationPaper(rear[0],rear[1]);
+  place(sheets[0],rear[0],rear[1],1);
   for(let i=1;i<=count;i++){
    let f=i/(count+1),appear=smooth((t-.16-i/count*.17)/.16)*(1-smooth((t-.66-(count-i)/count*.08)/.15));
-   if(appear<.01)continue;
-   let q=f,fall=smooth((t-.62-(1-f)*.09)/.24);
-   let x=rear[0]*(1-q)+front[0]*q,y=rear[1]*(1-q)+front[1]*q+42*fall;
-   out+=publicationPaper(x,y,49,49,1.5*open,appear*(1-fall));
+   let fall=smooth((t-.62-(1-f)*.09)/.24);
+   place(sheets[i],rear[0]*(1-f)+front[0]*f,rear[1]*(1-f)+front[1]*f+42*fall,appear*(1-fall));
   }
-  let frontExit=smooth((t-.68)/.2);
-  out+=publicationPaper(front[0],front[1]+42*frontExit,49,49,0,1-frontExit);
-  // The selected sheet rises from the middle, then settles into the front square.
+  let exit=smooth((t-.68)/.2);place(sheets[count+1],front[0],front[1]+42*exit,1-exit);
   let rise=smooth((t-.48)/.2),settle=smooth((t-.72)/.28);
-  if(rise>0){
-   let x=(rear[0]+front[0])/2*(1-settle)+front[0]*settle;
-   let y=(rear[1]+front[1])/2*(1-settle)+31*settle-12*Math.sin(Math.PI*settle);
-   x=x*(1-settle)+10*settle;
-   out+=publicationPaper(x,y,49,49,3*Math.sin(Math.PI*settle),rise);
-  }
-  group.innerHTML=out;
-  let elapsed=(now-start)/duration;
+  place(sheets[count+2],((rear[0]+front[0])/2)*(1-settle)+10*settle,((rear[1]+front[1])/2)*(1-settle)+31*settle-12*Math.sin(Math.PI*settle),rise);
   if(elapsed<1)publicationsTurnFrame=requestAnimationFrame(frame);
-  else {group.innerHTML='';icon.classList.remove('flipping')}
+  else {group.replaceChildren();icon.classList.remove('flipping')}
  }
  publicationsTurnFrame=requestAnimationFrame(frame);
 }
 function bibleNavigationIcon(){
- return '<svg class="bible-nav-icon" aria-hidden="true" viewBox="0 0 144 96"><image class="bible-menu-art" href="/knowledge-helper/bible-menu.svg" width="144" height="96"/knowledge-helper/><g class="bible-turn-scene" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42 L19 56 Q38 60 56 66 Q63 73 69 67 L99 76 L122 35 L108 24 M19 51 Q38 54 57 61 Q63 67 69 62 L98 70 L118 35"/knowledge-helper/><path d="M49 13 Q68 14 79 25 Q91 17 108 24 L89 57 Q71 51 57 55 Q46 43 24 42 Z M79 25 L57 55"/knowledge-helper/><path class="bible-turn-leaf" fill="var(--nav-fill, #554ba8)"/knowledge-helper/></g></svg>';
+ return '<svg class="bible-nav-icon" aria-hidden="true" viewBox="0 0 144 96"><image class="bible-menu-art" href="/knowledge-helper/bible-menu.svg" width="144" height="96"/><g class="bible-turn-scene" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42 L19 56 Q38 60 56 66 Q63 73 69 67 L99 76 L122 35 L108 24 M19 51 Q38 54 57 61 Q63 67 69 62 L98 70 L118 35"/><path d="M49 13 Q68 14 79 25 Q91 17 108 24 L89 57 Q71 51 57 55 Q46 43 24 42 Z M79 25 L57 55"/><path class="bible-turn-leaf" fill="var(--nav-fill, #554ba8)"/></g></svg>';
 }
 let bibleIconAnimation=0;
 function animateBibleNavigation(back=false){
@@ -858,11 +856,11 @@ function languageOrderRows(){
 function settingsPage(){return pageHead('설정','언어 순서에 맞춰 본문과 재생 순서가 자동으로 바뀝니다.')+
  '<section class="panel own-language-panel"><h3>'+icon('globe')+' 자신의 언어</h3><p class="note">내비게이션과 기본 표시 언어를 선택합니다.</p>'+ownLanguagePicker()+'</section>'+
  '<section class="panel"><h3>'+icon('globe')+' 언어와 순서</h3><p class="note">자신의 언어 다음에 학습 언어가 표시됩니다. 각 행의 설정에서 해당 언어의 읽기와 음성을 조정합니다.</p><div class="languageorder">'+languageOrderRows()+'</div><div class="language-add-row"><div class="add-language-picker"><button type="button" class="native-menu-trigger" data-add-menu aria-haspopup="listbox" aria-expanded="false">추가할 언어 ▾</button><select id="addLanguage" hidden aria-label="추가할 언어">'+langOptions('',order())+'</select><div class="native-menu" role="listbox" hidden><input class="catalog-search" id="catalogSearch" placeholder="언어 검색" aria-label="언어 검색"><div class="catalog-options">'+addLanguageChoices()+'</div></div></div><button class="primary" data-action="addLang" '+(order().length===Object.keys(names).length?'disabled':'')+'>언어 추가</button></div></section>'+
- answerBackupSettings()+
+ libraryContents()+answerBackupSettings()+
  '<section class="panel"><h3>'+icon('settings')+' 읽기와 듣기</h3><label class="field">글자 크기 <input id="fontSize" type="range" min="14" max="26" value="'+prefs.size+'"></label><label class="field">재생 속도<select id="rate">'+[0.75,1,1.25,1.5].map(x=>'<option '+(x===prefs.rate?'selected':'')+' value="'+x+'">'+x+'×</option>').join('')+'</select></label><label class="field">언어 사이 쉬는 시간 (초)<input id="gap" type="number" min="0" max="5" step=".1" value="'+prefs.gap+'"></label>'+
  [['dateScrollTop','날짜 변경 시 맨 위로 이동'],['scroll','재생 중 자동 스크롤'],['repeat','현재 문장 반복'],['dark','어두운 화면'],['autoSync','주차 자료 자동 가져오기']].map(([k,t])=>'<label class="checkrow"><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'>'+t+'</label>').join('')+
  glassSettings()+'<label class="field">유리 표시<select id="glassMode"><option value="auto" '+(prefs.glassMode!=='solid'?'selected':'')+'>자동</option><option value="solid" '+(prefs.glassMode==='solid'?'selected':'')+'>불투명</option></select></label><p><a href="/knowledge-helper/design-guide.html" target="_blank" rel="noopener">리퀴드 글라스 디자인 지침</a></p><label class="field">홈 화면 세로 정렬<select id="homeAlign"><option value="top" '+(prefs.homeAlign!=='center'?'selected':'')+'>위쪽</option><option value="center" '+(prefs.homeAlign==='center'?'selected':'')+'>가운데</option></select></label></section>'+
- '<section class="panel"><h3>'+icon('folder')+' 자료 갱신</h3><p class="note">공식 자료는 데이터 또는 집회 화면에서 가져옵니다. 사전 검색과 재생은 로컬에서 처리합니다.</p><button class="secondary" data-action="nav" data-id="library">데이터 열기</button></section></div>'}
+ '</div>'}
 function meetingEntries(){return Object.entries(cache).filter(([k,v])=>/^(weekday|weekend):\d+:\d+$/.test(k)&&v.results)}
 function gaugeWeeks(){
  let entries=meetingEntries();if(!entries.length)return [];
@@ -878,24 +876,25 @@ function libraryGauge(kind,weeks){
  let cells=weeks.map(({year,week})=>{let k=key(kind,year,week),has=!!cache[k]?.results?.[l],audio=state.libAudio?.[k+':'+l],c=has?(audio?'complete':'textonly'):'missing',label=weekLabel(year,week)+' · '+names[l]+' · '+(audio?'본문과 낭독 저장':has?'본문 저장':'미저장');
  return '<button class="gauge-cell '+c+'" title="'+esc(label)+'" aria-label="'+esc(label)+'" '+(has?'data-action="openCache" data-id="'+k+'"':'disabled')+'></button>'}).join('');
  let texts=weeks.filter(({year,week})=>cache[key(kind,year,week)]?.results?.[l]).length, aud=weeks.filter(({year,week})=>state.libAudio?.[key(kind,year,week)+':'+l]).length;
- return '<div class="gauge-row"><div class="split"><b>'+esc(names[l])+'</b><span class="note">본문 '+texts+'/knowledge-helper/'+weeks.length+'주 · 낭독 '+aud+'주</span></div><div class="gauge-track">'+cells+'</div></div>';
+ return '<div class="gauge-row"><div class="split"><b>'+esc(names[l])+'</b><span class="note">본문 '+texts+'/'+weeks.length+'주 · 낭독 '+aud+'주</span></div><div class="gauge-track">'+cells+'</div></div>';
  }).join('')+'</section>';
 }
-function libraryPage(){let weeks=gaugeWeeks(),b=state.bulk||{};
- return pageHead('데이터','언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.')+'<button class="secondary" data-action="nav" data-id="settings">← '+esc(navLabel(5))+'</button>'+
+function libraryPage(){return pageHead('데이터','언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.')+libraryContents()+'</div>'}
+function libraryContents(){let weeks=gaugeWeeks(),b=state.bulk||{};
+ return '<section class="library-settings"><h2>데이터</h2><p class="note">언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.</p>'+
  '<section class="panel"><h3>'+icon('download')+' 새로 올라온 자료 가져오기</h3><p class="muted">공개된 집회 자료를 확인합니다. 웹 버전의 원문은 매일 자동 갱신됩니다.</p><p class="note">선택 언어 · '+order().map(l=>esc(names[l])).join(' / ')+'</p>'+
  (b.running?'<button class="secondary" data-action="stopBulk">현재 주차 후 중지</button>':'<button class="primary" data-action="bulk">새로 올라온 자료 가져오기</button>')+
  (b.message?'<p class="note" role="status">'+esc(b.message)+'</p>':'')+(b.running?'<div class="progress"><i style="width:100%;opacity:.6"></i></div>':'')+'</section>'+
  '<div class="gauge-legend"><span><i class="complete"></i> 본문·낭독</span><span><i class="textonly"></i> 본문만</span><span><i class="missing"></i> 미저장</span></div>'+
  libraryGauge('weekday',weeks)+libraryGauge('weekend',weeks)+
- '<p class="note">막대를 누르면 해당 주차를 엽니다. 낭독이 제공되지 않으면 TTS를 사용합니다.</p></div>';
+ '<p class="note">막대를 누르면 해당 주차를 엽니다. 낭독이 제공되지 않으면 TTS를 사용합니다.</p></section>';
 }
 async function audioExists(k){
  let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction('audio','readonly'),r=tx.objectStore('audio').getKey(k);r.onsuccess=()=>resolve(r.result!==undefined);r.onerror=()=>reject(r.error)});
 }
 async function refreshLibraryStatus(){
  let status={};for(let [k,v] of meetingEntries())for(let l of Object.keys(v.results)){try{status[k+':'+l]=await audioExists(k+':'+l)}catch{}}
- state.libAudio=status;if(state.page==='library')render();
+ let changed=JSON.stringify(state.libAudio||{})!==JSON.stringify(status);state.libAudio=status;if(changed&&['library','settings'].includes(state.page))render();
 }
 function dictPage(){return pageHead('단어 사전','오프라인 사전을 검색하고 최근에 확인한 단어를 다시 살펴보세요.')+
  '<section class="panel"><div class="split"><h3>'+icon('search')+' 사전 검색</h3><button class="secondary" data-action="dictHelp">사전 가져오기</button></div><input class="searchbox" id="dictSearch" placeholder="단어나 표현 입력" value="'+esc(state.dictQuery||'')+'"><div id="dictResults">'+dictResults(state.dictQuery||'')+'</div></section>'+
@@ -1689,7 +1688,7 @@ document.addEventListener('click',async e=>{
  case 'dailyLineListen':{let text=state.dailyUnits?.[n]?.[l];if(text){stop();speakNarration(text,l)}break}
  case 'dailyListen':{let item=dailyData()[l];if(item){stop();speakNarration(item.theme+' '+item.paragraphs.join(' '),l)}break}
  case 'resetGlass':prefs.glassCustom={};save();render();break;
- case 'nav':weekdayNavSelection=null;stop();closeDialog();state.expandedMeeting=null;state.expandedHeader=null;state.expandedSection=null;state.expandedBible=null;state.page=el.dataset.id;if(state.page==='dict'){state.page='quiz';state.reviewTab='dict'}if(state.page==='bible')state.bibleNav='books';if(state.page==='library')refreshLibraryStatus();if(state.page==='publications')loadCatalog();if(state.page==='quiz')await Promise.all(recent.map(x=>ensureWord(x.word,x.lang)));state.selected=null;if(state.page==='quiz')state.quiz=null;render();if(state.page==='bible')animateBibleNavigation();if(state.page==='publications')animatePublicationsNavigation();window.scrollTo(0,0);if(['weekday','weekend'].includes(state.page))autoLoad(state.page,state.year,state.week);break;
+ case 'nav':weekdayNavSelection=null;stop();closeDialog();state.expandedMeeting=null;state.expandedHeader=null;state.expandedSection=null;state.expandedBible=null;state.page=el.dataset.id;if(state.page==='dict'){state.page='quiz';state.reviewTab='dict'}if(state.page==='bible')state.bibleNav='books';if(['library','settings'].includes(state.page))refreshLibraryStatus();if(state.page==='publications')loadCatalog();if(state.page==='quiz')await Promise.all(recent.map(x=>ensureWord(x.word,x.lang)));state.selected=null;if(state.page==='quiz')state.quiz=null;render();if(state.page==='bible')animateBibleNavigation();if(state.page==='publications')animatePublicationsNavigation();window.scrollTo(0,0);if(['weekday','weekend'].includes(state.page))autoLoad(state.page,state.year,state.week);break;
  case 'currentWeek':{
   weekdayNavSelection=null;stop();state.expandedHeader=null;state.expandedSection=null;state.expandedMeeting=null;state.selected=null;
   Object.assign(state,isoWeek());render();alignDateChange();autoLoad(state.page,state.year,state.week);break;
