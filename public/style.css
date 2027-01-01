@@ -1191,3 +1191,13 @@ body.dark .navlabel{color:#c0c4dc}
 @media(min-width:851px) and (prefers-reduced-motion:reduce){
  .nav-glass .navitem > .nav-caption{transition:none}
 }
+
+/* Use a high-contrast foreground for the midweek symbol in both themes. */
+.nav-glass .navitem[data-id="weekday"] .weekday-nav-mark,
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol,
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol .jw-section-icon{
+ color:#fff!important;
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol svg{
+ stroke:currentColor;
+}
