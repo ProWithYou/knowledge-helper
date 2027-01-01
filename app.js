@@ -1767,6 +1767,7 @@ document.addEventListener('click',async e=>{
  case 'bibleAudio':await playRefAudio(state.bBook,state.bChapter,Number(el.dataset.verse),l);break;
  case 'bibleFile':await bibleFile(l);break;
  case 'playBibleFile':await playBibleFile(l,0);break;
+ case 'retryBibleRef':await refPopup(Number(el.dataset.book),Number(el.dataset.chapter),el.dataset.verses.split(',').map(Number),l);break;
  case 'bibleRef':await refPopup(Number(el.dataset.book),Number(el.dataset.chapter),(el.dataset.verses||el.dataset.verse).split(',').map(Number),l);break;
  case 'publication':await publicationPopup(el.dataset.label,l);break;
  case 'dailyPub':await dailyPublicationPopup(l,Number(el.dataset.refIndex));break;
@@ -1884,14 +1885,27 @@ function renderWords(t,l){
  let out='',last=0;for(let h of hits){if(h.i<last)continue;out+=renderPlainWords(t.slice(last,h.i),l)+h.html;last=h.end}
  return out+renderPlainWords(t.slice(last),l);
 }
+function officialBibleLink(book,chapter,verse,lang){
+ let codes={ko:'KO',en:'E',ru:'U',zh:'CHS',zht:'CH',ja:'J',es:'S',fr:'F',de:'X',pt:'T',it:'I',ar:'A'};
+ let ref=String(book).padStart(2,'0')+String(chapter).padStart(3,'0')+String(verse||1).padStart(3,'0');
+ return 'https://www.jw.org/finder?bible='+ref+'&wtlocale='+(codes[lang]||'E')+'&pub=nwt';
+}
 async function refPopup(book,chapter,verses,fromLang){
  if(!Array.isArray(verses))verses=[verses];
  let k='bible:'+book+':'+chapter,d=cache[k];
- if(!d?.editions||!order().every(l=>d.results[l])){
+ if(!d?.results||!Object.keys(d.results).length){
   dialog(dlgHead('성경 구절')+'<p>공식 본문을 가져오는 중입니다.</p>');
   try{
-   let r=await fetch('/knowledge-helper/api/bible',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,chapter,languages:order(),versions:prefs.bibleVersions||{}})});d=await r.json();if(!r.ok)throw Error(d.error);cache[k]=d;saveCache();prepareBibleAudio(book,chapter,d);
-  }catch(e){dialog(dlgHead('성경 구절')+'<p class="muted">저장된 본문이 없거나 공식 자료에 연결할 수 없습니다.</p>');return}
+   let r=await fetch('/knowledge-helper/api/bible',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,chapter,languages:order(),versions:prefs.bibleVersions||{}})});
+   d=await r.json();if(!r.ok||!d.results||!Object.keys(d.results).length)throw Error('본문 없음');
+   cache[k]=d;saveCache();prepareBibleAudio(book,chapter,d);
+  }catch(e){
+   let title=(bookNames(fromLang)[book-1]||'성경')+' '+chapter+':'+verses.join(', ');
+   dialog(dlgHead(title)+'<p class="muted">이 구절의 본문은 현재 웹 저장 자료에 없습니다.</p>'+
+    verses.map(v=>'<p><a class="secondary" target="_blank" rel="noopener" href="'+esc(officialBibleLink(book,chapter,v,fromLang))+'">'+v+'절 공식 성경 열기 ↗</a></p>').join('')+
+    '<button class="secondary" data-action="retryBibleRef" data-book="'+book+'" data-chapter="'+chapter+'" data-verses="'+verses.join(',')+'" data-lang="'+esc(fromLang)+'">다시 가져오기</button>');
+   return
+  }
  }
  let title=bookNames(fromLang)[book-1]+' '+chapter+':'+(verses.length>1?verses[0]+'–'+verses.at(-1):verses[0]);
  let body=verses.map(verse=>{
