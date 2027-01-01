@@ -321,7 +321,8 @@ body.dark{
 .watch-review-box{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:16px;background:var(--soft);padding:14px 18px;margin:26px 0}
 .watch-review-box .watch-subhead{margin:0 0 12px}
 
-body[data-home-align="top"] .main[data-page="home"]{margin-block:0;align-self:start}
+body[data-home-align="top"] .main[data-page="home"],
+.main[data-page="publications"]{margin-block:0;align-self:start}
 body[data-home-align="center"] .main[data-page="home"]{margin-block:auto;align-self:center}
 
 /* Separate home and navigation surfaces. */
