@@ -1300,3 +1300,11 @@ body.dark .navlabel{color:#c0c4dc}
 @media(hover:none){
  .listen-options:not(.touch-open) .listen-options-panel{opacity:0;visibility:hidden;pointer-events:none}
 }
+.listen-options-panel{
+ left:100%;min-width:132px;
+ transform:translate(var(--listen-shift,0px),-50%) scaleX(.92)
+}
+.listen-options:hover .listen-options-panel,.listen-options:focus-within .listen-options-panel,
+.listen-options.touch-open .listen-options-panel{
+ transform:translate(var(--listen-shift,0px),-50%) scaleX(1)
+}

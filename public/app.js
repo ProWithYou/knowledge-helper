@@ -2514,3 +2514,12 @@ document.addEventListener('click',e=>{
   let w=e.target.closest('.listen-options');setTimeout(()=>w?.classList.remove('touch-open'),0);
  }
 },true);
+function positionListenChoices(e){
+ let w=e.target.closest?.('.listen-options');if(!w)return;
+ let panel=w.querySelector('.listen-options-panel');if(!panel)return;
+ let available=window.innerWidth-w.getBoundingClientRect().right-8;
+ w.style.setProperty('--listen-shift',Math.min(0,available-Math.max(132,panel.offsetWidth))+'px');
+}
+document.addEventListener('pointerover',positionListenChoices,{passive:true});
+document.addEventListener('focusin',positionListenChoices);
+document.addEventListener('click',positionListenChoices,true);
