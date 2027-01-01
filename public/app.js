@@ -1910,7 +1910,7 @@ async function refPopup(book,chapter,verses,fromLang){
  let title=bookNames(fromLang)[book-1]+' '+chapter+':'+(verses.length>1?verses[0]+'–'+verses.at(-1):verses[0]);
  let body=verses.map(verse=>{
   let langs=order().filter(l=>d.results[l]?.some(v=>v.num===verse));if(langs.includes(fromLang))langs=[fromLang,...langs.filter(l=>l!==fromLang)];
-  function line(l){let v=d.results[l].find(x=>x.num===verse);return '<div class="verse-language">'+foldLanguageLine(v.text,l)+bibleEditionLabel(l,d)+'<button class="language-listen" aria-label="'+esc(names[l])+' 낭독" data-action="refPlay" data-book="'+book+'" data-chapter="'+chapter+'" data-verse="'+verse+'" data-lang="'+l+'">'+icon('sound')+'</button></div>'}
+  function line(l){let v=d.results[l].find(x=>x.num===verse);return '<div class="verse-language"><div class="verse-text">'+foldLanguageLine(v.text,l)+'</div><div class="verse-audio"><button class="language-listen" aria-label="'+esc(names[l])+' 낭독" data-action="refPlay" data-book="'+book+'" data-chapter="'+chapter+'" data-verse="'+verse+'" data-lang="'+l+'">'+icon('sound')+'</button>'+bibleEditionLabel(l,d)+'</div></div>'}
   return '<section class="ref-verse" data-verse="'+verse+'"><b class="ref-verse-num">'+verse+'절</b>'+(langs.length?'<div class="foldrow ref-fold"><button class="foldtoggle" data-action="toggleRef" aria-expanded="false">⌄ 언어 보기</button><div class="foldbase" data-fold-kind="ref">'+line(langs[0])+'</div><div class="foldextra ref-extra" hidden>'+langs.slice(1).map(line).join('')+'</div></div>':'<p class="note">절 자료 없음</p>')+'</section>';
  }).join('');
  dialog(dlgHead(title)+body);
