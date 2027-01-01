@@ -2220,11 +2220,14 @@ function officialBibleLink(book,chapter,verse,lang){
 async function refPopup(book,chapter,verses,fromLang){
  if(!Array.isArray(verses))verses=[verses];
  let k='bible:'+book+':'+chapter,d=cache[k];
- if(!d?.results||!Object.keys(d.results).length){
+ if(!d?.results||order().some(l=>!d.results[l]?.length)){
   dialog(dlgHead('성경 구절')+'<p>공식 본문을 가져오는 중입니다.</p>');
   try{
    let r=await fetch('/api/bible',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,chapter,languages:order(),versions:prefs.bibleVersions||{}})});
    d=await r.json();if(!r.ok||!d.results||!Object.keys(d.results).length)throw Error('본문 없음');
+   if(cache[k]?.results){
+    for(const prop of ['results','urls','editions','audio'])d[prop]={...cache[k][prop],...d[prop]};
+   }
    cache[k]=d;saveCache();prepareBibleAudio(book,chapter,d);
   }catch(e){
    let title=(bookNames(fromLang)[book-1]||'성경')+' '+chapter+':'+verses.join(', ');
