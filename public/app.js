@@ -1058,7 +1058,7 @@ function uniqueBibleLines(num,results,preferred){
 }
 function inlineSignBible(book,chapter,verse,lang){
  return '<span class="prose-translation sign-translation bible-sign-row inline-sign" data-sign-book="'+book+'" data-sign-chapter="'+chapter+'" data-sign-verse="'+verse+'" data-sign-lang="'+esc(lang)+'">'+
- '<button type="button" class="smallbtn" data-inline-sign="'+esc(lang)+'">'+esc(catalogById.get(lang)?.vernacularName||lang)+' ▸</button><span class="inline-sign-player"></span></span>';
+ '<span class="sign-language-label">'+esc(catalogById.get(lang)?.vernacularName||lang)+'</span><span class="inline-sign-player"></span></span>';
 }
 async function playInlineSign(box,lang){
  if(!box?.isConnected)return;
@@ -1077,19 +1077,23 @@ async function playInlineSign(box,lang){
   }
   if(!box.isConnected||box.signRequest!==request)return;
   let start=timing?.starts?.[String(verse)],next=timing?.starts?.[String(verse+1)];
-  let video=document.createElement('video');video.controls=true;video.playsInline=true;video.className='sign-video';video.src=source;
-  if(Number.isFinite(start))video.addEventListener('loadedmetadata',()=>{video.currentTime=Math.min(Math.max(0,video.duration-.1),start)},{once:true});
-  video.addEventListener('seeked',()=>video.play().catch(()=>{}),{once:true});
+  let video=document.createElement('video');video.controls=true;video.playsInline=true;video.muted=true;video.defaultMuted=true;video.className='sign-video';
+  let play=()=>{let attempt=video.play();if(attempt)attempt.catch(()=>{ /* Native controls remain available if autoplay is blocked. */ })};
+  if(Number.isFinite(start)){
+   video.addEventListener('loadedmetadata',()=>{
+    let target=Math.min(Math.max(0,video.duration-.1),start);
+    if(target>0){video.addEventListener('seeked',play,{once:true});video.currentTime=target}
+    else play();
+   },{once:true});
+  }
   if(Number.isFinite(next))video.addEventListener('timeupdate',()=>{if(video.currentTime>=next)video.pause()});
   video.addEventListener('error',()=>{if(area.isConnected)area.textContent='수어 영상을 재생할 수 없습니다.'});
   area.replaceChildren(video);
-  if(!Number.isFinite(start)){let note=document.createElement('small');note.textContent='절 시작 시간 미확인 · 장 전체 영상';area.prepend(note)}
-  else video.play().catch(()=>{});
+  if(!Number.isFinite(start)){let note=document.createElement('small');note.textContent='절 시작 시간 미확인 · 장 처음부터 재생';area.prepend(note)}
+  video.src=source;
+  if(!Number.isFinite(start))play();
  }catch(e){if(box.isConnected&&box.signRequest===request)area.textContent=e.message}
 }
-document.addEventListener('click',e=>{
- let b=e.target.closest('[data-inline-sign]');if(b)playInlineSign(b.closest('.inline-sign'),b.dataset.inlineSign);
-});
 function bibleVerseCard(num,results){
  let {langs,lines}=uniqueBibleLines(num,results,bibleOrder()),base=langs[0];if(!base)return '';
  let expanded=state.expandedBible===num;
