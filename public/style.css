@@ -1753,3 +1753,56 @@ body.dark .navlabel{color:#c0c4dc}
 .study-related-row{flex-wrap:wrap}
 .study-related-row .publication-image-description{flex:0 0 100%}
 .study-related-row .publication-image-toggle{flex:none}
+
+/* Invert the home button while preserving the globe drawing. */
+.sidebar .home-brand:is(:hover,:focus-visible) .brandmark{
+ background:transparent!important;box-shadow:none!important;
+}
+.sidebar .home-brand:is(:hover,:focus-visible) .brandmark img{
+ visibility:hidden;
+}
+.sidebar .home-brand:is(:hover,:focus-visible) .brandmark:not(.globe-moving)::after{
+ content:"";position:absolute;inset:0;
+ background:#5146bb;
+ -webkit-mask:url("globe-outline.svg") center / contain no-repeat;
+ mask:url("globe-outline.svg") center / contain no-repeat;
+ pointer-events:none;
+}
+.sidebar .home-brand:is(:hover,:focus-visible) .globe-motion{color:#5146bb}
+.sidebar .home-brand:is(:hover,:focus-visible) .globe-motion g{stroke:currentColor}
+.sidebar .home-brand:is(:hover,:focus-visible) .brandmark.globe-moving img{visibility:hidden}
+
+/* The selected destination uses the same colors and artwork as hover. */
+.nav-glass .navitem.active,
+.nav-glass .navitem:hover,
+.nav-glass .navitem:focus-visible{
+ background:color-mix(in srgb,var(--hover-ink,#5149b3) 14%,#fff)!important;
+ border-color:color-mix(in srgb,var(--hover-ink,#5149b3) 55%,#fff)!important;
+ color:var(--hover-ink,#5149b3)!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hover-ink,#5149b3) 24%,transparent)!important;
+}
+.nav-glass .navitem.active .optical-lens,.nav-glass .navitem:hover .optical-lens,
+.nav-glass .navitem.active .glass-pointer-light,.nav-glass .navitem:hover .glass-pointer-light{display:none!important}
+.nav-glass .navitem.active > .nav-caption{color:var(--hover-ink,#5149b3)!important}
+.nav-glass .navitem.active > svg:first-child,.nav-glass .navitem.active > .jw-section-icon,
+.nav-glass .navitem.active > .weekday-nav-mark{
+ color:var(--hover-ink,#5149b3)!important;
+}
+/* Keep the original midweek podium visible in every navigation state. */
+.nav-glass .navitem[data-id="weekday"] .weekday-podium{
+ display:block!important;opacity:1!important;transform:none!important;animation:none!important;
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-person,
+.nav-glass .navitem[data-id="weekday"] .weekday-lectern{
+ display:block!important;opacity:1!important;transform:none!important;animation:none!important;
+}
+.nav-glass .navitem[data-id="weekday"] .weekday-next-symbol{display:none!important}
+.nav-glass .navitem[data-id="weekday"]:is(.active,:hover,:focus-visible) .weekday-podium,
+.nav-glass .navitem[data-id="weekday"]:is(.active,:hover,:focus-visible) .weekday-podium *{
+ stroke:var(--hover-ink,#5149b3)!important;
+}
+.nav-glass .navitem.active .section-art,.nav-glass .navitem.active .section-art *{
+ fill:var(--hover-ink,#5149b3)!important;
+}
+.nav-glass .navitem.active .weekday-cover-icon{filter:none!important}
+.nav-glass .navitem.active .nav-caption{opacity:1}
