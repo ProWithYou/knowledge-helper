@@ -354,6 +354,14 @@ async function dailyText(lang,date){
  return {date,lang,title:heading?txt(heading):date,theme:txt(theme),paragraphs:walk(body,n=>n.tag==='p').map(txt).filter(Boolean),refs,url};
 }
 if(require.main===module)http.createServer(async(req,res)=>{
+ if(req.url==='/api/meeting-reference'&&req.method==='POST'){
+  try{
+   let body='';for await(const c of req){body+=c;if(body.length>1024)throw Error('invalid request')}
+   const lines=await require('./scripts/meeting-refs.cjs').extract(JSON.parse(body).url);
+   res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(lines));
+  }catch{res.writeHead(502);res.end('[]')}
+  return;
+ }
  if(req.url.startsWith('/api/local-speech?')&&req.method==='POST'){
   try{const data=await require('./local-speech').recognize(req,res);res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
   catch(e){if(!res.headersSent)res.writeHead(503,{'Content-Type':'application/json'});res.end(JSON.stringify({error:e.message}))}return;
@@ -445,4 +453,4 @@ if(require.main===module)http.createServer(async(req,res)=>{
  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);res.end('Not found');return}res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(data)});
 }).listen(Number(process.env.PORT)||4173,'127.0.0.1',()=>console.log('Meeting Reader: http://127.0.0.1:'+(process.env.PORT||4173)));
 
-module.exports={sync,bible,blocks,parse,narrationInfo,availability,publication};
+module.exports={walk,txt,sync,bible,blocks,parse,narrationInfo,availability,publication};

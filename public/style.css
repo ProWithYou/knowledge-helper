@@ -1920,3 +1920,8 @@ body.dark .navlabel{color:#c0c4dc}
  display:block!important;color:#5854c8;visibility:visible!important;
 }
 .sidebar .home-brand.is-home-current .globe-motion g{stroke:currentColor!important}
+
+.catalog-card .catalog-cover{width:46px;height:46px;object-fit:cover;flex:none;border-radius:7px}
+.catalog-card .catalog-cover+span{flex:1;min-width:0}
+.meeting-export{display:inline-flex;gap:6px;margin-inline-start:8px;vertical-align:middle;letter-spacing:normal}
+.meeting-export .secondary{font-size:14px;line-height:1.35;white-space:nowrap}

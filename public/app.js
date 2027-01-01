@@ -340,7 +340,7 @@ function headerField(data,field,tag,cls=''){
  let translations=open?'<span class="header-translations">'+langs.filter(l=>l!==base).map(l=>
   '<span class="header-translation"><button class="language-listen" data-action="headerListen" data-field="'+field+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>'
  ).join('')+'</span>':'';
- return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleHeader" data-field="'+field+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'headerListen','field',field):'')+translations+'</'+tag+'>';
+ return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleHeader" data-field="'+field+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'headerListen','field',field):'')+(open&&field==='title'?meetingCopyButtons():'')+translations+'</'+tag+'>';
 }
 function toggleHeader(field){
  state.expandedSection=null;state.expandedMeeting=null;state.expandedHeader=state.expandedHeader===field?null:field;render();
@@ -357,7 +357,7 @@ function meetingHeadingContent(data,index,baseText,baseLang){
  let lines=meetingHeadingLines(data,index),base=Object.keys(lines)[0]||baseLang;
  if(!lines[base])lines[base]=baseText;
  let open=state.expandedSection===index;
- return '<span class="header-base section-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleSection" data-n="'+index+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'sectionListen','n',index):'')+
+ return '<span class="header-base section-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleSection" data-n="'+index+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'sectionListen','n',index)+meetingCopyButtons(index):'')+
  (open?'<span class="header-translations">'+Object.keys(lines).filter(l=>l!==base).map(l=>'<span class="header-translation"><button class="language-listen" data-action="sectionListen" data-n="'+index+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 제목 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>':'');
 }
 async function playMeetingHeading(index,lang){
@@ -939,7 +939,8 @@ function catalogPage(){
   return '<span class="catalog-step">'+(i?'<span aria-hidden="true">›</span>':'')+item+'</span>';
  }).join('');
  function card(r,i){
-  const title='<span><strong>'+esc(r.title)+'</strong>'+(r.subtitle?'<small>'+esc(r.subtitle)+'</small>':'')+'</span>';
+  const image=r.thumbnail?.startsWith('https://wol.jw.org/wol/')?'<img class="catalog-cover" loading="lazy" alt="" src="'+esc(r.thumbnail)+'">':'';
+  const title=image+'<span><strong>'+esc(r.title)+'</strong>'+(r.subtitle?'<small>'+esc(r.subtitle)+'</small>':'')+'</span>';
   if(r.external&&r.url?.startsWith('https://wol.jw.org/'))return '<a class="catalog-card" href="'+esc(r.url)+'" title="공식 페이지 열기">'+title+'<span aria-hidden="true">↗</span></a>';
   return '<button class="catalog-card" data-action="catalogOpen" data-index="'+i+'">'+title+'<span aria-hidden="true">›</span></button>';
  }
@@ -957,7 +958,7 @@ function catalogReaderBody(){
  state.pubView=p;
  let d=p.docs[p.lang];if(!d)return '';
  let body=d.blocks.map((b,bi)=>b.kind==='image'&&b.src?.startsWith('/')?
-  '<figure class="publication-illustration"><button type="button" class="publication-image-toggle" data-action="publicationImage" data-bi="'+bi+'" aria-expanded="false" aria-label="삽화 설명 보기"><img loading="lazy" src="https://wol.jw.org'+esc(b.src)+'" alt="'+esc(b.alt||'')+'"></button></figure>':b.kind==='heading'?'<h3 class="prose-heading">'+renderWords(b.text,p.lang)+'</h3>':'<div class="prose-paragraph">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+'</div>').join('');
+  '<figure class="publication-illustration"><button type="button" class="publication-image-toggle" data-action="publicationImage" data-bi="'+bi+'" aria-expanded="false" aria-label="삽화 설명 보기"><img loading="lazy" src="https://wol.jw.org'+esc(b.src)+'" alt="'+esc(b.alt||'')+'"></button></figure>':b.kind==='heading'?'<h3 class="prose-heading">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+'</h3>':'<div class="prose-paragraph">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+'</div>').join('');
  return '<a class="sourceLink" href="'+esc(d.url)+'">공식 원문 ↗</a><article class="catalog-reader publication-body">'+body+'</article>';
 }
 function catalogRootUrl(l){
@@ -2020,6 +2021,7 @@ document.addEventListener('click',async e=>{
  case 'answer':if(state.quiz.answer==null){state.quiz.answer=i;let q=state.quiz;if(q.items[q.i].choices[i]===q.items[q.i].meaning)q.score++;render()}break;
  case 'nextQuiz':state.quiz.i++;state.quiz.answer=null;render();break;
  case 'toggleRef':toggleRef(el.closest('.ref-fold'));break;
+ case 'copyMeeting':case 'saveMeeting':await exportMeeting(el,n,a==='saveMeeting');break;
  case 'toggleHeader':toggleHeader(el.dataset.field);break;
  case 'toggleSection':toggleSection(n);break;
  case 'sectionListen':await playMeetingHeading(n,l);break
@@ -2268,11 +2270,23 @@ async function dailyPublicationPopup(l,index){
  }
  state.pubView={...stored,lang:stored.docs[l]?l:Object.keys(stored.docs)[0]};renderPublication();
 }
+function publicationBlock(p,l,bi){
+ const source=p.docs[p.lang].blocks,list=p.docs[l]?.blocks,b=source[bi];
+ if(!list||!b)return null;
+ if(list[bi]&&list[bi].id===b.id&&list[bi].kind===b.kind)return list[bi];
+ return b.id?list.find(x=>x.id===b.id&&x.kind===b.kind):null;
+}
 function publicationParts(bi){
  let p=state.pubView,d=p?.docs[p.lang],b=d?.blocks[bi];if(!b)return [];
- let base=sentences(b.text,p.lang),langs=order().filter(l=>p.docs[l]?.blocks.length===d.blocks.length&&p.docs[l]?.blocks[bi]?.kind===b.kind);
+ let base=sentences(b.text,p.lang);
+ const matching={};
+ for(const l of order()){
+  const other=publicationBlock(p,l,bi);
+  if(other?.kind===b.kind)matching[l]=other;
+ }
+ const langs=Object.keys(matching);
  if(!base.length)base=[b.text];
- let translated={};for(let l of langs)translated[l]=sentences(p.docs[l].blocks[bi].text,l);
+ let translated={};for(let l of langs)translated[l]=sentences(matching[l].text,l);
  return base.map((text,i)=>{
   let lines={[p.lang]:text};
   for(let l of langs){if(l===p.lang)continue;let a=translated[l],start=Math.floor(i*a.length/base.length),end=Math.floor((i+1)*a.length/base.length);
@@ -2401,7 +2415,7 @@ async function playPublicationSentence(bi,si,l){
   }
  }catch{}
  if(token!==playToken||state.pubView!==p)return;
- let b=d.blocks[bi],parts=sentences(b.text,l),baseParts=publicationParts(bi),localIndex=Math.min(parts.length-1,Math.floor(si*parts.length/baseParts.length));
+ let b=publicationBlock(p,l,bi),parts=sentences(b.text,l),baseParts=publicationParts(bi),localIndex=Math.min(parts.length-1,Math.floor(si*parts.length/baseParts.length));
  let pg={pids:{[l]:String(b.id).replace(/^p/,'')},parts:parts.length,part:localIndex,allLines:{[l]:parts}};
  let range=f&&officialRange(f,pg,l),whole=false;
  if(!range&&f){range=officialParagraphRange(f,pg,l);whole=!!range}

@@ -16,6 +16,9 @@ function add(lang,p,url,priority=false){
    if(!documents.has(doc))documents.set(doc,{keys:[],priority:0});
    const job=documents.get(doc);
    job.keys.push({key,lang});
+   if(lang==='ko'&&/^(목차|차례)$/.test(card.title))job.priority=4;
+   if(lang==='ko'&&process.env.FIRST_BOOK&&d.url.endsWith('/'+process.env.FIRST_BOOK))job.priority=5;
+   if(/\/(sjj|sn|snnw|Ssb|sgl|snn)$/i.test(d.url)||/^(노래|찬송)\s*\d+/.test(card.title))job.song=true;
    if(lang==='ko')job.priority=Math.max(job.priority,priority?3:p.slice(1).every(n=>n===0)&&i===0?2.5:i===0?2:1);
   }else if(card.url&&card.kind!=='b'&&next.length<=12){
    add(lang,next,card.url,priority||p.length===1&&card.title.includes(String(new Date().getFullYear())));
@@ -27,18 +30,24 @@ async function main(){
  const folder=path.join(dir,'articles');
  fs.mkdirSync(folder,{recursive:true});
  const origin=process.env.READER_ORIGIN||'http://127.0.0.1:4389';
- const queue=[...documents].filter(([id,j])=>j.priority&&!fs.existsSync(path.join(folder,id+'.json'))).sort((a,b)=>b[1].priority-a[1].priority).slice(0,Number(process.env.ARTICLE_LIMIT||100));
+ const queue=[...documents].filter(([id,j])=>{
+  if(!j.priority||j.song)return false;
+  const f=path.join(folder,id+'.json');
+  return !fs.existsSync(f)||!JSON.parse(fs.readFileSync(f)).multilingual;
+ }).sort((a,b)=>b[1].priority-a[1].priority).slice(0,Number(process.env.ARTICLE_LIMIT||100));
  const routes={ko:'ko/wol/d/r8/lp-ko',en:'en/wol/d/r1/lp-e',ru:'ru/wol/d/r2/lp-u',zh:'cmn-Hans/wol/d/r23/lp-chs',ja:'ja/wol/d/r7/lp-j'};
  async function worker(){
   while(queue.length){
-   const [id,job]=queue.shift(),sources={};
-   for(const lang of job.priority===3?Object.keys(routes):['ko'])sources[lang]={url:'https://wol.jw.org/'+routes[lang]+'/'+id};
+   const [id]=queue.shift(),sources={};
+   for(const lang of Object.keys(routes))sources[lang]={url:'https://wol.jw.org/'+routes[lang]+'/'+id};
    try{
     const r=await fetch(origin+'/api/direct-publication',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources}),signal:AbortSignal.timeout(45000)});
     if(!r.ok)continue;
     const {docs}=await r.json();
     if(!docs.ko?.blocks?.some(b=>b.text))continue;
-    fs.writeFileSync(path.join(folder,id+'.json'),JSON.stringify({docs}));
+    const file=path.join(folder,id+'.json');
+    const old=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)).docs:{};
+    fs.writeFileSync(file,JSON.stringify({docs:{...old,...docs},multilingual:true}));
    }catch(e){console.warn(id,e.message)}
   }
  }

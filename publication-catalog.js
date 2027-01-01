@@ -22,7 +22,9 @@ module.exports=({get,parse,walk,txt,langs,regions,siteLang,blocks})=>{
     title=title||walk(n,x=>has(x,'title'))[0]||n;
     if(!txt(title))return null;
     seen.add(href);
-    return {title:txt(title),subtitle:sub?txt(sub):'',url:href,kind:new URL(href).pathname.split('/wol/')[1].split('/')[0]};
+    const image=walk(n,x=>x.tag==='img'&&has(x,'cardThumbnailImage'))[0]?.attrs.src;
+    const thumbnail=image?.startsWith('/wol/')?new URL(image,url).href:undefined;
+    return {thumbnail,title:txt(title),subtitle:sub?txt(sub):'',url:href,kind:new URL(href).pathname.split('/wol/')[1].split('/')[0]};
    }).filter(Boolean):[];
    let title=txt(walk(tree,n=>n.tag==='title')[0]||{tag:'',children:[]}).split(' — ')[0];
    return {url,title,cards,html:cards.length?null:html};

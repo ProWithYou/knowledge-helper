@@ -60,6 +60,16 @@ async function main(){
   }
  }
  await Promise.all(Array.from({length:4},worker));
+ // Revisit saved articles as well as newly discovered weeks, in small batches.
+ const refCursor=path.join(dir,'reference-history.json');
+ let offset=fs.existsSync(refCursor)?JSON.parse(fs.readFileSync(refCursor)).offset:5;
+ const refWeeks=Array.from(weeks.values()).slice(0,Number(process.env.WEEKS||9)+4);
+ for(let n=0;n<4;n++){
+  if(at(-offset).year<2016)offset=5;
+  refWeeks.push(at(-offset++));
+ }
+ await require('./meeting-refs.cjs').refresh(dir,refWeeks);
+ fs.writeFileSync(refCursor,JSON.stringify({offset}));
  for(const w of weeks.values())for(const lang of langs){
   const body={...w,languages:[lang]};
   const kinds=['weekday','weekend'].filter(kind=>fs.existsSync(file(route,{kind,...body})));
