@@ -1,0 +1,33 @@
+/* GitHub Pages serves prebuilt official-data snapshots. */
+(()=>{
+ const original=window.fetch.bind(window),base='__BASE__';
+ const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
+ const error=()=>new Response(JSON.stringify({error:'이 자료는 웹 버전에 아직 저장되지 않았습니다. 로컬 앱에서 열어 주세요.'}),{status:503,headers:{'Content-Type':'application/json'}});
+ const canonical=(route,b)=>{
+  if(route==='/api/daily')return {date:b.date,lang:b.lang};
+  if(route==='/api/sync')return {kind:b.kind,year:b.year,week:b.week,languages:b.languages};
+  if(route==='/api/availability')return {year:b.year,week:b.week,languages:b.languages};
+  if(route==='/api/bible')return {book:b.book,chapter:b.chapter,languages:b.languages,versions:b.versions||{}};
+  return b;
+ };
+ window.fetch=async(input,init={})=>{
+  let raw=typeof input==='string'?input:input.url,u=new URL(raw,location.href);
+  if(u.origin!==location.origin||!u.pathname.startsWith(base+'api/'))return original(input,init);
+  let route='/'+u.pathname.slice(base.length),body;
+  try{body=typeof init.body==='string'?JSON.parse(init.body):null}catch{}
+  if(!body)return error();
+  if((route==='/api/sync'||route==='/api/bible'||route==='/api/availability')&&Array.isArray(body.languages)){
+   let parts=await Promise.all(body.languages.map(async l=>{
+    let b=canonical(route,{...body,languages:[l]});
+    let id=await hash(route+'\n'+JSON.stringify(b));
+    try{let r=await original(base+'pages-data/'+id+'.json');return r.ok?await r.json():null}catch{return null}
+   }));
+   let valid=parts.filter(Boolean);if(!valid.length)return error();
+   let result={...valid[0],errors:parts.flatMap(x=>x?.errors||[])};
+   for(let prop of ['results','urls','audio','editions','available'])if(valid.some(x=>x[prop]))result[prop]=Object.assign({},...valid.map(x=>x[prop]||{}));
+   return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}});
+  }
+  let id=await hash(route+'\n'+JSON.stringify(canonical(route,body)));
+  let r=await original(base+'pages-data/'+id+'.json');return r.ok?r:error();
+ };
+})();
