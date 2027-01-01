@@ -174,12 +174,14 @@ function glassSettings(){
  '<button class="secondary" data-action="resetGlass">선택한 디자인 초기화</button><p class="note">예제 굴절 계산을 적용했습니다. <a href="https://github.com/archisvaze/liquid-glass" target="_blank" rel="noopener">Archis Vaze · MIT</a></p></div>';
 }
 function render(){
+ let movingPublicationIcon=$('.publications-nav-icon.flipping');
  applyGlassAppearance();
  let openedLanguageSettings=[...document.querySelectorAll('details[data-language-settings][open]')].map(x=>x.dataset.languageSettings);
 
  document.body.dataset.homeAlign=prefs.homeAlign||'top';document.body.dataset.glassMode=prefs.glassMode||'auto';
  document.body.classList.toggle('dark',prefs.dark);document.querySelector('meta[name=theme-color]')?.setAttribute('content',prefs.dark?'#29264c':'#dcd9f5');document.documentElement.style.setProperty('--fontsize',prefs.size+'px');
  $('#app').innerHTML='<div class="shell"><aside class="sidebar"><button class="brand home-brand" data-action="home" aria-label="'+esc(navLabel(10))+'" title="'+esc(navLabel(10))+'"><span class="brandmark"><img src="/app-icon.svg" alt=""></span><span class="brandtext"><strong>Meeting Reader</strong><small>LANGUAGE STUDIO</small></span></button><button class="navitem home-mobile" data-action="home" title="'+esc(navLabel(10))+'">'+icon('globe')+'<span>'+esc(navLabel(10))+'</span></button><nav class="nav-glass" aria-label="'+esc(navLabel(6))+'">'+nav.filter(([id])=>id!=='library').map(([id,ic],i)=>((i===0||i===2||i===5)?'<div class="navlabel">'+esc(navLabel(i===0?6:i===2?7:5))+'</div>':'')+'<button aria-label="'+esc(navItemLabel(id))+'" class="navitem '+(state.page===id||(id==='settings'&&state.page==='library')?'active':'')+(id==='settings'?' extra':'')+'" data-action="nav" data-id="'+id+'">'+(id==='bible'?bibleNavigationIcon():id==='weekday'?weekdayNavMark('weekdayCover'):['quiz','settings'].includes(id)?studyNavigationIcon(id):icon(ic))+'<span class="nav-caption"><span class="nav-caption-text">'+esc(navItemLabel(id))+'</span></span></button>').join('')+'</nav><div class="nav-playback nav-playback-separate" id="navPlayback"></div></aside><main class="main" data-page="'+state.page+'">'+(state.page==='weekday'||state.page==='weekend'?meeting():otherPage())+'</main></div>';
+ if(movingPublicationIcon){let fresh=$('.publications-nav-icon');if(fresh)fresh.replaceWith(movingPublicationIcon)}
  for(let d of document.querySelectorAll('details[data-language-settings]'))if(openedLanguageSettings.includes(d.dataset.languageSettings))d.open=true;
  scheduleInlineGloss();updateNavigationIcons();syncPublicationsIcon();scheduleNavigationIcons();syncPlaybackControls();
  if(state.page==='weekend')queueMicrotask(()=>ensureWeekendReview());
@@ -530,38 +532,34 @@ function animatePublicationsNavigation(back=false){
  let icon=$('.navitem[data-id="publications"] .publications-nav-icon');if(!icon)return;
  cancelAnimationFrame(publicationsTurnFrame);syncPublicationsIcon();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- let group=icon.querySelector('.publications-paper-flutter');
- icon.classList.add('flipping');
- let start=performance.now(),duration=1050,count=14;
+ let group=icon.querySelector('.publications-paper-flutter'),ns='http://www.w3.org/2000/svg',count=10;
+ let sheets=Array.from({length:count+3},()=>{
+  let p=document.createElementNS(ns,'path');
+  p.setAttribute('d','M0 0 H49 V49 H0 Z');p.setAttribute('fill','var(--nav-fill, #554ba8)');
+  p.setAttribute('stroke','white');p.setAttribute('stroke-width','2.2');p.setAttribute('stroke-linejoin','round');
+  group.append(p);return p;
+ });
+ const place=(p,x,y,opacity)=>{p.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');p.setAttribute('opacity',String(Math.max(0,Math.min(1,opacity))))};
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ icon.classList.add('flipping');
+ let start=null;
  function frame(now){
   if(!icon.isConnected)return;
-  let t=Math.min(1,(now-start)/duration);if(back)t=1-t;
+  if(start===null)start=now;
+  let elapsed=Math.min(1,(now-start)/950),t=back?1-elapsed:elapsed;
   let open=smooth(t/.27)*(1-smooth((t-.72)/.28));
-  // The front square moves down and left, the rear square up and right.
   let front=[10-5*open,31+13*open],rear=[25+14*open,16-10*open];
-  let out=publicationPaper(rear[0],rear[1]);
+  place(sheets[0],rear[0],rear[1],1);
   for(let i=1;i<=count;i++){
    let f=i/(count+1),appear=smooth((t-.16-i/count*.17)/.16)*(1-smooth((t-.66-(count-i)/count*.08)/.15));
-   if(appear<.01)continue;
-   let q=f,fall=smooth((t-.62-(1-f)*.09)/.24);
-   let x=rear[0]*(1-q)+front[0]*q,y=rear[1]*(1-q)+front[1]*q+42*fall;
-   out+=publicationPaper(x,y,49,49,1.5*open,appear*(1-fall));
+   let fall=smooth((t-.62-(1-f)*.09)/.24);
+   place(sheets[i],rear[0]*(1-f)+front[0]*f,rear[1]*(1-f)+front[1]*f+42*fall,appear*(1-fall));
   }
-  let frontExit=smooth((t-.68)/.2);
-  out+=publicationPaper(front[0],front[1]+42*frontExit,49,49,0,1-frontExit);
-  // The selected sheet rises from the middle, then settles into the front square.
+  let exit=smooth((t-.68)/.2);place(sheets[count+1],front[0],front[1]+42*exit,1-exit);
   let rise=smooth((t-.48)/.2),settle=smooth((t-.72)/.28);
-  if(rise>0){
-   let x=(rear[0]+front[0])/2*(1-settle)+front[0]*settle;
-   let y=(rear[1]+front[1])/2*(1-settle)+31*settle-12*Math.sin(Math.PI*settle);
-   x=x*(1-settle)+10*settle;
-   out+=publicationPaper(x,y,49,49,3*Math.sin(Math.PI*settle),rise);
-  }
-  group.innerHTML=out;
-  let elapsed=(now-start)/duration;
+  place(sheets[count+2],((rear[0]+front[0])/2)*(1-settle)+10*settle,((rear[1]+front[1])/2)*(1-settle)+31*settle-12*Math.sin(Math.PI*settle),rise);
   if(elapsed<1)publicationsTurnFrame=requestAnimationFrame(frame);
-  else {group.innerHTML='';icon.classList.remove('flipping')}
+  else {group.replaceChildren();icon.classList.remove('flipping')}
  }
  publicationsTurnFrame=requestAnimationFrame(frame);
 }
@@ -858,11 +856,11 @@ function languageOrderRows(){
 function settingsPage(){return pageHead('설정','언어 순서에 맞춰 본문과 재생 순서가 자동으로 바뀝니다.')+
  '<section class="panel own-language-panel"><h3>'+icon('globe')+' 자신의 언어</h3><p class="note">내비게이션과 기본 표시 언어를 선택합니다.</p>'+ownLanguagePicker()+'</section>'+
  '<section class="panel"><h3>'+icon('globe')+' 언어와 순서</h3><p class="note">자신의 언어 다음에 학습 언어가 표시됩니다. 각 행의 설정에서 해당 언어의 읽기와 음성을 조정합니다.</p><div class="languageorder">'+languageOrderRows()+'</div><div class="language-add-row"><div class="add-language-picker"><button type="button" class="native-menu-trigger" data-add-menu aria-haspopup="listbox" aria-expanded="false">추가할 언어 ▾</button><select id="addLanguage" hidden aria-label="추가할 언어">'+langOptions('',order())+'</select><div class="native-menu" role="listbox" hidden><input class="catalog-search" id="catalogSearch" placeholder="언어 검색" aria-label="언어 검색"><div class="catalog-options">'+addLanguageChoices()+'</div></div></div><button class="primary" data-action="addLang" '+(order().length===Object.keys(names).length?'disabled':'')+'>언어 추가</button></div></section>'+
- answerBackupSettings()+
+ libraryContents()+answerBackupSettings()+
  '<section class="panel"><h3>'+icon('settings')+' 읽기와 듣기</h3><label class="field">글자 크기 <input id="fontSize" type="range" min="14" max="26" value="'+prefs.size+'"></label><label class="field">재생 속도<select id="rate">'+[0.75,1,1.25,1.5].map(x=>'<option '+(x===prefs.rate?'selected':'')+' value="'+x+'">'+x+'×</option>').join('')+'</select></label><label class="field">언어 사이 쉬는 시간 (초)<input id="gap" type="number" min="0" max="5" step=".1" value="'+prefs.gap+'"></label>'+
  [['dateScrollTop','날짜 변경 시 맨 위로 이동'],['scroll','재생 중 자동 스크롤'],['repeat','현재 문장 반복'],['dark','어두운 화면'],['autoSync','주차 자료 자동 가져오기']].map(([k,t])=>'<label class="checkrow"><input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'>'+t+'</label>').join('')+
  glassSettings()+'<label class="field">유리 표시<select id="glassMode"><option value="auto" '+(prefs.glassMode!=='solid'?'selected':'')+'>자동</option><option value="solid" '+(prefs.glassMode==='solid'?'selected':'')+'>불투명</option></select></label><p><a href="/design-guide.html" target="_blank" rel="noopener">리퀴드 글라스 디자인 지침</a></p><label class="field">홈 화면 세로 정렬<select id="homeAlign"><option value="top" '+(prefs.homeAlign!=='center'?'selected':'')+'>위쪽</option><option value="center" '+(prefs.homeAlign==='center'?'selected':'')+'>가운데</option></select></label></section>'+
- '<section class="panel"><h3>'+icon('folder')+' 자료 갱신</h3><p class="note">공식 자료는 데이터 또는 집회 화면에서 가져옵니다. 사전 검색과 재생은 로컬에서 처리합니다.</p><button class="secondary" data-action="nav" data-id="library">데이터 열기</button></section></div>'}
+ '</div>'}
 function meetingEntries(){return Object.entries(cache).filter(([k,v])=>/^(weekday|weekend):\d+:\d+$/.test(k)&&v.results)}
 function gaugeWeeks(){
  let entries=meetingEntries();if(!entries.length)return [];
@@ -881,21 +879,22 @@ function libraryGauge(kind,weeks){
  return '<div class="gauge-row"><div class="split"><b>'+esc(names[l])+'</b><span class="note">본문 '+texts+'/'+weeks.length+'주 · 낭독 '+aud+'주</span></div><div class="gauge-track">'+cells+'</div></div>';
  }).join('')+'</section>';
 }
-function libraryPage(){let weeks=gaugeWeeks(),b=state.bulk||{};
- return pageHead('데이터','언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.')+'<button class="secondary" data-action="nav" data-id="settings">← '+esc(navLabel(5))+'</button>'+
+function libraryPage(){return pageHead('데이터','언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.')+libraryContents()+'</div>'}
+function libraryContents(){let weeks=gaugeWeeks(),b=state.bulk||{};
+ return '<section class="library-settings"><h2>데이터</h2><p class="note">언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.</p>'+
  '<section class="panel"><h3>'+icon('download')+' 새로 올라온 자료 가져오기</h3><p class="muted">공개된 집회 자료를 확인합니다. 웹 버전의 원문은 매일 자동 갱신됩니다.</p><p class="note">선택 언어 · '+order().map(l=>esc(names[l])).join(' / ')+'</p>'+
  (b.running?'<button class="secondary" data-action="stopBulk">현재 주차 후 중지</button>':'<button class="primary" data-action="bulk">새로 올라온 자료 가져오기</button>')+
  (b.message?'<p class="note" role="status">'+esc(b.message)+'</p>':'')+(b.running?'<div class="progress"><i style="width:100%;opacity:.6"></i></div>':'')+'</section>'+
  '<div class="gauge-legend"><span><i class="complete"></i> 본문·낭독</span><span><i class="textonly"></i> 본문만</span><span><i class="missing"></i> 미저장</span></div>'+
  libraryGauge('weekday',weeks)+libraryGauge('weekend',weeks)+
- '<p class="note">막대를 누르면 해당 주차를 엽니다. 낭독이 제공되지 않으면 TTS를 사용합니다.</p></div>';
+ '<p class="note">막대를 누르면 해당 주차를 엽니다. 낭독이 제공되지 않으면 TTS를 사용합니다.</p></section>';
 }
 async function audioExists(k){
  let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction('audio','readonly'),r=tx.objectStore('audio').getKey(k);r.onsuccess=()=>resolve(r.result!==undefined);r.onerror=()=>reject(r.error)});
 }
 async function refreshLibraryStatus(){
  let status={};for(let [k,v] of meetingEntries())for(let l of Object.keys(v.results)){try{status[k+':'+l]=await audioExists(k+':'+l)}catch{}}
- state.libAudio=status;if(state.page==='library')render();
+ let changed=JSON.stringify(state.libAudio||{})!==JSON.stringify(status);state.libAudio=status;if(changed&&['library','settings'].includes(state.page))render();
 }
 function dictPage(){return pageHead('단어 사전','오프라인 사전을 검색하고 최근에 확인한 단어를 다시 살펴보세요.')+
  '<section class="panel"><div class="split"><h3>'+icon('search')+' 사전 검색</h3><button class="secondary" data-action="dictHelp">사전 가져오기</button></div><input class="searchbox" id="dictSearch" placeholder="단어나 표현 입력" value="'+esc(state.dictQuery||'')+'"><div id="dictResults">'+dictResults(state.dictQuery||'')+'</div></section>'+
@@ -1689,7 +1688,7 @@ document.addEventListener('click',async e=>{
  case 'dailyLineListen':{let text=state.dailyUnits?.[n]?.[l];if(text){stop();speakNarration(text,l)}break}
  case 'dailyListen':{let item=dailyData()[l];if(item){stop();speakNarration(item.theme+' '+item.paragraphs.join(' '),l)}break}
  case 'resetGlass':prefs.glassCustom={};save();render();break;
- case 'nav':weekdayNavSelection=null;stop();closeDialog();state.expandedMeeting=null;state.expandedHeader=null;state.expandedSection=null;state.expandedBible=null;state.page=el.dataset.id;if(state.page==='dict'){state.page='quiz';state.reviewTab='dict'}if(state.page==='bible')state.bibleNav='books';if(state.page==='library')refreshLibraryStatus();if(state.page==='publications')loadCatalog();if(state.page==='quiz')await Promise.all(recent.map(x=>ensureWord(x.word,x.lang)));state.selected=null;if(state.page==='quiz')state.quiz=null;render();if(state.page==='bible')animateBibleNavigation();if(state.page==='publications')animatePublicationsNavigation();window.scrollTo(0,0);if(['weekday','weekend'].includes(state.page))autoLoad(state.page,state.year,state.week);break;
+ case 'nav':weekdayNavSelection=null;stop();closeDialog();state.expandedMeeting=null;state.expandedHeader=null;state.expandedSection=null;state.expandedBible=null;state.page=el.dataset.id;if(state.page==='dict'){state.page='quiz';state.reviewTab='dict'}if(state.page==='bible')state.bibleNav='books';if(['library','settings'].includes(state.page))refreshLibraryStatus();if(state.page==='publications')loadCatalog();if(state.page==='quiz')await Promise.all(recent.map(x=>ensureWord(x.word,x.lang)));state.selected=null;if(state.page==='quiz')state.quiz=null;render();if(state.page==='bible')animateBibleNavigation();if(state.page==='publications')animatePublicationsNavigation();window.scrollTo(0,0);if(['weekday','weekend'].includes(state.page))autoLoad(state.page,state.year,state.week);break;
  case 'currentWeek':{
   weekdayNavSelection=null;stop();state.expandedHeader=null;state.expandedSection=null;state.expandedMeeting=null;state.selected=null;
   Object.assign(state,isoWeek());render();alignDateChange();autoLoad(state.page,state.year,state.week);break;
