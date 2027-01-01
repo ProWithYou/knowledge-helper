@@ -110,7 +110,7 @@ async function importTheocratic(){
    let batch=queue.splice(0,3);
    await Promise.all(batch.map(async url=>{
     try{
-     let d=await theoRequest({lang:l,kind,url});
+     let d=await theoRequest(url?{lang:l,kind,url}:{lang:l,kind});
      if(!url)sourceUrl=d.url;
      seen.add(d.url);
      for(let e of d.entries||[])if(e.id&&e.title)entries.set(e.id,{...e,lang:l});
