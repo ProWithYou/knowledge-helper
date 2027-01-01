@@ -1326,3 +1326,10 @@ body.dark .navlabel{color:#c0c4dc}
  }
  .nav-playback-separate .nav-play-location{display:none}
 }
+/* Playback status remains available to assistive technology. */
+.nav-playback-separate .nav-play-button > span:not(.stop-square),
+.nav-playback-separate .nav-play-location{
+ position:absolute!important;width:1px!important;height:1px!important;
+ padding:0!important;margin:-1px!important;overflow:hidden!important;
+ clip-path:inset(50%)!important;white-space:nowrap!important
+}

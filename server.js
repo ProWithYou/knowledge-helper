@@ -318,7 +318,7 @@ async function bible(body){
    }).filter(v=>v.text.length>1);
    if(!verses.length)throw Error('절 정보를 읽지 못했습니다.');
    results[lang]=[...new Map(verses.map(v=>[v.num,v])).values()];urls[lang]=url;
-   try{let info=await bibleAudioInfo(book,chapter,lang);audio[lang]={markers:info.markers}}catch{}
+   if(!body.skipAudio)try{let info=await bibleAudioInfo(book,chapter,lang);audio[lang]={markers:info.markers}}catch{}
   }catch(e){errors.push(lang+': '+e.message)}
  }
  if(!Object.keys(results).length)throw Error(errors.join(' / ')||'성경 자료 없음');
