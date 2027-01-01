@@ -12,6 +12,14 @@
   if(route==='/api/bible')return {book:b.book,chapter:b.chapter,languages:b.languages,versions:b.versions||{}};
   return b;
  };
+ const bibleAudioBooks=new Map();
+ window.pagesBibleAudio=async(lang,book,chapter)=>{
+  if(!/^[a-z]+$/.test(lang)||!Number.isInteger(book)||book<1||book>66)return null;
+  let key=lang+'-'+book;
+  if(!bibleAudioBooks.has(key))bibleAudioBooks.set(key,original(base+'bible-audio/'+key+'.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})));
+  let entry=(await bibleAudioBooks.get(key))[chapter];
+  return entry?.src&&entry?.markers?.length?{src:entry.src,byVerse:Object.fromEntries(entry.markers.map(m=>[m.verse,[m.start,m.end]]))}:null;
+ };
  const signIndex=original(base+'sign-chapters.json?v=9').then(r=>r.json()).catch(()=>({}));
  const signTimings=original(base+'sign-timings.json?v=10').then(r=>r.json()).catch(()=>({}));
  const markerBooks=new Map();
