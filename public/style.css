@@ -1396,3 +1396,20 @@ body.dark .navlabel{color:#c0c4dc}
  .sidebar,.dark .sidebar{gap:7px}
  .sidebar .home-brand{width:54px;height:54px}
 }
+
+/* Compact dictionary popup */
+.word-overlay .dialog{width:min(300px,calc(100vw - 24px));padding:14px 15px;border-radius:17px;max-height:75vh}
+.word-popup-main{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 9px;padding-right:26px;position:relative}
+.word-pronounce{font-size:22px;font-weight:750;color:var(--ink);background:transparent;padding:0;line-height:1.35;text-align:left;cursor:pointer}
+.word-pronounce:hover,.word-pronounce:focus-visible{text-decoration:underline;text-decoration-color:var(--accent)}
+.word-popup-close{position:absolute;right:-3px;top:0;background:transparent;color:var(--muted);padding:3px;display:grid;place-items:center}
+.word-popup-close svg{width:18px;height:18px}
+.word-popup-meaning{font-size:15px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere;flex:0 1 auto}
+.word-popup-meaning small{color:var(--muted);font-size:12px;font-weight:600;margin-right:3px}
+.word-popup-details{margin-top:8px;font-size:13px;color:var(--muted)}
+.word-popup-details summary{cursor:pointer;width:fit-content;padding:3px 0}
+.word-popup-details p{margin:6px 0;white-space:pre-line}
+.word-popup-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.word-popup-actions .secondary{width:auto;flex:1 1 auto;padding:6px 9px;font-size:12px;min-height:30px}
+.word-popup-actions svg{width:14px;height:14px;vertical-align:middle}
+
