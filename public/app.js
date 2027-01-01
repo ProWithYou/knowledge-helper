@@ -464,6 +464,7 @@ function bibleEditionLabel(l,data=state.bibleData){
 }
 function speakerButton(l,kind,id){
  let button='<button class="language-listen" aria-label="'+esc(names[l])+' 문장만 듣기" data-action="sentenceListen" data-kind="'+kind+'" data-n="'+id+'" data-lang="'+l+'">'+speakerGlyph()+'</button>';
+ if(kind==='meeting')return '<span class="listen-options meeting-listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="meetingListenMode" data-mode="all" data-n="'+id+'">전체 재생</button><button type="button" data-action="meetingListenMode" data-mode="native" data-n="'+id+'">기본 언어 재생</button></span></span>';
  if(kind!=='bible')return button;
  return bibleEditionLabel(l)+'<span class="listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="verseListenMode" data-mode="all" data-n="'+id+'" data-lang="'+l+'">전체 재생</button><button type="button" data-action="verseListenMode" data-mode="native" data-n="'+id+'" data-lang="'+l+'">기본 언어 재생</button></span></span>';
 }
@@ -1760,6 +1761,7 @@ document.addEventListener('click',async e=>{
  case 'bibleSaveSign':await playChapterSign(el.dataset.lang,true);break;
  case 'bibleLang':state.bibleLang=l;state.expandedBible=null;render();if(state.bibleNav==='read'&&!state.bibleData?.results[l])await loadBible(state.bBook,state.bChapter);break;
  case 'bibleLoad':state.expandedBible=null;await loadBible(Number($('#bBook').value),Number($('#bChapter').value));break;
+ case 'meetingListenMode':if(el.dataset.mode==='all')await playFrom(n);else await playMeetingSentence(n,prefs.native);break;
  case 'verseListenMode':await playVerseLanguages(n,el.dataset.mode==='native'?[prefs.native]:order());break;
  case 'sentenceListen':if(el.dataset.kind==='bible')await playRefAudio(state.bBook,state.bChapter,n,l);else await playMeetingSentence(n,l);markSentenceTts(el.dataset.kind,n,l);break;
  case 'bibleAudio':await playRefAudio(state.bBook,state.bChapter,Number(el.dataset.verse),l);break;
@@ -2498,3 +2500,17 @@ function measureNavCaption(e){
 }
 document.addEventListener('pointerover',measureNavCaption);
 document.addEventListener('focusin',measureNavCaption);
+
+// Touch devices open the speaker choices explicitly.
+document.addEventListener('click',e=>{
+ if(!matchMedia('(hover: none)').matches)return;
+ let button=e.target.closest('.listen-options > .language-listen');
+ document.querySelectorAll('.listen-options.touch-open').forEach(w=>{if(!w.contains(e.target))w.classList.remove('touch-open')});
+ if(button){
+  e.preventDefault();e.stopImmediatePropagation();
+  let w=button.closest('.listen-options');w.classList.toggle('touch-open');
+  button.setAttribute('aria-expanded',String(w.classList.contains('touch-open')));
+ }else if(e.target.closest('.listen-options-panel button')){
+  let w=e.target.closest('.listen-options');setTimeout(()=>w?.classList.remove('touch-open'),0);
+ }
+},true);
