@@ -306,6 +306,9 @@ function toggleIllustration(button){
  if(open)openIllustrations.add(k);else openIllustrations.delete(k);
  button.setAttribute('aria-expanded',String(open));let panel=button.closest('figure')?.querySelector('.illustration-description');if(panel)panel.hidden=!open;
 }
+function nativeHeaderSpeaker(lang,action,key,value){
+ return '<button type="button" class="language-listen native-header-speaker" data-action="'+action+'" data-'+key+'="'+esc(value)+'" data-lang="'+lang+'" aria-label="'+esc(names[lang])+' 듣기">'+speakerGlyph()+'</button>';
+}
 function headerField(data,field,tag,cls=''){
  let lines={};
  for(let l of order()){
@@ -317,7 +320,7 @@ function headerField(data,field,tag,cls=''){
  let translations=open?'<span class="header-translations">'+langs.filter(l=>l!==base).map(l=>
   '<span class="header-translation"><button class="language-listen" data-action="headerListen" data-field="'+field+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>'
  ).join('')+'</span>':'';
- return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleHeader" data-field="'+field+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+translations+'</'+tag+'>';
+ return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleHeader" data-field="'+field+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'headerListen','field',field):'')+translations+'</'+tag+'>';
 }
 function toggleHeader(field){
  state.expandedSection=null;state.expandedMeeting=null;state.expandedHeader=state.expandedHeader===field?null:field;render();
@@ -334,7 +337,7 @@ function meetingHeadingContent(data,index,baseText,baseLang){
  let lines=meetingHeadingLines(data,index),base=Object.keys(lines)[0]||baseLang;
  if(!lines[base])lines[base]=baseText;
  let open=state.expandedSection===index;
- return '<span class="header-base section-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleSection" data-n="'+index+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+
+ return '<span class="header-base section-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleSection" data-n="'+index+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'sectionListen','n',index):'')+
  (open?'<span class="header-translations">'+Object.keys(lines).filter(l=>l!==base).map(l=>'<span class="header-translation"><button class="language-listen" data-action="sectionListen" data-n="'+index+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 제목 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>').join('')+'</span>':'');
 }
 async function playMeetingHeading(index,lang){
