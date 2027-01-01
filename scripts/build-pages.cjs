@@ -39,6 +39,6 @@ async function main(){
  await Promise.all(Array.from({length:4},worker));console.log('Snapshots',ok,'failed',failed,'of',jobs.length);
  if(ok<languages.length)throw Error('Official data unavailable');
  fs.writeFileSync(path.join(out,'pages-bridge.js'),fs.readFileSync(path.join(__dirname,'pages-bridge.js'),'utf8').replaceAll('__BASE__',base));
- let h=fs.readFileSync(html,'utf8');fs.writeFileSync(html,h.replace('<script src="'+base+'app.js">','<script src="'+base+'pages-bridge.js"></script><script src="'+base+'app.js">'));
+ let h=fs.readFileSync(html,'utf8');fs.writeFileSync(html,h.replace('<script src="'+base+'app.js','<script src="'+base+'pages-bridge.js"></script><script src="'+base+'app.js'));
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
