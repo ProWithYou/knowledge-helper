@@ -830,7 +830,10 @@ function closeWord(){$('#wordLayer')?.remove()}
 function closeDialog(){closeWord();$('#overlay').innerHTML='';state.pubView=null}
 function wordDialog(html,point){
  closeWord();let layer=document.createElement('div');layer.id='wordLayer';layer.className='word-overlay';layer.innerHTML='<section role="dialog" aria-label="단어 사전" class="dialog">'+html+'</section>';document.body.append(layer);
- syncPlaybackControls();let box=layer.querySelector('.dialog');if(point){let width=Math.min(345,innerWidth-24),height=box.getBoundingClientRect().height;box.style.left=Math.max(12,Math.min(innerWidth-width-12,point.x-30))+'px';box.style.top=Math.max(12,Math.min(innerHeight-height-15,point.y-height-8>=12?point.y-height-8:point.y+16))+'px'}
+ syncPlaybackControls();let box=layer.querySelector('.dialog');
+ let details=box.querySelector('.word-popup-details');
+ details?.addEventListener('toggle',()=>{if(details.open&&box.isConnected){let r=box.getBoundingClientRect();if(r.bottom>innerHeight-12)box.style.top=Math.max(12,innerHeight-r.height-12)+'px'}});
+ if(point){let width=box.getBoundingClientRect().width,height=box.getBoundingClientRect().height;box.style.left=Math.max(12,Math.min(innerWidth-width-12,point.x-30))+'px';box.style.top=Math.max(12,Math.min(innerHeight-height-15,point.y-height-8>=12?point.y-height-8:point.y+16))+'px'}
 }
 function wordHead(){return dlgHead('단어 사전').replace('data-action="close"','data-action="closeWord"')}
 function dlgHead(t){return '<div class="split"><h2>'+esc(t)+'</h2><button class="iconbtn" aria-label="닫기" data-action="close">'+icon('close')+'</button></div>'}
@@ -845,7 +848,17 @@ function ruGrammar(w,l){
 async function wordPopup(w,l,point,ctx=null){
  recordWordStudy(w,l,ctx);
  await ensureWord(w,l);state.selected={word:w,lang:l};let found=findWord(w,l),all=findAllWords(w,l);recent=[{word:w,lang:l,at:Date.now()},...recent.filter(x=>norm(x.word)!==norm(w)||x.lang!==l)].slice(0,100);save();render();
- wordDialog(wordHead()+'<div class="dictword">'+readingWord(w,l)+' <button class="iconbtn" aria-label="발음 듣기" data-action="pronounce" data-word="'+esc(w)+'" data-lang="'+l+'">'+icon('sound')+'</button></div><div class="note">'+esc(names[l])+(found?' · '+esc(found[2]):'')+'</div>'+ruGrammar(w,l)+'<div class="meaning">'+(found?esc([...new Set(all.map(x=>x[2]+' · '+x[3]))].join('\n')):'이 단어는 수록되지 않았습니다. 기본형으로 다시 검색해 보세요.')+'</div>'+studyContextHtml(ctx)+studySaveButton(w,l)+(found?.[6]?.ipa?'<p class="note">IPA · '+esc(found[6].ipa)+'</p>':'')+(found?.[0]&&norm(found[0])!==norm(w)?'<p class="note">기본형 · '+readingWord(found[0],l)+'</p>':'')+(found?.[6]?.source?'<p class="note"><a target="_blank" rel="noopener" href="'+esc(found[6].source)+'">위키낱말사전 원문</a> · CC BY-SA</p>':'')+'<p class="note">같은 단어는 파란색, 대응 표현은 초록색으로 표시됩니다.</p><button class="secondary full" data-action="findOccurrences" data-word="'+esc(w)+'" data-lang="'+l+'">'+icon('search')+' 나온 위치 찾기</button>',point);
+ let meaning=found?.[3]||'뜻을 찾지 못했습니다.',pos=found?.[2]||'';
+ let extra=ruGrammar(w,l)+(found?.[6]?.ipa?'<p class="note">IPA · '+esc(found[6].ipa)+'</p>':'')+
+  (found?.[0]&&norm(found[0])!==norm(w)?'<p class="note">기본형 · '+readingWord(found[0],l)+'</p>':'')+
+  (all.length>1?'<p class="note">'+esc([...new Set(all.map(x=>x[2]+' · '+x[3]))].join('\n'))+'</p>':'')+
+  (found?.[6]?.source?'<p class="note"><a target="_blank" rel="noopener" href="'+esc(found[6].source)+'">위키낱말사전 원문</a> · CC BY-SA</p>':'')+
+  studyContextHtml(ctx);
+ wordDialog('<div class="word-popup-main"><button type="button" class="word-pronounce" aria-label="'+esc(w)+' 발음 듣기" data-action="pronounce" data-word="'+esc(w)+'" data-lang="'+l+'">'+readingWord(w,l)+'</button>'+
+  '<button class="word-popup-close" aria-label="닫기" data-action="closeWord">'+icon('close')+'</button>'+
+  '<span class="word-popup-meaning">'+(pos?'<small>'+esc(pos)+'</small> ':'')+esc(meaning)+'</span></div>'+
+  '<details class="word-popup-details"><summary>상세 정보</summary>'+extra+'</details>'+
+  '<div class="word-popup-actions">'+studySaveButton(w,l)+'<button class="secondary" data-action="findOccurrences" data-word="'+esc(w)+'" data-lang="'+l+'">'+icon('search')+' 위치 찾기</button></div>',point);
 
 }
 function otherPage(){
