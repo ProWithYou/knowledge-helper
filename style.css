@@ -74,7 +74,7 @@
 .main{padding-bottom:32px}
 .meeting-toolbar{justify-content:space-between}
 .navitem[data-id="weekday"] svg,.navitem[data-id="weekend"] svg{color:var(--nav-icon-color,inherit);transition:color .18s ease}
-@font-face{font-family:JWSectionIcons;src:url('/knowledge-helper/jw-icons.woff') format('woff');font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:JWSectionIcons;src:url('/jw-icons.woff') format('woff');font-style:normal;font-weight:400;font-display:block}
 .jw-section-icon{font-family:JWSectionIcons!important;font-style:normal;font-weight:400;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:23px;-webkit-font-smoothing:antialiased}
 .navitem .jw-section-icon{width:20px;height:20px;color:var(--nav-icon-color,inherit)}
 .section-symbol .jw-section-icon{font-size:22px;color:inherit}
@@ -460,16 +460,16 @@ body[data-glass-mode="solid"] .sidebar .home-brand{
 }
 
 /* Locally stored fonts used by WOL, selected per text language. */
-@font-face{font-family:NotoSans;src:url("/knowledge-helper/fonts/NotoSans-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSans;src:url("/knowledge-helper/fonts/NotoSans-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansKR;src:url("/knowledge-helper/fonts/NotoSansKR-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansKR;src:url("/knowledge-helper/fonts/NotoSansKR-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansJP;src:url("/knowledge-helper/fonts/NotoSansJP-DemiLight.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansJP;src:url("/knowledge-helper/fonts/NotoSansJP-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansSC;src:url("/knowledge-helper/fonts/NotoSansSC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansSC;src:url("/knowledge-helper/fonts/NotoSansSC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:NotoSansTC;src:url("/knowledge-helper/fonts/NotoSansTC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:NotoSansTC;src:url("/knowledge-helper/fonts/NotoSansTC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSans;src:url("/fonts/NotoSans-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSans;src:url("/fonts/NotoSans-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansKR;src:url("/fonts/NotoSansKR-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansKR;src:url("/fonts/NotoSansKR-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansJP;src:url("/fonts/NotoSansJP-DemiLight.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansJP;src:url("/fonts/NotoSansJP-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansSC;src:url("/fonts/NotoSansSC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansSC;src:url("/fonts/NotoSansSC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:NotoSansTC;src:url("/fonts/NotoSansTC-Regular.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:NotoSansTC;src:url("/fonts/NotoSansTC-Bold.otf") format("opentype");font-style:normal;font-weight:700;font-display:swap}
 [data-text-lang="ko"],.word[data-lang="ko"]{font-family:NotoSansKR,sans-serif}
 [data-text-lang="ja"],.word[data-lang="ja"]{font-family:NotoSansJP,sans-serif}
 [data-text-lang="zh"],.word[data-lang="zh"]{font-family:NotoSansSC,sans-serif}
@@ -1381,3 +1381,18 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .weekday-next-symbol .section-art{width:100%;height:100%;color:white;stroke:white}
 .catalog-language-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
 .catalog-language-bar .selected{background:var(--accent);color:white}
+/* Keep the home mark separate from the navigation during hover. */
+.sidebar .home-brand,.sidebar .home-brand.glass-light-active,
+.sidebar .home-brand:hover,.sidebar .home-brand:focus-visible{
+ position:relative!important;flex-shrink:0;isolation:isolate;
+ overflow:hidden;border-radius:16px;transform:none!important;scale:1!important
+}
+.sidebar .home-brand .glass-pointer-light{display:none!important}
+.sidebar .home-brand .brandmark{overflow:hidden;border-radius:inherit}
+.sidebar .home-brand .brandmark img,.sidebar .home-brand:hover .brandmark img{
+ display:block;width:100%;height:100%;object-fit:contain;scale:1!important
+}
+@media(max-width:560px){
+ .sidebar,.dark .sidebar{gap:7px}
+ .sidebar .home-brand{width:54px;height:54px}
+}
