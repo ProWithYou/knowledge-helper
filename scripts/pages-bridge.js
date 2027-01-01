@@ -1,6 +1,7 @@
 /* GitHub Pages serves prebuilt official-data snapshots. */
 (()=>{
  const original=window.fetch.bind(window),base='__BASE__';
+ window.pagesAudioLinks=original(base+'audio-links.json').then(r=>r.json()).catch(()=>({}));
  const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
  const error=()=>new Response(JSON.stringify({error:'이 자료는 웹 버전에 아직 저장되지 않았습니다. 로컬 앱에서 열어 주세요.'}),{status:503,headers:{'Content-Type':'application/json'}});
  const canonical=(route,b)=>{
