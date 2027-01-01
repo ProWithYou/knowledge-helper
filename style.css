@@ -1683,3 +1683,53 @@ body.dark .navlabel{color:#c0c4dc}
 .study-reader-body .study-bullet-question{padding-left:24px;position:relative}
 .study-reader-body .study-bullet-question::before{content:"•";position:absolute;left:6px}
 .study-reader-body .study-bullet-question .answer-box{width:100%;margin-left:0}
+
+/* The globe turns inside its stationary home button. */
+.home-brand .brandmark{position:relative}
+.home-brand .globe-motion{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.home-brand .brandmark.globe-moving img{visibility:hidden}
+.home-brand .brandmark.globe-moving .globe-motion{display:block}
+
+/* Give each navigation symbol its own color on hover and keyboard focus. */
+.nav-glass .navitem[data-id="weekday"]{--hover-ink:#287682}
+.nav-glass .navitem[data-id="weekend"]{--hover-ink:#a46a0c}
+.nav-glass .navitem[data-id="bible"]{--hover-ink:#4166ad}
+.nav-glass .navitem[data-id="publications"]{--hover-ink:#6550b5}
+.nav-glass .navitem[data-id="quiz"],.nav-glass .navitem[data-id="dict"]{--hover-ink:#914e91}
+.nav-glass .navitem[data-id="settings"],.nav-glass .navitem[data-id="library"]{--hover-ink:#466d83}
+@media(hover:hover){
+ .nav-glass .navitem:hover{
+  background:color-mix(in srgb,var(--hover-ink,#5149b3) 14%,#fff)!important;
+  border-color:color-mix(in srgb,var(--hover-ink,#5149b3) 55%,#fff)!important;
+  color:var(--hover-ink,#5149b3)!important;
+ }
+ .nav-glass .navitem:hover .optical-lens,.nav-glass .navitem:hover .glass-pointer-light{display:none!important}
+ .nav-glass .navitem:hover > svg:first-child,
+ .nav-glass .navitem:hover > .jw-section-icon,
+ .nav-glass .navitem:hover > .weekday-nav-mark,
+ .nav-glass .navitem:hover .weekday-nav-mark *,
+ .nav-glass .navitem:hover .nav-caption {
+  color:var(--hover-ink,#5149b3)!important;
+ }
+ .nav-glass .navitem:hover .weekday-podium,
+ .nav-glass .navitem:hover .weekday-podium *,
+ .nav-glass .navitem:hover .weekday-next-symbol svg,
+ .nav-glass .navitem:hover .weekday-next-symbol svg *{
+  stroke:var(--hover-ink,#5149b3)!important;
+ }
+ .nav-glass .navitem:hover .section-art,
+ .nav-glass .navitem:hover .section-art *{fill:var(--hover-ink,#5149b3)!important}
+ .nav-glass .navitem:hover .weekday-cover-icon{filter:none!important}
+}
+.nav-glass .navitem:focus-visible{
+ background:color-mix(in srgb,var(--hover-ink,#5149b3) 14%,#fff)!important;
+ color:var(--hover-ink,#5149b3)!important;
+}
+.nav-glass .navitem:focus-visible > svg:first-child,
+.nav-glass .navitem:focus-visible > .jw-section-icon,
+.nav-glass .navitem:focus-visible .weekday-nav-mark,
+.nav-glass .navitem:focus-visible .nav-caption{color:var(--hover-ink,#5149b3)!important}
+.nav-glass .navitem:focus-visible .weekday-podium *,
+.nav-glass .navitem:focus-visible .weekday-podium{stroke:var(--hover-ink,#5149b3)!important}
+.nav-glass .navitem:focus-visible .section-art,
+.nav-glass .navitem:focus-visible .section-art *{fill:var(--hover-ink,#5149b3)!important}
