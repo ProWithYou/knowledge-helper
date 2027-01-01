@@ -2025,6 +2025,8 @@ async function downloadBibleAudio(book,chapter,lang,info){
  let f={blob,byVerse,name:'JW.ORG Bible '+lang};await audioStore('put',k,f);return f;
 }
 async function prepareBibleAudio(book,chapter,data){
+ // Pages streams official recordings on demand and cannot use the local download API.
+ if(window.pagesAudioLinks)return;
  for(let l of order())if(data.audio?.[l]){try{await downloadBibleAudio(book,chapter,l,data.audio[l])}catch{toast(names[l]+' 성경 낭독 저장 실패')}}
 }
 
