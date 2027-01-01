@@ -61,17 +61,48 @@ const BibleNotes=(()=>{
  function draw(data,langs){
   const available=langs.filter(l=>data[l]?.groups?.length),base=available[0];
   if(!base){panel.closest('.study-slot')?.remove();return}
-  panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><label class="study-size">노트 크기 <input type="range" min="25" max="65" step="5" aria-label="노트 영역 비율"></label><div class="study-scroll"></div>';
-  const slider=panel.querySelector('input'),layout=panel.closest('.study-columns');
-  const height=document.createElement('label');
-  height.className='study-size';height.innerHTML='본문 높이 <input type="range" min="35" max="80" step="5" aria-label="본문 높이 비율">';
-  slider.parentElement.after(height);
-  const h=height.querySelector('input');h.value=localStorage.getItem('mr-bible-height')||58;
-  const resizeHeight=()=>{layout?.style.setProperty('--bible-height',h.value+'dvh');localStorage.setItem('mr-bible-height',h.value)};
-  h.oninput=resizeHeight;resizeHeight();
-  slider.value=localStorage.getItem('mr-study-size')||40;
-  const resize=()=>{layout?.style.setProperty('--study-share',slider.value+'%');layout?.style.setProperty('--note-height',slider.value+'dvh');localStorage.setItem('mr-study-size',slider.value)};
-  slider.oninput=resize;resize();
+  panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><div class="study-scroll"></div>';
+  const layout=panel.closest('.study-columns');
+  panel.open=true;
+  panel.querySelector('summary').addEventListener('click',e=>e.preventDefault());
+  if(layout&&!layout.querySelector('.study-divider')){
+   const divider=document.createElement('div');
+   divider.className='study-divider';divider.tabIndex=0;
+   divider.setAttribute('role','separator');
+   divider.setAttribute('aria-label','본문과 연구 노트 크기 조절');
+   layout.querySelector('.study-slot').before(divider);
+   let share=Number(localStorage.getItem('mr-divider-share'))||60;
+   const stacked=()=>layout.getBoundingClientRect().width<735;
+   const apply=()=>{
+    share=Math.max(25,Math.min(75,share));
+    layout.style.setProperty('--body-share',share+'%');
+    layout.style.setProperty('--note-fraction',String((100-share)/100));
+    layout.style.setProperty('--bible-height',(78*share/100)+'dvh');
+    layout.style.setProperty('--note-height',(78*(100-share)/100)+'dvh');
+    divider.setAttribute('aria-orientation',stacked()?'horizontal':'vertical');
+    divider.setAttribute('aria-valuenow',Math.round(share));
+    localStorage.setItem('mr-divider-share',share);
+   };
+   divider.setAttribute('aria-valuemin','25');divider.setAttribute('aria-valuemax','75');
+   let drag=null;
+   divider.onpointerdown=e=>{
+    if(e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,share,stack:stacked()};
+    divider.setPointerCapture(e.pointerId);e.preventDefault();
+   };
+   divider.onpointermove=e=>{
+    if(!drag)return;
+    const size=drag.stack?layout.clientHeight:layout.clientWidth;
+    const delta=drag.stack?e.clientY-drag.y:e.clientX-drag.x;
+    share=drag.share+delta/Math.max(size,1)*100;apply();
+   };
+   divider.onpointerup=divider.onpointercancel=()=>{drag=null};
+   divider.onkeydown=e=>{
+    const keys=stacked()?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];
+    if(keys.includes(e.key)){e.preventDefault();share+=e.key===keys[0]?-5:5;apply()}
+   };
+   apply();
+  }
   const body=panel.lastElementChild;
   body.onscroll=()=>{scroll=body.scrollTop};
   for(const group of data[base].groups){
@@ -142,7 +173,7 @@ const BibleNotes=(()=>{
   }
   activeKey=key;scroll=0;
   panel=document.createElement('details');panel.className='panel study-side';
-  panel.open=slot.parentNode.clientWidth>=735;
+  panel.open=true;
   panel.innerHTML='<summary>개요와 연구 노트</summary><p class="note">연구 자료를 불러오는 중입니다…</p>';
   slot.append(panel);
   const current=panel;
