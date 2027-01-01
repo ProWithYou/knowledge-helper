@@ -102,10 +102,8 @@ const BibleNotes=(()=>{
  function draw(data,langs){
   const available=langs.filter(l=>data[l]?.groups?.length),base=available[0];
   if(!base){panel.closest('.study-slot')?.remove();return}
-  panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><div class="study-scroll"></div>';
+  panel.innerHTML='<div class="study-heading">개요와 연구 노트 · '+esc(names[base])+'</div><div class="study-scroll"></div>';
   const layout=panel.closest('.study-columns');
-  panel.open=true;
-  panel.querySelector('summary').addEventListener('click',e=>e.preventDefault());
   setupDivider(layout);
   const body=panel.lastElementChild;
   body.onscroll=()=>{scroll=body.scrollTop};
@@ -177,9 +175,8 @@ const BibleNotes=(()=>{
    return;
   }
   activeKey=key;scroll=0;
-  panel=document.createElement('details');panel.className='panel study-side';
-  panel.open=true;
-  panel.innerHTML='<summary>개요와 연구 노트</summary><p class="note">연구 자료를 불러오는 중입니다…</p>';
+  panel=document.createElement('section');panel.className='panel study-side';
+  panel.innerHTML='<div class="study-heading">개요와 연구 노트</div><p class="note">연구 자료를 불러오는 중입니다…</p>';
   slot.append(panel);
   const current=panel;
   if(!cache.has(id))cache.set(id,fetch(new URL('pages-data/study-notes/'+id+'.json',document.baseURI)).then(r=>{

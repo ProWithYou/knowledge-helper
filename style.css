@@ -2002,3 +2002,12 @@ body.dark .navlabel{color:#c0c4dc}
  .study-columns:has(.bible-prose){grid-template-rows:minmax(0,calc((100% - 32px) * var(--body-fraction,.6))) 32px minmax(0,1fr)}
  .study-columns .bible-prose,.study-columns .study-scroll{max-height:none}
 }
+.study-side .study-heading{font-weight:750;color:var(--accent);font-size:.94rem;flex:0 0 auto}
+.study-columns .study-side{min-height:0}
+.study-columns .study-scroll{flex:1 1 0;min-height:0;overflow-y:auto;touch-action:pan-y}
+@container (max-width:734px){
+ .study-columns:has(.bible-prose){grid-template-rows:minmax(0,calc((100% - 16px) * var(--body-fraction,.6))) 16px minmax(0,1fr)}
+ .study-divider{height:16px;min-height:16px;position:relative}
+ .study-divider::before{content:"";position:absolute;inset:-5px 0;touch-action:none}
+ .study-divider::after{height:4px;width:44px}
+}
