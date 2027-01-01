@@ -1232,10 +1232,38 @@ async function playChapterSign(lang,saveOnly){
   if(blob)video.addEventListener('emptied',()=>URL.revokeObjectURL(video.src),{once:true});
  }catch(e){if(area.isConnected)area.textContent=e.message}
 }
+function adjacentBibleChapter(book,chapter,direction){
+ if(direction<0){
+  if(chapter>1)return {book,chapter:chapter-1};
+  if(book>1)return {book:book-1,chapter:chapterCounts[book-2]};
+ }else{
+  if(chapter<chapterCounts[book-1])return {book,chapter:chapter+1};
+  if(book<chapterCounts.length)return {book:book+1,chapter:1};
+ }
+ return null;
+}
+function bibleReadingBreadcrumb(){
+ let book=state.bBook,chapter=state.bChapter;
+ function arrow(direction){
+  let target=adjacentBibleChapter(book,chapter,direction),label=direction<0?'이전 장':'다음 장';
+  let title=target?bookNames(bibleOrder()[0])[target.book-1]+' '+target.chapter+'장':label;
+  return '<button class="secondary bible-chapter-arrow" data-action="bibleAdjacent" data-direction="'+direction+'" aria-label="'+label+'" title="'+esc(title)+'" '+(target?'':'disabled')+'>'+(direction<0?'←':'→')+'</button>';
+ }
+ return '<div class="bible-breadcrumb"><button class="secondary" data-action="bibleBooks">← 성경 책</button><h2>'+esc(bookNames(bibleOrder()[0])[book-1])+' '+chapter+'장</h2><div class="bible-chapter-arrows">'+arrow(-1)+arrow(1)+'</div></div>';
+}
+async function openBibleChapter(book,chapter,back=false){
+ stop();
+ turnBiblePage(()=>{
+  state.bBook=book;state.bChapter=chapter;state.bibleNav='read';state.bibleData=null;
+  state.expandedBible=null;state.bibleLoading=true;render();window.scrollTo(0,0);
+ },back);
+ await loadBible(book,chapter);
+ if(state.bBook===book&&state.bChapter===chapter){state.bibleLoading=false;render()}
+}
 function biblePage(){
  let view=state.bibleNav||'books',results=state.bibleData?.results,base=results&&(results[bibleOrder()[0]]||Object.values(results)[0]),paragraphs=[];
  if(base)for(let v of base.filter((v,i,a)=>a.findIndex(x=>Number(x.num)===Number(v.num))===i)){let p=v.paragraph??0;let last=paragraphs.at(-1);if(!last||last.p!==p){last={p,verses:[]};paragraphs.push(last)}last.verses.push(v)}
- let reading=view==='read'&&base?'<div class="bible-breadcrumb"><button class="secondary" data-action="bibleBooks">← 성경 책</button><button class="secondary" data-action="bibleChapters">장 선택</button><h2>'+esc(bookNames(bibleOrder()[0])[state.bBook-1])+' '+state.bChapter+'장</h2></div>'+chapterSignControls()+bibleSequenceControls()+'<section class="panel bible-prose"><p class="note">절을 누르면 다른 언어가 펼쳐집니다.</p>'+paragraphs.map(p=>'<div class="prose-paragraph">'+p.verses.map(v=>bibleVerseCard(v.num,results)).join(' ')+'</div>').join('')+'</section>':'';
+ let reading=view==='read'&&base?bibleReadingBreadcrumb()+chapterSignControls()+bibleSequenceControls()+'<section class="panel bible-prose"><p class="note">절을 누르면 다른 언어가 펼쳐집니다.</p>'+paragraphs.map(p=>'<div class="prose-paragraph">'+p.verses.map(v=>bibleVerseCard(v.num,results)).join(' ')+'</div>').join('')+'</section>':'';
  return pageHead('성경','책과 장을 선택해 성경 본문을 열어보세요.')+'<div class="bible-browser">'+(view==='books'?bibleBookGrid():view==='chapters'?bibleChapterGrid():reading||(state.bibleLoading?'<div class="panel empty">성경 본문을 가져오는 중입니다…</div>':'<div class="panel empty">장 자료를 가져오지 못했습니다. <p class="note">'+esc(state.bibleError||'이 언어의 웹 저장 자료를 확인할 수 없습니다.')+'</p><button class="secondary" data-action="bibleRetry">다시 시도</button> <button class="secondary" data-action="bibleChapters">장 선택으로</button></div>'))+'</div></div>';
 }
 function bibleSequenceControls(){
@@ -1762,8 +1790,8 @@ async function loadBible(book,chapter){
  toast('공식 성경 자료를 가져옵니다.');
  try{
   let r=await fetch('/api/bible',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,chapter,languages:order(),versions:prefs.bibleVersions||{}})}),d=await r.json();if(!r.ok)throw Error(d.error);
-  cache[k]=d;state.bibleData=d;save();saveCache();render();await prepareBibleAudio(book,chapter,d);
- }catch(e){state.bibleData=cache[k]||null;state.bibleError=e.message||'연결 실패';render();toast('성경 연결 실패 · '+state.bibleError)}
+  cache[k]=d;save();saveCache();if(state.bBook!==book||state.bChapter!==chapter)return;state.bibleData=d;render();await prepareBibleAudio(book,chapter,d);
+ }catch(e){if(state.bBook!==book||state.bChapter!==chapter)return;state.bibleData=cache[k]||null;state.bibleError=e.message||'연결 실패';render();toast('성경 연결 실패 · '+state.bibleError)}
 }
 function bibleListen(l){
  const k='bible:'+state.bBook+':'+state.bChapter;
@@ -1940,7 +1968,12 @@ document.addEventListener('click',async e=>{
  case 'bibleChapters':turnBiblePage(()=>{state.bibleChoice=state.bBook||state.bibleChoice||1;state.bibleNav='chapters';state.expandedBible=null;render();window.scrollTo(0,0)},true);break;
  case 'bibleSequence':if(bibleSequence){stop();render()}else await playBibleSequence();break;
  case 'bibleRetry':state.bibleLoading=true;render();await loadBible(state.bBook,state.bChapter);state.bibleLoading=false;render();break;
- case 'bibleChapter':{let book=state.bibleChoice||1;turnBiblePage(()=>{state.bibleNav='read';state.bibleData=null;state.expandedBible=null;state.bibleLoading=true;render();window.scrollTo(0,0)});await loadBible(book,n);state.bibleLoading=false;render();break}
+ case 'bibleChapter':await openBibleChapter(state.bibleChoice||1,n);break;
+ case 'bibleAdjacent':{
+  let direction=Number(el.dataset.direction),target=adjacentBibleChapter(state.bBook,state.bChapter,direction);
+  if(target)await openBibleChapter(target.book,target.chapter,direction<0);
+  break;
+ }
  case 'bibleVersions':await openBibleVersions(l);break;
  case 'bibleSelectVersion':{
   bibleVersionOpen=null;state.bibleSign=null;state.bibleLang=l;state.expandedBible=null;
