@@ -29,6 +29,14 @@
    for(let prop of ['results','urls','audio','editions','available'])if(valid.some(x=>x[prop]))result[prop]=Object.assign({},...valid.map(x=>x[prop]||{}));
    return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}});
   }
+  if(route==='/api/theocratic/page'){
+   let normalized={lang:body.lang,kind:body.kind};
+   if(body.url)normalized.url=body.url;
+   if(body.detail)normalized.detail=true;
+   let id=await hash(JSON.stringify(normalized));
+   let r=await original(base+'theocratic-data/'+id+'.json',{cache:'no-cache'});
+   return r.ok?r:error();
+  }
   if(route==='/api/catalog'){
    let index=await catalogIndex,id=index[JSON.stringify([body.lang,body.path||[]])];
    if(id){let r=await original(base+'pages-data/'+id+'.json',{cache:'no-cache'});if(r.ok)return r}
