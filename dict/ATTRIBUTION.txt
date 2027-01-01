@@ -1,0 +1,12 @@
+Offline dictionary data
+Source: Korean Wiktionary contributors (ko.wiktionary.org)
+https://ko.wiktionary.org/wiki/위키낱말사전:저작권
+Extraction: Kaikki.org / Wiktextract
+https://kaikki.org/kowiktionary/index.html
+https://github.com/tatuylonen/wiktextract
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Wiktionary entry histories identify contributors. Entry source URLs are stored in each record.
+Changes: selected Korean, English and Russian entries; retained glosses, part of speech,
+available IPA and translations; indexed forms and split into local lookup shards.
+Extraction can contain errors and missing senses. No audio files are included in these packs.
