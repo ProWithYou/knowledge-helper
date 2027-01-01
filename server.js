@@ -50,6 +50,16 @@ async function signVideoInfo(lang,book,chapter){
 const signDocCache=new Map();
 async function signDocument(lang,doc,pid){
  let code=signCodes[lang];if(!code||!/^\d{7,12}$/.test(doc||''))throw Error('수어 자료 요청 오류');
+ // Meeting videos are indexed by issue, and their official markers carry the document ID.
+ if(['kvk','ase'].includes(lang)&&/^\d{9}$/.test(doc)){
+  let year=Number(doc.slice(2,6)),{issueSigns}=require('./sign-publications');
+  for(let month of [11,1,3,5,7,9]){
+   let cacheKey='issue:'+lang+':'+year+':'+month;
+   if(!signDocCache.has(cacheKey))signDocCache.set(cacheKey,issueSigns(year,month,lang).catch(()=>{signDocCache.delete(cacheKey);return {}}));
+   let entry=(await signDocCache.get(cacheKey))[doc];
+   if(entry){let range=entry.ranges[String(pid||'').replace(/^p/,'')];return {url:entry.url,timed:!!range,...(range?{start:range[0],end:range[1]}:{})}}
+  }
+ }
  let key=lang+':'+doc;
  if(!signDocCache.has(key))signDocCache.set(key,(async()=>{
   let u='https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?output=json&docid='+doc+'&fileformat=MP4&alllangs=0&langwritten='+encodeURIComponent(code)+'&txtCMSLang='+encodeURIComponent(code);
@@ -354,7 +364,7 @@ if(require.main===module)http.createServer(async(req,res)=>{
  if((req.url.startsWith('/api/sign-doc?')||req.url.startsWith('/api/sign-doc-video?'))&&req.method==='GET'){
   try{
    let q=new URL(req.url,'http://localhost').searchParams,info=await signDocument(q.get('lang'),q.get('doc'),q.get('pid'));
-   if(req.url.startsWith('/api/sign-doc?')){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({timed:info.timed,start:info.start,end:info.end}));return}
+   if(req.url.startsWith('/api/sign-doc?')){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({url:info.url,timed:info.timed,start:info.start,end:info.end}));return}
    let headers={};if(req.headers.range&&/^bytes=\d*-\d*$/.test(req.headers.range))headers.Range=req.headers.range;
    let r=await fetch(info.url,{headers,signal:AbortSignal.timeout(120000)});if(!r.ok)throw Error('영상 연결 실패');
    let out={'Content-Type':'video/mp4','Accept-Ranges':'bytes'};for(let h of ['content-length','content-range'])if(r.headers.get(h))out[h]=r.headers.get(h);

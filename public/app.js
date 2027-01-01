@@ -499,7 +499,8 @@ function proseTranslations(langs,lines,context=null){
 function meetingSignTranslation(i,l,g){
  let data=dataset(),base=data?.results?.[prefs.native]||Object.values(data?.results||{})[0];
  let doc=base?.url?.match(/\/wol\/(?:d|pc)\/[^/]+\/[^/]+\/(\d{7,12})(?:\/|$)/)?.[1]||'';
- let pid=String(g.pids?.[prefs.native]||'').replace(/^p/,'');
+ let sourceLang=Object.entries(data?.results||{}).find(([,v])=>v===base)?.[0]||prefs.native;
+ let pid=String(g.pids?.[sourceLang]||'').replace(/^p/,'');
  return '<span class="prose-translation sign-translation" data-sign-doc="'+esc(doc)+'" data-sign-lang="'+esc(l)+'" data-sign-pid="'+esc(pid)+'">'+
  '<button type="button" class="smallbtn" data-meeting-sign>'+esc(catalogById.get(l)?.vernacularName||l)+' ▸</button><span class="sign-translation-result"></span></span>';
 }
@@ -515,9 +516,12 @@ async function loadMeetingSign(row){
  area.textContent='공식 수어 영상 확인 중…';
  let q=new URLSearchParams({lang,doc,pid});
  try{
-  let r=await fetch('/api/sign-doc?'+q);if(!r.ok)throw Error();let info=await r.json();
+  let info;
+  if(window.pagesMeetingSign)info=await window.pagesMeetingSign(lang,doc,pid);
+  else {let r=await fetch('/api/sign-doc?'+q);if(!r.ok)throw Error();info=await r.json()}
+  if(!info?.url)throw Error();
   if(!row.isConnected)return;
-  let v=document.createElement('video');v.controls=true;v.playsInline=true;v.muted=true;v.className='sign-video';v.src='/api/sign-doc-video?'+q;
+  let v=document.createElement('video');v.controls=true;v.playsInline=true;v.muted=true;v.className='sign-video';v.src=info.url||('/api/sign-doc-video?'+q);
   v.addEventListener('loadedmetadata',()=>{if(Number.isFinite(info.start))v.currentTime=info.start;v.play().catch(()=>{})},{once:true});
   if(Number.isFinite(info.end))v.addEventListener('timeupdate',()=>{if(v.currentTime>=info.end)v.pause()});
   area.replaceChildren(v);
