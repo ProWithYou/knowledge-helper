@@ -551,7 +551,7 @@ function animatePublicationsNavigation(back=false){
  publicationsTurnFrame=requestAnimationFrame(frame);
 }
 function bibleNavigationIcon(){
- return '<svg class="bible-nav-icon" aria-hidden="true" viewBox="0 0 144 96"><image class="bible-menu-art" href="/knowledge-helper/bible-menu.svg" width="144" height="96"/knowledge-helper/><g class="bible-turn-scene" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42 L19 56 Q38 60 56 66 Q63 73 69 67 L99 76 L122 35 L108 24 M19 51 Q38 54 57 61 Q63 67 69 62 L98 70 L118 35"/knowledge-helper/><path d="M49 13 Q68 14 79 25 Q91 17 108 24 L89 57 Q71 51 57 55 Q46 43 24 42 Z M79 25 L57 55"/knowledge-helper/><path class="bible-turn-leaf" fill="var(--nav-fill, #554ba8)"/knowledge-helper/></g></svg>';
+ return '<svg class="bible-nav-icon" aria-hidden="true" viewBox="0 0 144 96"><image class="bible-menu-art" href="/knowledge-helper/bible-menu.svg" width="144" height="96"/knowledge-helper/><g class="bible-turn-scene" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42 L19 56 Q38 60 56 66 Q63 73 69 67 L99 76 L122 35 L108 24 M19 51 Q38 54 57 61 Q63 67 69 62 L98 70 L118 35"/knowledge-helper/><path d="M49 13 Q68 14 79 25 Q91 17 108 24 L89 57 Q71 51 57 55 Q46 43 24 42 Z M79 25 L57 55"/knowledge-helper/><path class="bible-turn-leaf" fill="var(--nav-fill, #554ba8)"/knowledge-helper/></g></svg>';
 }
 let bibleIconAnimation=0;
 function animateBibleNavigation(back=false){
