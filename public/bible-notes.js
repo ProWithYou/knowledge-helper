@@ -63,8 +63,14 @@ const BibleNotes=(()=>{
   if(!base){panel.closest('.study-slot')?.remove();return}
   panel.innerHTML='<summary>개요와 연구 노트 · '+esc(names[base])+'</summary><label class="study-size">노트 크기 <input type="range" min="25" max="65" step="5" aria-label="노트 영역 비율"></label><div class="study-scroll"></div>';
   const slider=panel.querySelector('input'),layout=panel.closest('.study-columns');
+  const height=document.createElement('label');
+  height.className='study-size';height.innerHTML='본문 높이 <input type="range" min="35" max="80" step="5" aria-label="본문 높이 비율">';
+  slider.parentElement.after(height);
+  const h=height.querySelector('input');h.value=localStorage.getItem('mr-bible-height')||58;
+  const resizeHeight=()=>{layout?.style.setProperty('--bible-height',h.value+'dvh');localStorage.setItem('mr-bible-height',h.value)};
+  h.oninput=resizeHeight;resizeHeight();
   slider.value=localStorage.getItem('mr-study-size')||40;
-  const resize=()=>{layout?.style.setProperty('--study-share',slider.value+'%');localStorage.setItem('mr-study-size',slider.value)};
+  const resize=()=>{layout?.style.setProperty('--study-share',slider.value+'%');layout?.style.setProperty('--note-height',slider.value+'dvh');localStorage.setItem('mr-study-size',slider.value)};
   slider.oninput=resize;resize();
   const body=panel.lastElementChild;
   body.onscroll=()=>{scroll=body.scrollTop};
@@ -79,7 +85,10 @@ const BibleNotes=(()=>{
     if(state.expandedBible!==num)toggleVerse(num);
     requestAnimationFrame(()=>{
      const target=document.getElementById('verse-'+num);
-     target?.scrollIntoView({behavior:'smooth',block:'center'});
+     const prose=target?.closest('.bible-prose');
+     if(prose&&prose.scrollHeight>prose.clientHeight){
+      prose.scrollTo({top:prose.scrollTop+target.getBoundingClientRect().top-prose.getBoundingClientRect().top-prose.clientHeight/3,behavior:'smooth'});
+     }else target?.scrollIntoView({behavior:'smooth',block:'center'});
      target?.classList.add('study-target');
      setTimeout(()=>target?.classList.remove('study-target'),2200);
      focusVerse(num);

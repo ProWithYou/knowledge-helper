@@ -1967,3 +1967,7 @@ body.dark .navlabel{color:#c0c4dc}
 .study-jump:hover{text-decoration:underline}
 .study-target{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 @container (min-width:735px){.study-columns:has(.study-side){grid-template-columns:minmax(0,1fr) minmax(240px,var(--study-share,35%))}}
+@container (max-width:734px){
+ .study-columns .bible-prose{max-height:var(--bible-height,58dvh);overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:12px}
+ .study-columns .study-scroll{max-height:var(--note-height,32dvh);overflow-y:auto}
+}
