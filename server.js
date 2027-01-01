@@ -133,11 +133,11 @@ function publicationLinks(n){
   else out.push(ref);
  }return out;
 }
-function blocks(html){const tree=parse(html);const area=walk(tree,n=>(n.attrs.class||'').split(/\s+/).includes('bodyTxt'))[0]||walk(tree,n=>n.tag==='article')[0];if(!area)return [];
+function blocks(html,illustrated=false){const tree=parse(html);const area=walk(tree,n=>(n.attrs.class||'').split(/\s+/).includes('bodyTxt'))[0]||walk(tree,n=>n.tag==='article')[0];if(!area)return [];
  const scalable=walk(tree,n=>(n.attrs.class||'').split(/\s+/).includes('scalableui'))[0];
  const review=walk(scalable||area,n=>(n.attrs.class||'').split(/\s+/).includes('blockTeach')).filter(n=>!walk(area,c=>c===n).length);
  const reviewNodes=new Set(review.flatMap(n=>walk(n,()=>true)));
- return [area,...review].flatMap(root=>walk(root,n=>/^(h[1-4]|p|li)$/.test(n.tag))).filter(n=>!walk(n,c=>c!==n&&/^(p|li)$/.test(c.tag)).length).map(n=>({reviewBox:reviewNodes.has(n),kind:n.tag[0]==='h'?'heading':'paragraph',level:n.tag[0]==='h'?Number(n.tag[1]):0,role:((n.attrs.class||'').split(/\s+/).includes('qu')||(reviewNodes.has(n)&&n.tag==='p'))?'question':'',color:(n.attrs.class||'').match(/du-color--([a-zA-Z]+)-(?:600|700)/)?.[1]||'',text:txt(n),id:n.attrs['data-pid']||n.attrs.id||'',refs:publicationLinks(n)})).filter(n=>n.text.length>2&&n.text.length<8000);
+ return [area,...review].flatMap(root=>walk(root,n=>/^(h[1-4]|p|li)$/.test(n.tag)||(illustrated&&n.tag==='img'))).filter(n=>!walk(n,c=>c!==n&&/^(p|li)$/.test(c.tag)).length).map(n=>n.tag==='img'?{kind:'image',src:n.attrs.src||'',alt:n.attrs.alt||'',text:''}:({reviewBox:reviewNodes.has(n),kind:n.tag[0]==='h'?'heading':'paragraph',level:n.tag[0]==='h'?Number(n.tag[1]):0,role:((n.attrs.class||'').split(/\s+/).includes('qu')||(reviewNodes.has(n)&&n.tag==='p'))?'question':'',color:(n.attrs.class||'').match(/du-color--([a-zA-Z]+)-(?:600|700)/)?.[1]||'',text:txt(n),id:n.attrs['data-pid']||n.attrs.id||'',refs:publicationLinks(n)})).filter(n=>n.kind==='image'?/^\/[a-zA-Z-]+\/wol\/mp\//.test(n.src):n.text.length>2&&n.text.length<8000);
 }
 const bannerColors={gray:'#626262',coolGray:'#476467',warmGray:'#524832',blue:'#345996',cyan:'#2f8ac9',teal:'#3c7f8b',turquoise:'#22959f',mint:'#04806f',jade:'#179e54',green:'#54941f',lime:'#93b000',sage:'#5e8c6b',brown:'#684e2a',yellow:'#cca500',amber:'#b47119',gold:'#d68f00',orange:'#d65a00',coral:'#b15124',red:'#bf2f13',maroon:'#942926',pink:'#b32d61',purple:'#824676',violet:'#664194',indigo:'#3f3c6d'};
 async function articleLayout(html,url,content,kind,metadataOnly=false){
@@ -235,7 +235,7 @@ async function directPublication(body){
   try{
    let u=new URL(ref.url);
    if(u.protocol!=='https:'||u.hostname!=='wol.jw.org'||!/^\/[a-z-]+\/wol\/(pc|d)\//i.test(u.pathname))throw Error('주소 오류');
-   let html=await get(u.href),tree=parse(html),content=blocks(html);
+   let html=await get(u.href),tree=parse(html),content=blocks(html,true);
    if(!content.length)throw Error('본문 없음');
    let title=walk(tree,n=>n.tag==='title')[0];
    docs[l]={title:title?txt(title).split(' — ')[0]:'출판물',url:u.href,blocks:content,label:String(ref.text||'').slice(0,180)};
@@ -263,7 +263,7 @@ async function publication(body){
   try{
    let url=new URL(ref.href,art.url).href;if(!valid(url))throw Error('주소 오류');
    let html=await get(url),tree=parse(html),title=walk(tree,n=>n.tag==='title')[0];
-   let content=blocks(html);if(!content.length)throw Error('본문 없음');
+   let content=blocks(html,true);if(!content.length)throw Error('본문 없음');
    docs[l]={title:title?txt(title).split(' — ')[0].split(' — ')[0]:'',url,blocks:content,label:ref.text};
   }catch{errors.push(l)}
  }));
