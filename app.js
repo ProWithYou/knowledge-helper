@@ -201,6 +201,16 @@ function render(){
  if(state.page==='weekend')queueMicrotask(()=>ensureWeekendReview());
 }
 let weekdayNavIcon='calendar',weekdayNavColor='',weekendNavColor='',navigationFrame=0,weekdayNavSelection=null;
+let weekendBannerColors={};
+fetch(new URL('pages-data/weekend-colors.json',document.baseURI).href).then(r=>r.ok?r.json():{}).then(colors=>{
+ weekendBannerColors=colors||{};updateNavigationIcons();
+}).catch(()=>{});
+function weekendBannerColor(){
+ let d=dataset('weekend'),h=(d?.results?.[prefs.native]||Object.values(d?.results||{})[0])?.header;
+ let c=h?.color||weekendBannerColors[state.year+':'+state.week]?.color;
+ return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#3f3c6d';
+}
+
 function updateNavigationIcons(){
  let weekday=$('.navitem[data-id="weekday"]'),weekend=$('.navitem[data-id="weekend"]');
  if(!weekday||!weekend)return;
@@ -221,11 +231,9 @@ function updateNavigationIcons(){
  if(/^#[0-9a-f]{6}$/i.test(color))weekday.style.setProperty('--nav-icon-color',color);else weekday.style.removeProperty('--nav-icon-color');
  let labels={gem:'성경에 담긴 보물',wheat:'야외 봉사에 힘쓰십시오',sheep:'그리스도인 생활'};
  weekday.title=chosen?'평일 집회 · '+(labels[chosen.dataset.navSection]||chosen.textContent):'평일 집회';
- if(state.page==='weekend'){
-  let d=dataset('weekend'),h=(d?.results?.[prefs.native]||Object.values(d?.results||{})[0])?.header;
-  if(h)weekendNavColor=/^#[0-9a-f]{6}$/i.test(h.color||'')?h.color:'#3f3c6d';
- }
- if(state.page==='weekend'&&weekendNavColor)weekend.style.setProperty('--nav-icon-color',weekendNavColor);else weekend.style.removeProperty('--nav-icon-color');
+ weekendNavColor=weekendBannerColor();
+ weekend.style.setProperty('--nav-icon-color',weekendNavColor);
+ weekend.style.setProperty('--weekend-banner',weekendNavColor);
 }
 function updateWeekendReadingProgress(){
  let button=$('.navitem[data-id="weekend"]'),left=button?.querySelector('.weekend-read-clip-left'),right=button?.querySelector('.weekend-read-clip-right');if(!left||!right)return;
@@ -391,11 +399,16 @@ function toggleSection(index){
 }
 function meeting(){
  let legacy=meetingLegacy(),data=dataset(),base=data?.results?.[prefs.native]||Object.values(data?.results||{})[0];
+ if(!data&&state.page==='weekend'){
+  let url='https://wol.jw.org/ko/wol/meetings/r8/lp-ko/'+state.year+'/'+state.week;
+  return '<header class="official-watch-head" style="--banner:'+weekendBannerColor()+'"><div class="meeting-date-row watch-date-row"><div class="meeting-date-text"><div class="watch-date">'+esc(weekLabel(state.year,state.week))+'</div></div>'+meetingDateControls()+'</div></header>'+
+   '<section class="panel empty"><p>'+(state.syncing?'공식 자료를 가져오는 중입니다…':'이 주차의 공식 자료가 현재 웹 저장 자료에 없습니다.')+'</p><button class="secondary" data-action="sync" '+(state.syncing?'disabled':'')+'>다시 시도</button> <a href="'+url+'" target="_blank" rel="noopener">공식 집회 자료 보기 ↗</a></section>';
+ }
  if(!base?.layoutVersion||!base.header)return legacy;
  let h=base.header,day=state.page==='weekday',gs=groups(),blocks=base.blocks;
  let toolbar=meetingPlaybackToolbar();
  let tools=legacy.slice(legacy.indexOf('<details class="reader-tools">'));
- let color=/^#[0-9a-f]{6}$/i.test(h.color||'')?h.color:'#3f3c6d';
+ let color=day? (h.color||'#3f3c6d') : weekendBannerColor();
  let dateField=day?headerField(data,'title','h1'):headerField(data,'date','div','watch-date');
  if(!dateField)dateField='<h1>'+esc(weekLabel(state.year,state.week))+'</h1>';
  let dateRow='<div class="meeting-date-row '+(day?'':'watch-date-row')+'"><div class="meeting-date-text">'+dateField+'</div>'+meetingDateControls()+'</div>';

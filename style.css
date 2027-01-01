@@ -1897,3 +1897,18 @@ body.dark .navlabel{color:#c0c4dc}
 .nav-glass .navitem[data-id="weekday"]:is(.active,:hover,:focus-visible) .is-podium .weekday-podium *{
  color:#5854c8!important;stroke:#5854c8!important;
 }
+
+/* The weekend icon and date banner share the official weekly color. */
+.nav-glass .navitem[data-id="weekend"]{--hover-ink:var(--weekend-banner,#3f3c6d)}
+
+/* The daily reading keeps the globe without a colored tile. */
+.sidebar .home-brand.is-home-current,
+.sidebar .home-brand.is-home-current .brandmark{
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+.sidebar .home-brand.is-home-current .brandmark img,
+.sidebar .home-brand.is-home-current .brandmark::after{display:none!important}
+.sidebar .home-brand.is-home-current .globe-motion{
+ display:block!important;color:#5854c8;visibility:visible!important;
+}
+.sidebar .home-brand.is-home-current .globe-motion g{stroke:currentColor!important}
