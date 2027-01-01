@@ -21,7 +21,7 @@
    let parts=await Promise.all(body.languages.map(async l=>{
     let b=canonical(route,{...body,languages:[l]});
     let id=await hash(route+'\n'+JSON.stringify(b));
-    try{let r=await original(base+'pages-data/'+id+'.json');return r.ok?await r.json():null}catch{return null}
+    try{let r=await original(base+'pages-data/'+id+'.json',{cache:'no-store'});return r.ok?await r.json():null}catch{return null}
    }));
    let valid=parts.filter(Boolean);if(!valid.length)return error();
    let result={...valid[0],errors:parts.flatMap(x=>x?.errors||[])};
@@ -29,6 +29,6 @@
    return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}});
   }
   let id=await hash(route+'\n'+JSON.stringify(canonical(route,body)));
-  let r=await original(base+'pages-data/'+id+'.json');return r.ok?r:error();
+  let r=await original(base+'pages-data/'+id+'.json',{cache:'no-store'});return r.ok?r:error();
  };
 })();
