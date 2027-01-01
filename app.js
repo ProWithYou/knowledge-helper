@@ -1083,8 +1083,8 @@ async function playBibleSequence(){
  function playPart(text,l,verse,range,file){
   return new Promise((resolve,reject)=>{
    if(!valid()){resolve(false);return}
-   if(file?.blob&&range&&range[1]>range[0]){
-    let a=new Audio(URL.createObjectURL(file.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];
+   if((file?.blob||file?.src)&&range&&range[1]>range[0]){
+    let a=new Audio(file.src||URL.createObjectURL(file.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];
     trackNarrationUnderline(a,range[0],range[1],()=>bibleNarrationText(verse,l),null);
     let done=false;const end=(ok,err)=>{if(done)return;done=true;clearInterval(watch);a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null;err?reject(err):resolve(ok)};
     let watch=setInterval(()=>{if(!valid())end(false);else if(a.currentTime>=range[1])end(true)},35);
@@ -1349,9 +1349,9 @@ async function playFrom(i,langIndex=0){
    }
    if(token!==playToken)return;
    if(f?.markers){await ensureMeetingAlignment(f,gs[item.i],item.l,k+':'+item.l);if(token!==playToken)return;range=officialRange(f,gs[item.i],item.l)}
-   if(f?.blob&&range&&range[1]>range[0]){
+   if((f?.blob||f?.src)&&range&&range[1]>range[0]){
     clearTts();
-    let a=new Audio(URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(item.i,item.l),()=>playFrom(item.i,order().indexOf(item.l)),f.wordTimingsByPid?.[gs[item.i].pids?.[item.l]]?.[gs[item.i].part||0]);
+    let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(item.i,item.l),()=>playFrom(item.i,order().indexOf(item.l)),f.wordTimingsByPid?.[gs[item.i].pids?.[item.l]]?.[gs[item.i].part||0]);
     let done=false;const end=()=>{if(done)return;done=true;a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null;next()};
     a.ontimeupdate=()=>{if(a.currentTime>=range[1])end()};a.onended=end;a.onerror=()=>{stop();render();toast('음성 파일을 재생하지 못했습니다.')};await a.play();
    }else{
@@ -1371,8 +1371,8 @@ async function playMeetingSentence(i,l){
  if(token!==playToken)return;
  if(f?.markers){await ensureMeetingAlignment(f,g,l,key()+':'+l);if(token!==playToken)return}
  let range=f?.times?.[i]||(f?.markers?officialRange(f,g,l):null);
- if(!f?.blob||!range||range[1]<=range[0]){speakNarration(text,l,undefined,()=>meetingNarrationText(i,l));return}
- let a=new Audio(URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(i,l),()=>playMeetingSentence(i,l),f.wordTimingsByPid?.[g.pids?.[l]]?.[g.part||0]);
+ if(!(f?.blob||f?.src)||!range||range[1]<=range[0]){speakNarration(text,l,undefined,()=>meetingNarrationText(i,l));return}
+ let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>meetingNarrationText(i,l),()=>playMeetingSentence(i,l),f.wordTimingsByPid?.[g.pids?.[l]]?.[g.part||0]);
  let finish=()=>{a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null};
  a.ontimeupdate=()=>{if(a.currentTime>=range[1])finish()};a.onended=finish;
  try{await a.play()}catch(e){finish();toast('재생 실패 · '+e.message)}
@@ -1538,7 +1538,7 @@ async function bibleFile(l){
 async function playBibleFile(l,verse){
  let f=await audioStore('get','bible:'+state.bBook+':'+state.bChapter+':'+l);
  if(!f){toast('먼저 장 낭독 파일을 연결하세요.');return}
- stop();let a=new Audio(URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;
+ stop();let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;
  let vs=state.bibleData?.results[l]||[],idx=vs.findIndex(v=>v.num===verse),range=idx>=0?f.times[idx]:null;
  let start=range?.[0]??Number($('#bStart')?.value||0),end=range?.[1]??Number($('#bEnd')?.value||Infinity);
  a.currentTime=start;if(Number.isFinite(end))trackNarrationUnderline(a,start,end,()=>bibleNarrationText(verse,l),()=>playBibleFile(l,verse));else beginNarration(null,l,null,()=>playBibleFile(l,verse));const finish=()=>{a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null};
@@ -1926,10 +1926,10 @@ async function playPublicationSentence(bi,si,l){
  if(token!==playToken||state.pubView!==p)return;
  let b=d.blocks[bi],parts=sentences(b.text,l),baseParts=publicationParts(bi),localIndex=Math.min(parts.length-1,Math.floor(si*parts.length/baseParts.length));
  let range=f&&officialRange(f,{pids:{[l]:String(b.id).replace(/^p/,'')},parts:parts.length,part:localIndex,allLines:{[l]:parts}},l);
- if(!f?.blob||!range||range[1]<=range[0]){
+ if(!(f?.blob||f?.src)||!range||range[1]<=range[0]){
   if(speakNarration(text,l,undefined,()=>narrationText($(scope+'.publication-sentence[data-key="'+bi+'-'+si+'"]'),l))){let btn=$(scope+'[data-action="pubListen"][data-bi="'+bi+'"][data-si="'+si+'"][data-lang="'+l+'"]');if(btn)btn.dataset.tts='true'}return;
  }
- let a=new Audio(URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>narrationText($(scope+'.publication-sentence[data-key="'+bi+'-'+si+'"]'),l),()=>playPublicationSentence(bi,si,l));
+ let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>narrationText($(scope+'.publication-sentence[data-key="'+bi+'-'+si+'"]'),l),()=>playPublicationSentence(bi,si,l));
  let end=()=>{a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null};
  a.ontimeupdate=()=>{if(a.currentTime>=range[1])end()};a.onended=end;
  try{await a.play()}catch(e){end();toast('재생 실패 · '+e.message)}
@@ -1946,7 +1946,7 @@ async function playRefAudio(book,chapter,verse,l){
  if(!f&&d?.audio?.[l]){try{f=await downloadBibleAudio(book,chapter,l,d.audio[l])}catch{}}
  let range=f?.byVerse?.[verse]||f?.times?.[idx];
  if(!f||!range){if(!text){toast('해당 언어의 본문이 없습니다.');return}stop();if(!speakNarration(text,l,undefined,()=>bibleNarrationText(verse,l)))clearTts();return}
- stop();let a=new Audio(URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>bibleNarrationText(verse,l),()=>playRefAudio(book,chapter,verse,l));
+ stop();let a=new Audio(f.src||URL.createObjectURL(f.blob));player=a;a.playbackRate=prefs.rate;a.currentTime=range[0];trackNarrationUnderline(a,range[0],range[1],()=>bibleNarrationText(verse,l),()=>playRefAudio(book,chapter,verse,l));
  const finish=()=>{a.pause();clearNarrationUnderline(a);URL.revokeObjectURL(a.src);if(player===a)player=null};a.ontimeupdate=()=>{if(a.currentTime>=range[1])finish()};a.onended=finish;try{await a.play()}catch(e){finish();toast(e.message)}
 }
 let selectionTimer;
@@ -1960,6 +1960,10 @@ document.addEventListener('selectionchange',()=>{
 });
 
 async function downloadNarration(kind,y,w,lang,info){
+ if(window.pagesAudioLinks){
+  let links=await window.pagesAudioLinks,src=links['doc:'+lang+':'+info.docid];
+  if(src)return {src,markers:info.markers,docid:info.docid};
+ }
  const k=key(kind,y,w)+':'+lang,old=await audioStore('get',k);
  if(old?.docid===info.docid&&old.blob)return old;
  const r=await fetch('/knowledge-helper/api/narration?docid='+encodeURIComponent(info.docid)+'&lang='+encodeURIComponent(lang));
@@ -1995,6 +1999,10 @@ function officialRange(f,g,lang){
 }
 
 async function downloadBibleAudio(book,chapter,lang,info){
+ if(window.pagesAudioLinks){
+  let links=await window.pagesAudioLinks,src=links['book:'+lang+':'+book+':'+chapter];
+  if(src)return {src,byVerse:Object.fromEntries(info.markers.map(m=>[m.verse,[m.start,m.end]]))};
+ }
  let k='bible:'+book+':'+chapter+':'+lang,old=await audioStore('get',k);if(old?.byVerse&&old.blob)return old;
  let r=await fetch('/knowledge-helper/api/bible-audio?book='+book+'&chapter='+chapter+'&lang='+encodeURIComponent(lang));if(!r.ok)throw Error('낭독 다운로드 실패');
  let blob=await r.blob(),byVerse=Object.fromEntries(info.markers.map(m=>[m.verse,[m.start,m.end]]));
