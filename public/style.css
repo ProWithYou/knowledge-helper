@@ -1506,3 +1506,24 @@ body.dark .navlabel{color:#c0c4dc}
  .sidebar .nav-glass{height:54px;align-items:center;max-width:calc(100% - 123px)}
  .sidebar .nav-playback-separate{height:54px;align-self:center}
 }
+
+/* Touch navigation keeps the current icon visible even after a tap triggers hover. */
+@media (max-width:560px), (hover:none) {
+ .nav-glass .navitem[data-id="weekday"] > .weekday-nav-mark {
+  display:grid!important; visibility:visible!important; opacity:1!important;
+  transform:none!important; scale:1!important;
+ }
+ .nav-glass .weekday-nav-mark * {
+  animation:none!important; transition:none!important;
+ }
+ .nav-glass .weekday-nav-mark.is-podium .weekday-podium,
+ .nav-glass .weekday-nav-mark.is-podium .weekday-person,
+ .nav-glass .weekday-nav-mark.is-podium .weekday-lectern {
+  display:block!important; opacity:1!important; visibility:visible!important; transform:none!important;
+ }
+ .nav-glass .weekday-nav-mark.is-podium .weekday-next-symbol {display:none!important}
+ .nav-glass .weekday-nav-mark.is-section .weekday-podium {display:none!important}
+ .nav-glass .weekday-nav-mark.is-section .weekday-next-symbol {
+  display:grid!important; opacity:1!important; visibility:visible!important; transform:none!important;
+ }
+}
