@@ -838,6 +838,7 @@ button.language-listen:focus-visible::after{
 .nav-glass .navitem > .weekday-cover-icon{filter:brightness(0) invert(1);}
 .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px;margin:14px 0}
 .catalog-card{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:var(--ink);min-height:60px}
+a.catalog-card{text-decoration:none;font:inherit;font-weight:650}
 .catalog-card:hover{border-color:var(--accent)}
 .catalog-card strong,.catalog-card small{display:block}
 .catalog-card small{color:var(--muted);margin-top:4px}
