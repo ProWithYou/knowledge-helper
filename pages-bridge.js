@@ -31,6 +31,18 @@
   let official=(await markerBooks.get(key))[chapter];
   return {...entry,...(official||{}),timing:official||(await signTimings)[lang+'-'+book+'-'+chapter]||null};
  };
+ const meetingSigns=new Map();
+ window.pagesMeetingSign=async(lang,doc,pid)=>{
+  if(!['kvk','ase'].includes(lang)||!/^\d{9}$/.test(doc)||!/^\d+$/.test(pid))return null;
+  let year=Number(doc.slice(2,6));if(year<2000||year>2100)return null;
+  let key=lang+'-'+year;
+  if(!meetingSigns.has(key))meetingSigns.set(key,Promise.all([1,3,5,7,9,11].map(month=>
+   original(base+'meeting-signs/'+key+'-'+month+'.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})))));
+  let docs=await meetingSigns.get(key),entry=docs.map(d=>d[doc]).find(Boolean);
+  if(!entry)return null;
+  let range=entry.ranges[pid];
+  return {url:entry.url,timed:!!range,...(range?{start:range[0],end:range[1]}:{})};
+ };
  const chapterSnapshot=original(base+'wcg-23.json').then(r=>r.json()).catch(()=>null);
  window.fetch=async(input,init={})=>{
   let raw=typeof input==='string'?input:input.url,u=new URL(raw,location.href);
