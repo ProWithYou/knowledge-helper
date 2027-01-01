@@ -32,6 +32,19 @@
     let id=await hash(route+'\n'+JSON.stringify(b));
     try{let r=await original(base+'pages-data/'+id+'.json',{cache:'no-store'});return r.ok?await r.json():null}catch{return null}
    }));
+   if(route==='/api/bible'){
+    const regions={ko:['ko','r8','lp-ko','신세계역 성경'],en:['en','r1','lp-e','New World Translation'],ru:['ru','r2','lp-u','Перевод «Новый мир»']};
+    await Promise.all(body.languages.map(async(l,i)=>{
+     if(parts[i]?.results?.[l]||!regions[l]||!Number.isInteger(body.book)||body.book<1||body.book>66)return;
+     try{
+      let r=await original(base+'bible-fallback/'+l+'-'+body.book+'.json');
+      if(!r.ok)return;
+      let verses=(await r.json())[String(body.chapter)];if(!verses?.length)return;
+      let [site,region,library,title]=regions[l],url='https://wol.jw.org/'+site+'/wol/b/'+region+'/'+library+'/nwt/'+body.book+'/'+body.chapter;
+      parts[i]={results:{[l]:verses},urls:{[l]:url},editions:{[l]:{code:'nwt',title,url,available:[{code:'nwt',title}]}},audio:{},errors:[]};
+     }catch{}
+    }));
+   }
    let valid=parts.filter(Boolean);if(!valid.length)return error();
    let result={...valid[0],errors:parts.flatMap(x=>x?.errors||[])};
    for(let prop of ['results','urls','audio','editions','available'])if(valid.some(x=>x[prop]))result[prop]=Object.assign({},...valid.map(x=>x[prop]||{}));
