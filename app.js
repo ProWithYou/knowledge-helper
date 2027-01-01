@@ -196,14 +196,14 @@ function updateNavigationIcons(){
   if(!chosen&&sections[0]?.getBoundingClientRect().top<window.innerHeight*.65)chosen=sections[0];
   if(weekdayNavSelection)chosen=sections.find(s=>s.dataset.navSection===weekdayNavSelection)||chosen;
  }
- let next=chosen?.dataset.navSection||'weekdayCover',color=chosen?.dataset.navColor||'';
+ let next='weekdayCover',color='';
  if(weekdayNavIcon!==next||weekday.dataset.navIcon!==next){
   weekday.firstElementChild?.replaceWith(navIconElement(next));weekday.dataset.navIcon=next;
  }
  weekdayNavIcon=next;weekdayNavColor=color;
  if(/^#[0-9a-f]{6}$/i.test(color))weekday.style.setProperty('--nav-icon-color',color);else weekday.style.removeProperty('--nav-icon-color');
  let labels={gem:'성경에 담긴 보물',wheat:'야외 봉사에 힘쓰십시오',sheep:'그리스도인 생활'};
- weekday.title=chosen?'평일 집회 · '+(labels[next]||chosen.textContent):'평일 집회';
+ weekday.title=chosen?'평일 집회 · '+(labels[chosen.dataset.navSection]||chosen.textContent):'평일 집회';
  if(state.page==='weekend'){
   let d=dataset('weekend'),h=(d?.results?.[prefs.native]||Object.values(d?.results||{})[0])?.header;
   if(h)weekendNavColor=/^#[0-9a-f]{6}$/i.test(h.color||'')?h.color:'#3f3c6d';
