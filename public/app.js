@@ -1067,16 +1067,16 @@ async function playInlineSign(box,lang){
  let request=Symbol();box.signRequest=request;area.textContent='공식 수어 영상 확인 중…';
  try{
   let saved=await audioStore('get',key),source=saved?.blob?URL.createObjectURL(saved.blob):null, timing=null;
-  if(!source&&window.pagesSignChapter){
+  if(window.pagesSignChapter){
    let data=await window.pagesSignChapter(lang,book,chapter);
-   if(!data?.url)throw Error('공식 수어 영상을 확인하지 못했습니다.');
-   source=data.url;timing=data.timing;
+   if(!data?.url&&!source)throw Error('공식 수어 영상을 확인하지 못했습니다.');
+   source=source||data?.url;timing=data?.timing;
   }else{
    if(!source){let r=await fetch('/api/sign-info?'+query);if(!r.ok)throw Error('이 언어의 해당 장 영상이 없습니다.');source='/api/sign-video?'+query}
    let r=await fetch('/api/sign-timing?'+query);if(r.ok)timing=await r.json();
   }
   if(!box.isConnected||box.signRequest!==request)return;
-  let start=timing?.starts?.[String(verse)],next=timing?.starts?.[String(verse+1)];
+  let start=timing?.starts?.[String(verse)],next=timing?.ends?.[String(verse)]??timing?.starts?.[String(verse+1)];
   let video=document.createElement('video');video.controls=true;video.playsInline=true;video.muted=true;video.defaultMuted=true;video.className='sign-video';
   let play=()=>{let attempt=video.play();if(attempt)attempt.catch(()=>{ /* Native controls remain available if autoplay is blocked. */ })};
   if(Number.isFinite(start)){
@@ -1086,12 +1086,15 @@ async function playInlineSign(box,lang){
     else play();
    },{once:true});
   }
-  if(Number.isFinite(next))video.addEventListener('timeupdate',()=>{if(video.currentTime>=next)video.pause()});
+  if(Number.isFinite(next)){
+   let limit=()=>{if(video.currentTime>=next){video.pause();video.removeEventListener('timeupdate',limit)}};
+   video.addEventListener('timeupdate',limit);
+  }
   video.addEventListener('error',()=>{if(area.isConnected)area.textContent='수어 영상을 재생할 수 없습니다.'});
   area.replaceChildren(video);
-  if(!Number.isFinite(start)){let note=document.createElement('small');note.textContent='절 시작 시간 미확인 · 장 처음부터 재생';area.prepend(note)}
+  if(!Number.isFinite(start)){let note=document.createElement('small');note.textContent='이 절의 시작 시간을 확인하지 못했습니다. 영상에서 직접 위치를 선택할 수 있습니다.';area.prepend(note)}
   video.src=source;
-  if(!Number.isFinite(start))play();
+  
  }catch(e){if(box.isConnected&&box.signRequest===request)area.textContent=e.message}
 }
 function bibleVerseCard(num,results){

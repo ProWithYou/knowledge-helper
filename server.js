@@ -365,7 +365,10 @@ if(require.main===module)http.createServer(async(req,res)=>{
   try{
    let q=new URL(req.url,'http://localhost').searchParams,lang=q.get('lang'),book=Number(q.get('book')),chapter=Number(q.get('chapter'));
    let info=await signVideoInfo(lang,book,chapter);
-   let result=await require('./sign-timings').timings(lang,book,chapter,info);
+   let result;
+   try{result=await require('./official-sign-markers').officialMarkers(lang,book,chapter)}
+   catch{result=await require('./sign-timings').timings(lang,book,chapter,info)}
+
    res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(result));
   }catch(e){res.writeHead(503,{'Content-Type':'application/json'});res.end(JSON.stringify({error:e.message}))}return;
  }
