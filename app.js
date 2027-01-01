@@ -314,7 +314,7 @@ function headerField(data,field,tag,cls=''){
  }
  let langs=Object.keys(lines),base=langs[0];if(!base)return '';
  let open=state.expandedHeader===field;
- let translations=open?'<span class="header-translations">'+langs.map(l=>
+ let translations=open?'<span class="header-translations">'+langs.filter(l=>l!==base).map(l=>
   '<span class="header-translation"><button class="language-listen" data-action="headerListen" data-field="'+field+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>'
  ).join('')+'</span>':'';
  return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleHeader" data-field="'+field+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+translations+'</'+tag+'>';
