@@ -1247,3 +1247,38 @@ body.dark .navlabel{color:#c0c4dc}
  .nav-glass .navitem[data-id="weekday"] .weekday-podium{opacity:1!important}
  .nav-glass .navitem[data-id="weekday"] .weekday-next-symbol{display:none!important}
 }
+
+/* Playback scope uses the same theme as the other menus. */
+.scope-menu,.listen-options{position:relative}
+.scope-menu summary{list-style:none;cursor:pointer}
+.scope-menu summary::-webkit-details-marker{display:none}
+.scope-options,.listen-options-panel{
+ position:absolute;z-index:45;display:flex;flex-direction:column;gap:3px;
+ padding:5px;border:1px solid var(--line);border-radius:13px;
+ background:var(--surface);color:var(--ink);box-shadow:0 8px 24px #0003;
+}
+.scope-options{top:calc(100% + 5px);left:0;min-width:100%;width:max-content}
+.scope-options button,.listen-options-panel button{
+ border:0;border-radius:8px;background:transparent;color:var(--ink);
+ padding:9px 12px;text-align:left;font:inherit;white-space:nowrap;cursor:pointer
+}
+.scope-options button:hover,.scope-options button[aria-pressed="true"],
+.listen-options-panel button:hover{background:var(--soft);color:var(--accent)}
+.listen-options{display:inline-flex;vertical-align:middle;align-items:center}
+.listen-options .language-listen::after,.listen-options .language-listen::before{display:none!important}
+.listen-options-panel{
+ left:calc(100% + 3px);top:50%;transform:translateY(-50%) scaleX(.92);
+ transform-origin:left center;opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity 140ms,transform 140ms,visibility 140ms
+}
+.listen-options:hover,.listen-options:focus-within{z-index:35}
+.listen-options:hover .listen-options-panel,.listen-options:focus-within .listen-options-panel{
+ opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) scaleX(1)
+}
+@media(max-width:560px){
+ .sidebar .home-brand{width:54px;height:54px;padding:3px}
+ .sidebar .home-brand .brandmark{width:46px;height:46px}
+ .nav-glass{justify-content:center;gap:4px}
+ .nav-glass .navitem{flex:0 0 46px}
+}
+@media(prefers-reduced-motion:reduce){.listen-options-panel{transition:none}}

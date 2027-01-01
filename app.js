@@ -461,7 +461,9 @@ function bibleEditionLabel(l,data=state.bibleData){
  return '<span class="bible-edition" title="'+esc(e?.title||'판본 확인 필요')+'">'+esc(e?.title||'판본 확인 필요')+'</span>';
 }
 function speakerButton(l,kind,id){
- return (kind==='bible'?bibleEditionLabel(l):'')+'<button class="language-listen" aria-label="'+esc(names[l])+' 문장만 듣기" data-action="sentenceListen" data-kind="'+kind+'" data-n="'+id+'" data-lang="'+l+'">'+speakerGlyph()+'</button>';
+ let button='<button class="language-listen" aria-label="'+esc(names[l])+' 문장만 듣기" data-action="sentenceListen" data-kind="'+kind+'" data-n="'+id+'" data-lang="'+l+'">'+speakerGlyph()+'</button>';
+ if(kind!=='bible')return button;
+ return bibleEditionLabel(l)+'<span class="listen-options">'+button+'<span class="listen-options-panel"><button type="button" data-action="verseListenMode" data-mode="all" data-n="'+id+'" data-lang="'+l+'">전체 재생</button><button type="button" data-action="verseListenMode" data-mode="native" data-n="'+id+'" data-lang="'+l+'">기본 언어 재생</button></span></span>';
 }
 function markSentenceTts(kind,id,l){
  if(!$('#ttsNotice'))return;
@@ -1097,7 +1099,7 @@ function biblePage(){
 function bibleSequenceControls(){
  let scope=localStorage.getItem('mr-bible-play-scope')||'chapter';
  return '<div class="bible-sequence-controls"><button class="primary" data-action="bibleSequence">'+(bibleSequence?'■ 전체 재생 중지':'▶ 전체 재생')+'</button>'+
- '<label class="field">재생 범위<select id="biblePlayScope"><option value="chapter" '+(scope==='chapter'?'selected':'')+'>이 장만 듣기</option><option value="book" '+(scope==='book'?'selected':'')+'>이 책의 다음 장까지</option><option value="continuous" '+(scope==='continuous'?'selected':'')+'>다음 책까지 계속</option></select></label>'+
+ '<div class="field scope-picker"><span id="scope-label">재생 범위</span><details class="scope-menu"><summary class="native-menu-trigger" aria-labelledby="scope-label scope-current"><span id="scope-current">'+esc(({chapter:'이 장만 듣기',book:'이 책의 다음 장까지',continuous:'다음 책까지 계속'})[scope])+'</span> ▾</summary><div class="scope-options">'+Object.entries({chapter:'이 장만 듣기',book:'이 책의 다음 장까지',continuous:'다음 책까지 계속'}).map(([v,t])=>'<button type="button" data-scope="'+v+'" aria-pressed="'+(v===scope)+'">'+t+'</button>').join('')+'</div></details></div>'+
  '<span class="note">절 안의 문장을 선택 언어 순서대로 재생합니다.</span></div>';
 }
 async function playBibleSequence(){
@@ -1165,7 +1167,13 @@ async function playBibleSequence(){
  }catch(e){if(valid())toast('전체 재생 중단 · '+e.message)}
  finally{if(token===playToken){stop();render()}}
 }
-document.addEventListener('change',e=>{if(e.target.id==='biblePlayScope')localStorage.setItem('mr-bible-play-scope',e.target.value)});
+document.addEventListener('click',e=>{
+ let b=e.target.closest('[data-scope]');if(!b)return;
+ localStorage.setItem('mr-bible-play-scope',b.dataset.scope);
+ let menu=b.closest('details');menu.querySelector('summary span').textContent=b.textContent;
+ menu.querySelectorAll('[data-scope]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ menu.open=false;menu.querySelector('summary').focus();
+});
 let dbPromise;
 function db(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open('meeting-reader-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return dbPromise}
 async function audioStore(mode,k,v){let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction('audio',mode==='get'?'readonly':'readwrite'),s=tx.objectStore('audio'),r=mode==='get'?s.get(k):mode==='delete'?s.delete(k):s.put(v,k);tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error)})}
@@ -1753,6 +1761,7 @@ document.addEventListener('click',async e=>{
  case 'bibleSaveSign':await playChapterSign(el.dataset.lang,true);break;
  case 'bibleLang':state.bibleLang=l;state.expandedBible=null;render();if(state.bibleNav==='read'&&!state.bibleData?.results[l])await loadBible(state.bBook,state.bChapter);break;
  case 'bibleLoad':state.expandedBible=null;await loadBible(Number($('#bBook').value),Number($('#bChapter').value));break;
+ case 'verseListenMode':await playVerseLanguages(n,el.dataset.mode==='native'?[prefs.native]:order());break;
  case 'sentenceListen':if(el.dataset.kind==='bible')await playRefAudio(state.bBook,state.bChapter,n,l);else await playMeetingSentence(n,l);markSentenceTts(el.dataset.kind,n,l);break;
  case 'bibleAudio':await playRefAudio(state.bBook,state.bChapter,Number(el.dataset.verse),l);break;
  case 'bibleFile':await bibleFile(l);break;
@@ -1990,6 +1999,20 @@ async function connectRefAudio(book,chapter,l){
  let inp=document.createElement('input');inp.type='file';inp.accept='audio/*';inp.onchange=async()=>{
   let f=inp.files[0];if(!f)return;try{let times=await estimateTimes(f,vs.map(v=>v.text));await audioStore('put','bible:'+book+':'+chapter+':'+l,{blob:f,times,name:f.name,estimated:true});toast('낭독 파일과 추정 구간을 저장했습니다.')}catch(e){toast(e.message)}
  };inp.click();
+}
+async function playVerseLanguages(verse,langs){
+ stop();let token=playToken,book=state.bBook,chapter=state.bChapter;
+ for(let l of langs){
+  if(token!==playToken)return;
+  if(!state.bibleData?.results?.[l]?.some(v=>Number(v.num)===verse))continue;
+  await playRefAudio(book,chapter,verse,l);
+  // Each individual playback starts its own session.
+  token=playToken;
+  await new Promise(resolve=>{
+   let timer=setInterval(()=>{if(token!==playToken||(!player&&!('speechSynthesis'in window&&speechSynthesis.speaking))){clearInterval(timer);resolve()}},60);
+  });
+  if(token!==playToken)return;
+ }
 }
 async function playRefAudio(book,chapter,verse,l){
  // Pages can retain older text caches without audio metadata.
