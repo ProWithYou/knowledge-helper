@@ -13,7 +13,7 @@ async function audio(l,id){
 }
 async function main(){
  let count=0,fail=0;
- for(let n=0;n<Number(process.env.WEEKS||8);n++){
+ for(let n=-4;n<Number(process.env.WEEKS||8);n++){
   let w=week(new Date(Date.now()+n*604800000));
   for(let kind of ['weekday','weekend']){
    try{

@@ -12,3 +12,5 @@ for(let l of ['ko','en','ru','zh','ja']){
  }
 }
 fs.writeFileSync(path.join(root,'catalog-index.json'),JSON.stringify(index));
+
+require('./build-weekend-colors.cjs');
