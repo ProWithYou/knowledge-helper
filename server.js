@@ -328,7 +328,12 @@ async function bible(body){
     return {num,paragraph:paraIds.get(n.attrs.id)??0,text:clean(n).replace(/\s+/g,' ').trim()};
    }).filter(v=>v.text.length>1);
    if(!verses.length)throw Error('절 정보를 읽지 못했습니다.');
-   results[lang]=[...new Map(verses.map(v=>[v.num,v])).values()];urls[lang]=url;
+   const combined=new Map();
+   for(const v of verses){
+    if(combined.has(v.num))combined.get(v.num).text+=' '+v.text;
+    else combined.set(v.num,v);
+   }
+   results[lang]=[...combined.values()];urls[lang]=url;
    if(!body.skipAudio)try{let info=await bibleAudioInfo(book,chapter,lang);audio[lang]={markers:info.markers}}catch{}
   }catch(e){errors.push(lang+': '+e.message)}
  }
@@ -354,6 +359,14 @@ async function dailyText(lang,date){
  return {date,lang,title:heading?txt(heading):date,theme:txt(theme),paragraphs:walk(body,n=>n.tag==='p').map(txt).filter(Boolean),refs,url};
 }
 if(require.main===module)http.createServer(async(req,res)=>{
+ const notes=req.url.match(/^\/pages-data\/study-notes\/(\d+)-(\d+)\.json$/);
+ if(notes&&Number(notes[1])>=1&&Number(notes[1])<=66&&Number(notes[2])>=1&&Number(notes[2])<=150){
+  const {chapter}=require('./scripts/study-notes.cjs'),data={};
+  await Promise.all(Object.keys(langs).map(async l=>{
+   try{data[l]=await chapter(l,Number(notes[1]),Number(notes[2]))}catch{}
+  }));
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'max-age=86400'});res.end(JSON.stringify(data));return;
+ }
  if(req.url==='/api/meeting-reference'&&req.method==='POST'){
   try{
    let body='';for await(const c of req){body+=c;if(body.length>1024)throw Error('invalid request')}

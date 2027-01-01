@@ -196,6 +196,7 @@ function render(){
  document.body.dataset.homeAlign=prefs.homeAlign||'top';document.body.dataset.glassMode=prefs.glassMode||'auto';
  document.body.classList.toggle('dark',prefs.dark);document.querySelector('meta[name=theme-color]')?.setAttribute('content',prefs.dark?'#18192c':'#e9eaf2');document.documentElement.style.setProperty('--fontsize',prefs.size+'px');
  $('#app').innerHTML='<div class="shell"><aside class="sidebar"><button class="brand home-brand" data-action="home" aria-label="'+esc(navLabel(10))+'" title="'+esc(navLabel(10))+'"><span class="brandmark"><img src="/app-icon.svg" alt=""></span><span class="brandtext"><strong>Meeting Reader</strong><small>LANGUAGE STUDIO</small></span></button><button class="navitem home-mobile" data-action="home" title="'+esc(navLabel(10))+'">'+icon('globe')+'<span>'+esc(navLabel(10))+'</span></button><nav class="nav-glass" aria-label="'+esc(navLabel(6))+'">'+nav.filter(([id])=>id!=='library').map(([id,ic],i)=>((i===0||i===2||i===5)?'<div class="navlabel">'+esc(navLabel(i===0?6:i===2?7:5))+'</div>':'')+'<button aria-label="'+esc(navItemLabel(id))+'" class="navitem '+(state.page===id||(id==='settings'&&state.page==='library')?'active':'')+(id==='settings'?' extra':'')+'" data-action="nav" data-id="'+id+'">'+(id==='bible'?bibleNavigationIcon():id==='weekday'?weekdayNavMark('weekdayCover'):['quiz','settings'].includes(id)?studyNavigationIcon(id):icon(ic))+'<span class="nav-caption"><span class="nav-caption-text">'+esc(navItemLabel(id))+'</span></span></button>').join('')+'</nav><div class="nav-playback nav-playback-separate" id="navPlayback"></div></aside><main class="main" data-page="'+state.page+'">'+(state.page==='weekday'||state.page==='weekend'?meeting():otherPage())+'</main></div>';
+ BibleNotes.mount();
  if(movingPublicationIcon){let fresh=$('.publications-nav-icon');if(fresh)fresh.replaceWith(movingPublicationIcon)}
  for(let d of document.querySelectorAll('details[data-language-settings]'))if(openedLanguageSettings.includes(d.dataset.languageSettings))d.open=true;
  scheduleInlineGloss();updateNavigationIcons();syncPublicationsIcon();scheduleNavigationIcons();syncPlaybackControls();
@@ -646,7 +647,7 @@ function turnBiblePage(change,back=false){
 function toggleVerse(i){
  turnBiblePage(()=>{
  let el=document.getElementById('verse-'+i),top=el?.getBoundingClientRect().top;
- state.expandedBible=state.expandedBible===i?null:i;render();
+ state.expandedBible=state.expandedBible===i?null:i;render();BibleNotes.focusVerse(state.expandedBible);
  if(state.expandedBible===i){for(let box of document.querySelectorAll('#verse-'+i+' .inline-sign'))playInlineSign(box,box.dataset.signLang)}
  let next=document.getElementById('verse-'+i);if(next&&top!=null)window.scrollBy(0,next.getBoundingClientRect().top-top);
  });
@@ -1127,7 +1128,7 @@ function bookNames(l){return l==='en'?booksEn:l==='ru'?booksRu:extraBibleNames[l
 function uniqueBibleLines(num,results,preferred){
  let seen=new Set(),lines={},langs=[];
  for(let l of preferred){
-  let text=results[l]?.find(v=>Number(v.num)===Number(num))?.text?.trim();
+  let text=results[l]?.filter(v=>Number(v.num)===Number(num)).map(v=>v.text.trim()).join(' ');
   if(!text)continue;
   let key=text.normalize('NFKC').replace(/\s+/g,' ').toLocaleLowerCase();
   if(seen.has(key))continue;
@@ -1327,7 +1328,7 @@ async function openBibleChapter(book,chapter,back=false){
 function biblePage(){
  let view=state.bibleNav||'books',results=state.bibleData?.results,base=results&&(results[bibleOrder()[0]]||Object.values(results)[0]),paragraphs=[];
  if(base)for(let v of base.filter((v,i,a)=>a.findIndex(x=>Number(x.num)===Number(v.num))===i)){let p=v.paragraph??0;let last=paragraphs.at(-1);if(!last||last.p!==p){last={p,verses:[]};paragraphs.push(last)}last.verses.push(v)}
- let reading=view==='read'&&base?bibleReadingBreadcrumb()+chapterSignControls()+bibleSequenceControls()+'<section class="panel bible-prose"><p class="note">절을 누르면 다른 언어가 펼쳐집니다.</p>'+paragraphs.map(p=>'<div class="prose-paragraph">'+p.verses.map(v=>bibleVerseCard(v.num,results)).join(' ')+'</div>').join('')+'</section>':'';
+ let reading=view==='read'&&base?bibleReadingBreadcrumb()+chapterSignControls()+bibleSequenceControls()+BibleNotes.layout('<section class="panel bible-prose"><p class="note">절을 누르면 다른 언어가 펼쳐집니다.</p>'+paragraphs.map(p=>'<div class="prose-paragraph">'+p.verses.map(v=>bibleVerseCard(v.num,results)).join(' ')+'</div>').join('')+'</section>'):'';
  return pageHead('성경','책과 장을 선택해 성경 본문을 열어보세요.')+'<div class="bible-browser">'+(view==='books'?bibleBookGrid():view==='chapters'?bibleChapterGrid():reading||(state.bibleLoading?'<div class="panel empty">성경 본문을 가져오는 중입니다…</div>':'<div class="panel empty">장 자료를 가져오지 못했습니다. <p class="note">'+esc(state.bibleError||'이 언어의 웹 저장 자료를 확인할 수 없습니다.')+'</p><button class="secondary" data-action="bibleRetry">다시 시도</button> <button class="secondary" data-action="bibleChapters">장 선택으로</button></div>'))+'</div></div>';
 }
 function bibleSequenceControls(){
@@ -1972,7 +1973,10 @@ document.addEventListener('click',async e=>{
  case 'dailyLineListen':{let text=state.dailyUnits?.[n]?.[l];if(text){stop();speakNarration(text,l)}break}
  case 'dailyListen':{let item=dailyData()[l];if(item){stop();speakNarration(item.theme+' '+item.paragraphs.join(' '),l)}break}
  case 'resetGlass':prefs.glassCustom={};save();render();break;
- case 'nav':weekdayNavSelection=null;stop();closeDialog();state.expandedMeeting=null;state.expandedHeader=null;state.expandedSection=null;state.expandedBible=null;state.page=el.dataset.id;if(state.page==='dict'){state.page='quiz';state.reviewTab='dict'}if(state.page==='bible')state.bibleNav='books';if(['library','settings'].includes(state.page))refreshLibraryStatus();if(state.page==='publications')loadCatalog();if(state.page==='quiz')await Promise.all(recent.map(x=>ensureWord(x.word,x.lang)));state.selected=null;if(state.page==='quiz')state.quiz=null;render();if(state.page==='bible')animateBibleNavigation();if(state.page==='publications')animatePublicationsNavigation();window.scrollTo(0,0);if(['weekday','weekend'].includes(state.page))autoLoad(state.page,state.year,state.week);break;
+ case 'nav':weekdayNavSelection=null;stop();closeDialog();state.expandedMeeting=null;state.expandedHeader=null;state.expandedSection=null;state.expandedBible=null;state.page=el.dataset.id;if(state.page==='dict'){state.page='quiz';state.reviewTab='dict'}if(state.page==='bible')state.bibleNav='books';if(['library','settings'].includes(state.page))refreshLibraryStatus();if(state.page==='publications'){
+  Object.assign(catalogView,{path:[],labels:[],parentUrl:'',reader:null});
+  loadCatalog();
+ }if(state.page==='quiz')await Promise.all(recent.map(x=>ensureWord(x.word,x.lang)));state.selected=null;if(state.page==='quiz')state.quiz=null;render();if(state.page==='bible')animateBibleNavigation();if(state.page==='publications')animatePublicationsNavigation();window.scrollTo(0,0);if(['weekday','weekend'].includes(state.page))autoLoad(state.page,state.year,state.week);break;
  case 'currentWeek':{
   weekdayNavSelection=null;stop();state.expandedHeader=null;state.expandedSection=null;state.expandedMeeting=null;state.selected=null;
   Object.assign(state,isoWeek());render();alignDateChange();autoLoad(state.page,state.year,state.week);break;

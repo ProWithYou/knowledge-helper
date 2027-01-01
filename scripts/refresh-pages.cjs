@@ -77,6 +77,8 @@ async function main(){
  }
  fs.writeFileSync(cursor,JSON.stringify({next}));
  fs.writeFileSync(linkFile,JSON.stringify(links));
+ const books=Array.from({length:66},(_,i)=>(i+39)%66+1);
+ await require('./study-notes.cjs').build(dir,books,120);
  console.log('Saved:',saved,'unavailable:',failed);
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
