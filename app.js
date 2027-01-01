@@ -575,7 +575,7 @@ function animatePublicationsNavigation(back=false){
  let sheets=Array.from({length:count+3},()=>{
   let p=document.createElementNS(ns,'path');
   p.setAttribute('d','M0 0 H49 V49 H0 Z');p.setAttribute('fill','var(--nav-fill, #554ba8)');
-  p.setAttribute('stroke','white');p.setAttribute('stroke-width','2.2');p.setAttribute('stroke-linejoin','round');
+  p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','2.2');p.setAttribute('stroke-linejoin','round');
   group.append(p);return p;
  });
  const place=(p,x,y,opacity)=>{p.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');p.setAttribute('opacity',String(Math.max(0,Math.min(1,opacity))))};
