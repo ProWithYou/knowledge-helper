@@ -30,6 +30,7 @@ jobs:
           trap 'kill "$reader_pid" || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4389/ >/dev/null && break || sleep 1; done
           READER_ORIGIN=http://127.0.0.1:4389 node scripts/refresh-pages.cjs /tmp/knowledge-pages
+          READER_ORIGIN=http://127.0.0.1:4389 node scripts/refresh-catalog.cjs /tmp/knowledge-pages
           git -C /tmp/knowledge-pages config user.name "github-actions[bot]"
           git -C /tmp/knowledge-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C /tmp/knowledge-pages add pages-data audio-links.json
