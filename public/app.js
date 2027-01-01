@@ -1941,6 +1941,22 @@ async function connectRefAudio(book,chapter,l){
  };inp.click();
 }
 async function playRefAudio(book,chapter,verse,l){
+ // Pages can retain older text caches without audio metadata.
+ if(window.pagesAudioLinks){
+  const links=await window.pagesAudioLinks,id=l+':'+book+':'+chapter;
+  const src=links['book:'+id],marker=links['markers:'+id]?.find(m=>Number(m.verse)===Number(verse));
+  if(src&&marker&&marker.end>marker.start){
+   stop();let a=new Audio(src);player=a;a.playbackRate=prefs.rate;
+   const finish=()=>{a.pause();clearNarrationUnderline(a);if(player===a)player=null};
+   a.onloadedmetadata=()=>{a.currentTime=marker.start};
+   a.ontimeupdate=()=>{if(a.currentTime>=marker.end)finish()};
+   a.onended=finish;a.onerror=()=>{finish();toast('공식 낭독 연결에 실패했습니다. 네트워크를 확인하세요.')};
+   trackNarrationUnderline(a,marker.start,marker.end,()=>bibleNarrationText(verse,l),()=>playRefAudio(book,chapter,verse,l));
+   try{await a.play()}catch(e){finish();toast('낭독 재생 실패 · '+e.message)}
+   return;
+  }
+ }
+
  let k='bible:'+book+':'+chapter,d=cache[k]||state.bibleData,verses=d?.results?.[l]||[],idx=verses.findIndex(v=>v.num===verse),text=verses[idx]?.text;
  let f=null;try{f=await audioStore('get',k+':'+l)}catch{}
  if(!f&&d?.audio?.[l]){try{f=await downloadBibleAudio(book,chapter,l,d.audio[l])}catch{}}
