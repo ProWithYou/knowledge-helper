@@ -13,7 +13,7 @@
   return b;
  };
  const signIndex=original(base+'sign-chapters.json?v=9').then(r=>r.json()).catch(()=>({}));
- const signTimings=original(base+'sign-timings.json?v=9').then(r=>r.json()).catch(()=>({}));
+ const signTimings=original(base+'sign-timings.json?v=10').then(r=>r.json()).catch(()=>({}));
  window.pagesSignChapter=async(lang,book,chapter)=>{
   let index=await signIndex,entry=index[lang]?.[book]?.[chapter];
   if(!entry)return null;

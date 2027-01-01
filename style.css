@@ -1417,3 +1417,5 @@ body.dark .navlabel{color:#c0c4dc}
 .publication-dialog.publication-full{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;margin:0;border-radius:0;box-sizing:border-box;overflow:auto;padding:clamp(16px,4vw,48px);overscroll-behavior:contain}
 .publication-full .publication-body{max-width:850px;margin:24px auto}
 .bible-sign-row{display:block}.bible-sign-row .inline-sign-player{display:block}.bible-sign-row .sign-video{display:block;width:min(100%,540px);height:auto;margin:8px 0}
+
+.sign-language-label{display:block;font-size:.85em;font-weight:600;color:var(--muted);margin-bottom:6px}.bible-sign-row .inline-sign-player small{display:block;margin:4px 0}
