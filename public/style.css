@@ -2002,3 +2002,6 @@ body.dark .navlabel{color:#c0c4dc}
  .study-columns:has(.bible-prose){grid-template-rows:minmax(0,calc((100% - 32px) * var(--body-fraction,.6))) 32px minmax(0,1fr)}
  .study-columns .bible-prose,.study-columns .study-scroll{max-height:none}
 }
+.study-side .study-heading{font-weight:750;color:var(--accent);font-size:.94rem;flex:0 0 auto}
+.study-columns .study-side{min-height:0}
+.study-columns .study-scroll{flex:1 1 0;min-height:0;overflow-y:auto;touch-action:pan-y}
