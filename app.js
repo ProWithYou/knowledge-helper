@@ -32,44 +32,44 @@ function languageDisplay(l){
 }
 const locales={ko:'ko-KR',en:'en-US',ru:'ru-RU',es:'es-ES',fr:'fr-FR',ja:'ja-JP'};
 const paths={
- database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
- gem:'<path d="m3 9 4-5h10l4 5-9 12zM3 9h18M8 4l4 5 4-5m-4 5v12"/>',
- wheat:'<path d="M12 21V5m0 4c-4 0-6-3-6-6 4 0 6 3 6 6zm0 4c4 0 6-3 6-6-4 0-6 3-6 6zm0 4c-4 0-6-3-6-6 4 0 6 3 6 6z"/>',
- sheep:'<path d="M6 15a4 4 0 0 1-1-7 4 4 0 0 1 5-4 4 4 0 0 1 6 1 4 4 0 0 1 4 6c0 3-2 5-5 5H8m0 0v4m8-4v4m1-10h.1"/>',
- headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14v5a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 1zm18 0v5a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 1z"/>',
- book:'<path d="M3 5.5c4-1 7-.5 9 2 2-2.5 5-3 9-2v13c-4-1-7-.5-9 2-2-2.5-5-3-9-2z"/><path d="M12 8v12"/>',
- calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
- weekend:'<path d="M4 5h7v15H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm16 0h-7v15h6a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/>',
- dict:'<path d="M5 3h13a2 2 0 0 1 2 2v14H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm-2 13a3 3 0 0 1 3-3h14M8 9l2-4 2 4m-3-1h2"/>',
- quiz:'<path d="M9 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1"/><path d="m7 3 1 3h6l1-3m-7 11 2 2 5-6"/>',
- folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
- settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/>',
- play:'<path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/>',
- pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
- next:'<path d="m9 6 6 6-6 6"/>',prev:'<path d="m15 6-6 6 6 6"/>',
- sound:'<path d="M3 9h4l5-4v14l-5-4H3zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
- globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18z"/>',
- search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
- download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
- close:'<path d="m6 6 12 12M18 6 6 18"/>',
- repeat:'<path d="M4 8h13l-3-3m3 3-3 3M20 16H7l3-3m-3 3 3 3"/>',
- spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>'
+ database:'<ellipse cx="12" cy="5" rx="8" ry="3"/knowledge-helper/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/knowledge-helper/>',
+ gem:'<path d="m3 9 4-5h10l4 5-9 12zM3 9h18M8 4l4 5 4-5m-4 5v12"/knowledge-helper/>',
+ wheat:'<path d="M12 21V5m0 4c-4 0-6-3-6-6 4 0 6 3 6 6zm0 4c4 0 6-3 6-6-4 0-6 3-6 6zm0 4c-4 0-6-3-6-6 4 0 6 3 6 6z"/knowledge-helper/>',
+ sheep:'<path d="M6 15a4 4 0 0 1-1-7 4 4 0 0 1 5-4 4 4 0 0 1 6 1 4 4 0 0 1 4 6c0 3-2 5-5 5H8m0 0v4m8-4v4m1-10h.1"/knowledge-helper/>',
+ headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14v5a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 1zm18 0v5a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 1z"/knowledge-helper/>',
+ book:'<path d="M3 5.5c4-1 7-.5 9 2 2-2.5 5-3 9-2v13c-4-1-7-.5-9 2-2-2.5-5-3-9-2z"/knowledge-helper/><path d="M12 8v12"/knowledge-helper/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/knowledge-helper/><path d="M7 3v4m10-4v4M3 10h18"/knowledge-helper/>',
+ weekend:'<path d="M4 5h7v15H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm16 0h-7v15h6a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/knowledge-helper/>',
+ dict:'<path d="M5 3h13a2 2 0 0 1 2 2v14H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm-2 13a3 3 0 0 1 3-3h14M8 9l2-4 2 4m-3-1h2"/knowledge-helper/>',
+ quiz:'<path d="M9 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1"/knowledge-helper/><path d="m7 3 1 3h6l1-3m-7 11 2 2 5-6"/knowledge-helper/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/knowledge-helper/>',
+ settings:'<path d="M4 7h16M4 17h16"/knowledge-helper/><circle cx="9" cy="7" r="3" fill="currentColor"/knowledge-helper/><circle cx="15" cy="17" r="3" fill="currentColor"/knowledge-helper/>',
+ play:'<path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/knowledge-helper/>',
+ pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/knowledge-helper/>',
+ next:'<path d="m9 6 6 6-6 6"/knowledge-helper/>',prev:'<path d="m15 6-6 6 6 6"/knowledge-helper/>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/knowledge-helper/>',
+ globe:'<circle cx="12" cy="12" r="9"/knowledge-helper/><path d="M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18z"/knowledge-helper/>',
+ search:'<circle cx="10" cy="10" r="6"/knowledge-helper/><path d="m15 15 5 5"/knowledge-helper/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/knowledge-helper/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/knowledge-helper/>',
+ repeat:'<path d="M4 8h13l-3-3m3 3-3 3M20 16H7l3-3m-3 3 3 3"/knowledge-helper/>',
+ spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/knowledge-helper/>'
 };
 const officialSectionArt={"gem":{"view":"17.44 -430.56 477.12 477.12","path":"M374 405Q375 405 376 405H377Q377 405 378.0 404.5Q379 404 380.0 403.0Q381 402 381 402L382 401Q382 401 382 400L468 262Q468 261 468 261V260Q469 259 469 258Q469 257 469 257Q469 257 469 256Q469 255 469 254Q469 253 469 252L468 251Q468 251 467 250L264 -17V-18Q263 -19 263 -19Q263 -19 262 -19L261 -20Q261 -20 260.5 -20.0Q260 -20 259.5 -20.5Q259 -21 259 -21Q259 -21 258.5 -21.0Q258 -21 257.5 -21.0Q257 -21 257.0 -21.0Q257 -21 256 -21Q255 -21 255 -21H254H253H252V-20Q251 -20 251 -20Q250 -20 249.5 -19.5Q249 -19 249 -19L248 -17L45 250Q44 251 44 251L43 252Q43 253 43 254Q43 255 43 256Q43 258 43 260L44 261Q44 261 44 262L130 400V401Q131 402 132 403H133Q133 404 134.0 404.0Q135 404 135 405Q136 405 136 405H137Q138 405 138 405H373ZM256 28 319 245H193ZM230 41 171 245H75ZM282 41 437 245H341ZM72 267H165L135 369ZM347 267H440L377 369ZM190 267H322L256 374ZM332 291 359 384H275ZM180 291 237 384H153Z"},"wheat":{"view":"-7.2 -455.2 526.4 526.4","path":"M150 139Q151 139 153 138H154Q154 138 155 137L220 96Q245 81 245 51V20Q251 19 256.0 19.0Q261 19 267 20V51Q267 81 292 96L357 137Q358 137 358 138H359Q361 139 362 139H363Q364 139 364 138H365Q366 138 367 138L368 137H369Q370 136 371 134H372Q373 131 373 128V115Q373 110 373 104V102Q372 100 372 98V96Q370 88 368 80Q365 71 361 63L360 60Q358 58 357 55Q357 55 356 54Q353 49 350 45Q345 38 339 33L338 31L336 29Q334 27 332 25L330 24Q329 23 328 22L326 21Q325 20 323 19L321 18L319 16Q317 15 315 14L312 12L310 11L307 10L305 9Q305 9 304.0 8.5Q303 8 302.5 7.5Q302 7 300.5 6.5Q299 6 297 5H296Q294 4 292 4L290 3Q289 2 287 2L285 1Q276 -1 267 -2V-32Q267 -36 263.5 -39.5Q260 -43 256.0 -43.0Q252 -43 248.5 -39.5Q245 -36 245 -32V-2Q233 -1 222 3L220 4Q218 4 216 5H215Q213 6 211 7L209 8L207 9L204 10L202 11L200 12Q199 13 197 14Q195 15 193 16L191 18L189 19L186 21L184 22Q183 23 182 24L180 25Q178 27 176 29L174 31L173 32L172 33L170 36Q165 41 160 47Q160 48 159 49L158 51Q154 57 151 63L150 65Q146 72 144 80Q144 80 143 82Q143 84 143 84L142 86V88L141 90Q140 96 139 102Q139 102 139.0 102.5Q139 103 139 104Q139 105 139 107Q139 111 139 115V128Q139 131 140 134H141Q142 136 143 137H144L145 138Q146 138 147 138H148Q148 139 149 139ZM160 108Q161 94 167 80Q174 61 189 46Q196 39 205 34Q214 28 224 25V51Q224 69 209 78L160 109Q160 109 160 108ZM303 78Q288 69 288 51V25Q298 28 307 34Q341 56 350 95Q351 101 352 108V109ZM144 255Q147 256 149 256Q152 256 155 254L220 214Q245 198 245 168V128Q245 124 242.0 120.5Q239 117 235 117Q232 117 229 119L164 160Q139 175 139 205V245Q139 252 144 255ZM160 205Q160 187 175 178L224 147V168Q224 186 209 195L160 226ZM357 254Q360 256 363 256Q367 256 370.0 253.0Q373 250 373 245V205Q373 175 348 160L283 119Q280 117 277 117Q273 117 270.0 120.5Q267 124 267 128V168Q267 198 292 214ZM303 195Q288 186 288 168V147L337 178Q352 187 352 205V226ZM144 372Q147 373 149 373Q152 373 155 372L220 331Q245 315 245 286V245Q245 241 242.0 238.0Q239 235 235 235Q232 235 229 236L164 277Q139 293 139 322V363Q139 369 144 372ZM160 322Q160 305 175 295L224 265V286Q224 303 209 313L160 343ZM357 372Q360 373 363 373Q367 373 370.0 370.0Q373 367 373 363V322Q373 293 348 277L283 236Q280 235 277 235Q273 235 270.0 238.0Q267 241 267 245V286Q267 315 292 331ZM303 313Q288 303 288 286V265L337 295Q352 305 352 322V343ZM267 416V352Q267 348 263.5 344.5Q260 341 256.0 341.0Q252 341 248.5 344.5Q245 348 245 352V416Q245 420 248.5 423.5Q252 427 256.0 427.0Q260 427 263.5 423.5Q267 420 267 416ZM224 395V373Q224 369 221.0 366.0Q218 363 213.5 363.0Q209 363 206.0 366.0Q203 369 203 373V395Q203 399 206.0 402.0Q209 405 213.5 405.0Q218 405 221.0 402.0Q224 399 224 395ZM309 395V373Q309 369 306.0 366.0Q303 363 298.5 363.0Q294 363 291.0 366.0Q288 369 288 373V395Q288 399 291.0 402.0Q294 405 298.5 405.0Q303 405 306.0 402.0Q309 399 309 395Z"},"sheep":{"view":"15.7114 -426.86 490.72 490.72","path":"M354 322Q357 326 362 326Q367 326 370.0 323.0Q373 320 373 315Q373 311 370 308Q364 301 364 292Q364 282 372 275Q375 272 375 267Q375 262 372.0 259.0Q369 256 365 256Q361 256 358 259Q343 272 343 292Q343 310 354 323ZM389 384Q417 384 433 364L474 322L475 321Q481 314 480 305Q478 287 465.0 275.5Q452 264 434 264H419L394 140Q394 139 393 137L391 134Q390 132 389 130L388 128Q386 125 384 122V121Q380 117 377 113Q374 110 371 107Q365 102 359 99L372 -9Q372 -10 372 -10Q372 -15 369.0 -18.0Q366 -21 361 -21H326Q318 -21 315 -13L294 63L270 -14Q267 -21 260 -21H228Q223 -21 220.0 -18.0Q217 -15 217 -11Q217 -10 217 -9L229 85H180L170 81L193 -8Q193 -9 193 -11Q193 -15 190.0 -18.0Q187 -21 182 -21H146Q139 -21 136 -14L111 51L110 50L95 -13Q93 -21 84 -21H53Q49 -21 46.0 -18.0Q43 -15 43 -11V96Q43 100 46 104L84 140V171L59 153Q56 151 53 151Q49 151 45.5 154.0Q42 157 42 162V215V216Q42 255 71 281L75 284Q99 304 131 304H265L340 368L341 369Q362 384 388 384ZM387 363Q369 362 354 352L276 285Q273 282 269 282L131 283Q105 283 86 265Q77 258 72 247L70 245Q64 231 64 215V182L89 200Q92 202 95 202Q99 202 102.5 199.0Q106 196 106 191V136Q106 131 102 128L64 91V0H76L90 60L91 62Q92 66 96 67L145 92L153 96L155 97L173 106H175Q176 107 177 107H296H298Q304 105 306 99L334 0H349L337 103Q337 104 337 104Q337 111 343 114Q354 119 362 129Q365 131 366 134H367Q371 140 373 146L400 277L401 278Q403 285 410 285H434Q444 285 451.0 291.5Q458 298 459 307V308L418 350Q417 350 417 351Q408 363 389 363H388ZM240 0H252L279 85H250ZM131 60 154 0H169L151 71Z"}};
 function icon(k){
- if(k==='publications')return '<svg class="publications-nav-icon" aria-hidden="true" viewBox="0 0 96 96"><image class="publications-menu-art" href="/knowledge-helper/publications-menu.svg" width="96" height="96"/><g class="publications-paper-stack"></g><g class="publications-paper-flutter"></g></svg>';
+ if(k==='publications')return '<svg class="publications-nav-icon" aria-hidden="true" viewBox="0 0 96 96"><image class="publications-menu-art" href="/knowledge-helper/publications-menu.svg" width="96" height="96"/knowledge-helper/><g class="publications-paper-stack"></g><g class="publications-paper-flutter"></g></svg>';
  if(k==='weekdayCover')return '<img class="weekday-cover-icon" src="/knowledge-helper/weekday-menu.svg" alt="" aria-hidden="true">';
- if(k==='weekend')return '<svg class="weekend-reading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="weekendReadClip"><rect class="weekend-read-clip-left" x="0" y="4" width="12" height="0"/><rect class="weekend-read-clip-right" x="12" y="4" width="12" height="0"/></clipPath></defs><path d="M2.5 4.5c3.8-.8 6.8-.2 9.5 2.1 2.7-2.3 5.7-2.9 9.5-2.1v14.2c-3.8-.8-6.8-.1-9.5 2-2.7-2.1-5.7-2.8-9.5-2zM12 6.6v14.1" stroke-width="1.6"/><g clip-path="url(#weekendReadClip)" stroke-width="1.05"><path d="M4.8 7.1c2.1-.1 4 .4 5.4 1.3M13.8 8.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 9.1c2.1-.1 4 .4 5.4 1.3M13.8 10.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 11.1c2.1-.1 4 .4 5.4 1.3M13.8 12.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 13.1c2.1-.1 4 .4 5.4 1.3M13.8 14.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 15.1c2.1-.1 4 .4 5.4 1.3M13.8 16.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 17.1c2.1-.1 4 .4 5.4 1.3M13.8 18.4c1.4-.9 3.3-1.4 5.4-1.3"/></g></svg>';
+ if(k==='weekend')return '<svg class="weekend-reading-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="weekendReadClip"><rect class="weekend-read-clip-left" x="0" y="4" width="12" height="0"/knowledge-helper/><rect class="weekend-read-clip-right" x="12" y="4" width="12" height="0"/knowledge-helper/></clipPath></defs><path d="M2.5 4.5c3.8-.8 6.8-.2 9.5 2.1 2.7-2.3 5.7-2.9 9.5-2.1v14.2c-3.8-.8-6.8-.1-9.5 2-2.7-2.1-5.7-2.8-9.5-2zM12 6.6v14.1" stroke-width="1.6"/knowledge-helper/><g clip-path="url(#weekendReadClip)" stroke-width="1.05"><path d="M4.8 7.1c2.1-.1 4 .4 5.4 1.3M13.8 8.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 9.1c2.1-.1 4 .4 5.4 1.3M13.8 10.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 11.1c2.1-.1 4 .4 5.4 1.3M13.8 12.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 13.1c2.1-.1 4 .4 5.4 1.3M13.8 14.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 15.1c2.1-.1 4 .4 5.4 1.3M13.8 16.4c1.4-.9 3.3-1.4 5.4-1.3M4.8 17.1c2.1-.1 4 .4 5.4 1.3M13.8 18.4c1.4-.9 3.3-1.4 5.4-1.3"/knowledge-helper/></g></svg>';
  if(officialSectionArt[k]){
   const art=officialSectionArt[k];
-  return '<svg class="section-art" aria-hidden="true" viewBox="'+art.view+'" fill="currentColor"><path transform="scale(1 -1)" d="'+art.path+'"/></svg>';
+  return '<svg class="section-art" aria-hidden="true" viewBox="'+art.view+'" fill="currentColor"><path transform="scale(1 -1)" d="'+art.path+'"/knowledge-helper/></svg>';
  }
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[k]||paths.book)+'</svg>'}
 function studyNavigationIcon(k){
  let art={
- quiz:'<path d="M3 6.5c3-1 6-.6 9 1.4 3-2 6-2.4 9-1.4v13c-3-1-6-.6-9 1.4-3-2-6-2.4-9-1.4zM12 8v13"/><g class="dict-turn"><path d="M12 8c-2-2-5-2.5-8-2v11c3-.5 6 0 8 2z" fill="var(--nav-fill)"/><path d="M5.5 9c2-.2 3.5.3 5 1.3M5.5 12c2-.2 3.5.3 5 1.3"/></g><path class="dict-search" d="m16 12 2 2m-2-2a2 2 0 1 0 0 .01"/>',
- library:'<path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/><ellipse class="db-top" cx="12" cy="6" rx="8" ry="3"/>',
- settings:'<path d="M3 7h18M3 17h18"/><circle class="setting-knob knob-one" cx="9" cy="7" r="3" fill="currentColor"/><circle class="setting-knob knob-two" cx="15" cy="17" r="3" fill="currentColor"/>'
+ quiz:'<path d="M3 6.5c3-1 6-.6 9 1.4 3-2 6-2.4 9-1.4v13c-3-1-6-.6-9 1.4-3-2-6-2.4-9-1.4zM12 8v13"/knowledge-helper/><g class="dict-turn"><path d="M12 8c-2-2-5-2.5-8-2v11c3-.5 6 0 8 2z" fill="var(--nav-fill)"/knowledge-helper/><path d="M5.5 9c2-.2 3.5.3 5 1.3M5.5 12c2-.2 3.5.3 5 1.3"/knowledge-helper/></g><path class="dict-search" d="m16 12 2 2m-2-2a2 2 0 1 0 0 .01"/knowledge-helper/>',
+ library:'<path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/knowledge-helper/><ellipse class="db-top" cx="12" cy="6" rx="8" ry="3"/knowledge-helper/>',
+ settings:'<path d="M3 7h18M3 17h18"/knowledge-helper/><circle class="setting-knob knob-one" cx="9" cy="7" r="3" fill="currentColor"/knowledge-helper/><circle class="setting-knob knob-two" cx="15" cy="17" r="3" fill="currentColor"/knowledge-helper/>'
  }[k];
  return art?'<svg class="study-nav-icon study-nav-'+k+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg>':icon(k);
 }
@@ -260,7 +260,7 @@ function updateWeekendReadingProgress(){
 }
 function weekdayNavMark(name){
  let section=name!=='weekdayCover';
- let person='<svg class="weekday-podium" aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g class="weekday-person"><path d="M40 32 C32 23 37 14 48 14 S64 23 56 32 L53 37 69 46 69 57 M40 32 L43 37 25 46 25 57 M48 43 V55"/></g><path class="weekday-lectern" d="M13 61 H83 L71 79 M13 61 26 79"/></svg>';
+ let person='<svg class="weekday-podium" aria-hidden="true" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g class="weekday-person"><path d="M40 32 C32 23 37 14 48 14 S64 23 56 32 L53 37 69 46 69 57 M40 32 L43 37 25 46 25 57 M48 43 V55"/knowledge-helper/></g><path class="weekday-lectern" d="M13 61 H83 L71 79 M13 61 26 79"/knowledge-helper/></svg>';
  return '<span class="weekday-nav-mark '+(section?'is-section entering':'is-podium')+'" aria-hidden="true">'+person+'<span class="weekday-next-symbol">'+icon(section?name:'gem')+'</span></span>';
 }
 function navIconElement(name){
@@ -341,7 +341,18 @@ function headerField(data,field,tag,cls=''){
  let translations=open?'<span class="header-translations">'+langs.filter(l=>l!==base).map(l=>
   '<span class="header-translation"><button class="language-listen" data-action="headerListen" data-field="'+field+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>'
  ).join('')+'</span>':'';
- return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleHeader" data-field="'+field+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'headerListen','field',field):'')+(open&&field==='title'?meetingCopyButtons():'')+translations+'</'+tag+'>';
+ let readingLinks='',readingTarget=null;
+ if(field==='reading'){
+  const label=lines.ko||'';
+  const book=[...bookMap.keys()].sort((a,b)=>b.length-a.length).find(n=>label.toLowerCase().startsWith(n));
+  const range=label.slice(book?.length||0).match(/(\d+)\s*[-–—]\s*(\d+)|(?:^|\s)(\d+)\s*장/);
+  if(book&&range){
+   const first=Number(range[1]||range[3]),last=Number(range[2]||first),id=bookMap.get(book);
+   if(last>=first&&last-first<20)readingTarget={book:id,chapter:first};
+   if(open&&last>=first&&last-first<20)readingLinks='<span class="reading-chapter-links">'+Array.from({length:last-first+1},(_,i)=>'<button class="secondary" data-action="readingChapter" data-book="'+id+'" data-n="'+(first+i)+'">'+esc(bookNames(base)[id-1])+' '+(first+i)+'장 ↗</button>').join(' ')+'</span>';
+  }
+ }
+ return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="'+(readingTarget?'readingChapter':'toggleHeader')+'" data-field="'+field+'" '+(readingTarget?'data-book="'+readingTarget.book+'" data-n="'+readingTarget.chapter+'"':'')+' data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(readingTarget?'<button class="smallbtn" data-action="toggleHeader" data-field="reading" aria-label="언어 보기">⌄</button>':'')+(open?nativeHeaderSpeaker(base,'headerListen','field',field):'')+(open&&field==='title'?meetingCopyButtons():'')+translations+readingLinks+'</'+tag+'>';
 }
 function toggleHeader(field){
  state.expandedSection=null;state.expandedMeeting=null;state.expandedHeader=state.expandedHeader===field?null:field;render();
@@ -402,7 +413,7 @@ function toggleSection(index){
 function meeting(){
  let legacy=meetingLegacy(),data=dataset(),base=data?.results?.[prefs.native]||Object.values(data?.results||{})[0];
  if(!data&&['weekday','weekend'].includes(state.page)){
-  let url='https://wol.jw.org/ko/wol/meetings/r8/lp-ko/'+state.year+'/'+state.week;
+  let url='https://wol.jw.org/ko/wol/meetings/r8/lp-ko/'+state.year+'/knowledge-helper/'+state.week;
   return (state.page==='weekday'?legacy.slice(0,legacy.indexOf('</header>')+9):'<header class="official-watch-head" style="--banner:'+weekendBannerColor()+'"><div class="meeting-date-row watch-date-row"><div class="meeting-date-text"><div class="watch-date">'+esc(weekLabel(state.year,state.week))+'</div></div>'+meetingDateControls()+'</div></header>')+
    '<section class="panel empty"><p>'+(state.syncing?'공식 자료를 가져오는 중입니다…':'이 주의 집회 자료를 불러오지 못했습니다. 공식 집회 일정에서 자료가 있는지 확인해 주세요.')+'</p><button class="secondary" data-action="sync" '+(state.syncing?'disabled':'')+'>다시 시도</button> <a href="'+url+'" target="_blank" rel="noopener">공식 집회 자료 보기 ↗</a></section>';
  }
@@ -539,7 +550,7 @@ async function loadMeetingSign(row){
  try{
   let info;
   if(window.pagesMeetingSign)info=await window.pagesMeetingSign(lang,doc,pid);
-  else {let r=await fetch('/api/sign-doc?'+q);if(!r.ok)throw Error();info=await r.json()}
+  else {let r=await fetch('/knowledge-helper/api/sign-doc?'+q);if(!r.ok)throw Error();info=await r.json()}
   if(!info?.url)throw Error();
   if(!row.isConnected||row.signRequest!==request)return;
   let v=document.createElement('video');v.controls=true;v.playsInline=true;v.muted=true;v.defaultMuted=true;v.className='sign-video';
@@ -574,7 +585,7 @@ function toggleMeeting(i){
 }
 let publicationsTurnFrame=0;
 function publicationPaper(x,y,w=49,h=w,bend=0,opacity=1){
- return '<path d="M'+x+' '+y+' Q'+(x+w/2)+' '+(y-bend)+' '+(x+w)+' '+y+' L'+(x+w)+' '+(y+h)+' Q'+(x+w/2)+' '+(y+h-bend)+' '+x+' '+(y+h)+' Z" fill="var(--nav-fill, #554ba8)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity="'+opacity+'"/>';
+ return '<path d="M'+x+' '+y+' Q'+(x+w/2)+' '+(y-bend)+' '+(x+w)+' '+y+' L'+(x+w)+' '+(y+h)+' Q'+(x+w/2)+' '+(y+h-bend)+' '+x+' '+(y+h)+' Z" fill="var(--nav-fill, #554ba8)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity="'+opacity+'"/knowledge-helper/>';
 }
 function syncPublicationsIcon(){
  let svg=$('.navitem[data-id="publications"] .publications-nav-icon');if(!svg)return;
@@ -618,7 +629,7 @@ function animatePublicationsNavigation(back=false){
  publicationsTurnFrame=requestAnimationFrame(frame);
 }
 function bibleNavigationIcon(){
- return '<svg class="bible-nav-icon" aria-hidden="true" viewBox="0 0 144 96"><image class="bible-menu-art" href="/knowledge-helper/bible-menu.svg" width="144" height="96"/><g class="bible-turn-scene" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42 L19 56 Q38 60 56 66 Q63 73 69 67 L99 76 L122 35 L108 24 M19 51 Q38 54 57 61 Q63 67 69 62 L98 70 L118 35"/><path d="M49 13 Q68 14 79 25 Q91 17 108 24 L89 57 Q71 51 57 55 Q46 43 24 42 Z M79 25 L57 55"/><path class="bible-turn-leaf" fill="var(--nav-fill, #554ba8)"/></g></svg>';
+ return '<svg class="bible-nav-icon" aria-hidden="true" viewBox="0 0 144 96"><image class="bible-menu-art" href="/knowledge-helper/bible-menu.svg" width="144" height="96"/knowledge-helper/><g class="bible-turn-scene" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42 L19 56 Q38 60 56 66 Q63 73 69 67 L99 76 L122 35 L108 24 M19 51 Q38 54 57 61 Q63 67 69 62 L98 70 L118 35"/knowledge-helper/><path d="M49 13 Q68 14 79 25 Q91 17 108 24 L89 57 Q71 51 57 55 Q46 43 24 42 Z M79 25 L57 55"/knowledge-helper/><path class="bible-turn-leaf" fill="var(--nav-fill, #554ba8)"/knowledge-helper/></g></svg>';
 }
 let bibleIconAnimation=0;
 function animateBibleNavigation(back=false){
@@ -957,14 +968,14 @@ function catalogReaderBody(){
  if(!p)return '<p class="note">본문을 가져오는 중입니다…</p>';
  state.pubView=p;
  let d=p.docs[p.lang];if(!d)return '';
- let body=d.blocks.map((b,bi)=>b.kind==='image'&&b.src?.startsWith('/')?
+ let body=d.blocks.map((b,bi)=>b.kind==='image'&&b.src?.startsWith('/knowledge-helper/')?
   '<figure class="publication-illustration"><button type="button" class="publication-image-toggle" data-action="publicationImage" data-bi="'+bi+'" aria-expanded="false" aria-label="삽화 설명 보기"><img loading="lazy" src="https://wol.jw.org'+esc(b.src)+'" alt="'+esc(b.alt||'')+'"></button></figure>':b.kind==='heading'?'<h3 class="prose-heading">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+'</h3>':'<div class="prose-paragraph">'+publicationParts(bi).map((_,si)=>publicationSentence(bi,si)).join(' ')+'</div>').join('');
  return '<a class="sourceLink" href="'+esc(d.url)+'">공식 원문 ↗</a><article class="catalog-reader publication-body">'+body+'</article>';
 }
 function catalogRootUrl(l){
  let root=catalogRoots[l]?.url;if(root)return root;
  let item=catalogById.get(l);if(!item?.wolRegion||!item?.wolLibrary)return 'https://wol.jw.org/';
- return 'https://wol.jw.org/'+(item.wolSite||l)+'/wol/lv/'+item.wolRegion+'/'+item.wolLibrary+'/0';
+ return 'https://wol.jw.org/'+(item.wolSite||l)+'/knowledge-helper/wol/lv/'+item.wolRegion+'/knowledge-helper/'+item.wolLibrary+'/knowledge-helper/0';
 }
 async function loadCatalog(){
  let c=catalogView;
@@ -977,7 +988,7 @@ async function loadCatalog(){
    const data=await r.json();if(!r.ok)throw Error(data.error);
    return data;
   };
-  const live=()=>post(new URL('/api/catalog-live',window.pagesAudioLinks?'http://127.0.0.1:4173':location.origin).href,{lang,url,languages:order()});
+  const live=()=>post(new URL('/knowledge-helper/api/catalog-live',window.pagesAudioLinks?'http://127.0.0.1:4173':location.origin).href,{lang,url,languages:order()});
   const saved=async()=>{
    const data=await post('/knowledge-helper/api/catalog',{lang,path});
    if(url&&data.url!==url)throw Error('목록이 변경되었습니다.');
@@ -987,7 +998,7 @@ async function loadCatalog(){
   if(!url)d=await saved();
   else if(!window.pagesAudioLinks)d=await live();
   else{
-   const article=url.includes('/wol/d/');
+   const article=url.includes('/knowledge-helper/wol/d/');
    try{d=await (article?live():saved())}
    catch{
     try{d=await (article?saved():live())}
@@ -1092,7 +1103,7 @@ function libraryGauge(kind,weeks){
  let cells=weeks.map(({year,week})=>{let k=key(kind,year,week),has=!!cache[k]?.results?.[l],audio=state.libAudio?.[k+':'+l],c=has?(audio?'complete':'textonly'):'missing',label=weekLabel(year,week)+' · '+names[l]+' · '+(audio?'본문과 낭독 저장':has?'본문 저장':'미저장');
  return '<button class="gauge-cell '+c+'" title="'+esc(label)+'" aria-label="'+esc(label)+'" '+(has?'data-action="openCache" data-id="'+k+'"':'disabled')+'></button>'}).join('');
  let texts=weeks.filter(({year,week})=>cache[key(kind,year,week)]?.results?.[l]).length, aud=weeks.filter(({year,week})=>state.libAudio?.[key(kind,year,week)+':'+l]).length;
- return '<div class="gauge-row"><div class="split"><b>'+esc(names[l])+'</b><span class="note">본문 '+texts+'/'+weeks.length+'주 · 낭독 '+aud+'주</span></div><div class="gauge-track">'+cells+'</div></div>';
+ return '<div class="gauge-row"><div class="split"><b>'+esc(names[l])+'</b><span class="note">본문 '+texts+'/knowledge-helper/'+weeks.length+'주 · 낭독 '+aud+'주</span></div><div class="gauge-track">'+cells+'</div></div>';
  }).join('')+'</section>';
 }
 function libraryPage(){return pageHead('데이터','언어별로 저장된 본문과 낭독의 주차 범위를 확인합니다.')+libraryContents()+'</div>'}
@@ -1171,8 +1182,8 @@ async function playInlineSign(box,lang){
    if(!data?.url&&!source)throw Error('공식 수어 영상을 확인하지 못했습니다.');
    source=source||data?.url;timing=data?.timing;
   }else{
-   if(!source){let r=await fetch('/api/sign-info?'+query);if(!r.ok)throw Error('이 언어의 해당 장 영상이 없습니다.');source='/api/sign-video?'+query}
-   let r=await fetch('/api/sign-timing?'+query);if(r.ok)timing=await r.json();
+   if(!source){let r=await fetch('/knowledge-helper/api/sign-info?'+query);if(!r.ok)throw Error('이 언어의 해당 장 영상이 없습니다.');source='/knowledge-helper/api/sign-video?'+query}
+   let r=await fetch('/knowledge-helper/api/sign-timing?'+query);if(r.ok)timing=await r.json();
   }
   if(!box.isConnected||box.signRequest!==request)return;
   let start=timing?.starts?.[String(verse)],next=timing?.ends?.[String(verse)]??timing?.starts?.[String(verse+1)];
@@ -1934,7 +1945,7 @@ function toggleRef(row){
 document.addEventListener('click',e=>{
  let base=e.target.closest('.header-base');
  if(base&&e.target.closest('[data-action="word"]')&&base.getAttribute('aria-expanded')==='false'&&!window.getSelection()?.toString()){
-  e.preventDefault();e.stopImmediatePropagation();if(base.classList.contains('section-base'))toggleSection(Number(base.dataset.n));else if(base.dataset.action==='dailyFold'){state.dailyExpanded=Number(base.dataset.n);render()}else toggleHeader(base.dataset.field);
+  e.preventDefault();e.stopImmediatePropagation();if(base.dataset.action==='readingChapter'){state.page='bible';openBibleChapter(Number(base.dataset.book),Number(base.dataset.n))}else if(base.classList.contains('section-base'))toggleSection(Number(base.dataset.n));else if(base.dataset.action==='dailyFold'){state.dailyExpanded=Number(base.dataset.n);render()}else toggleHeader(base.dataset.field);
  }
 },true);
 document.addEventListener('click',e=>{
@@ -2056,6 +2067,7 @@ document.addEventListener('click',async e=>{
  case 'toggleRef':toggleRef(el.closest('.ref-fold'));break;
  case 'copyMeeting':case 'saveMeeting':await exportMeeting(el,n,a==='saveMeeting');break;
  case 'toggleHeader':toggleHeader(el.dataset.field);break;
+ case 'readingChapter':state.page='bible';await openBibleChapter(Number(el.dataset.book),n);break;
  case 'toggleSection':toggleSection(n);break;
  case 'sectionListen':await playMeetingHeading(n,l);break
  case 'headerListen':await playMeetingHeader(el.dataset.field,l);break;
@@ -2217,6 +2229,34 @@ function officialBibleLink(book,chapter,verse,lang){
  let ref=String(book).padStart(2,'0')+String(chapter).padStart(3,'0')+String(verse||1).padStart(3,'0');
  return 'https://www.jw.org/finder?bible='+ref+'&wtlocale='+(codes[lang]||'E')+'&pub=nwt';
 }
+function verseStudyMarkup(data,verse,preferred){
+ const languages=[preferred,...order().filter(l=>l!==preferred)];
+ const langs=languages.filter(l=>data[l]?.verseDetails?.[verse]||data[l]?.groups?.some(g=>g.key?.endsWith('-'+verse)));
+ if(!langs.length)return '';
+ const labels={footnote:'각주',marginal:'상호 참조 성구',index:'색인'};
+ return langs.map(l=>{
+  const detail=data[l].verseDetails?.[verse];
+  if(!detail){
+   const group=data[l].groups.find(g=>g.key?.endsWith('-'+verse));
+   return '<div class="verse-study-language" lang="'+esc(l)+'"><b>'+esc(names[l])+'</b>'+(group?.rows||[]).map(r=>'<div class="verse-study-row">'+esc(r.text||'')+'</div>').join('')+'</div>';
+  }
+  return '<div class="verse-study-language" lang="'+esc(l)+'">'+(langs.length>1?'<b>'+esc(names[l])+'</b>':'')+
+   Object.entries(labels).map(([kind,title])=>{
+    const rows=detail[kind]||[];if(!rows.length)return '';
+    const content=rows.map(row=>'<div class="verse-study-row">'+(kind==='marginal'?renderWords(row.text,l):esc(row.text))+
+     (kind==='index'&&row.links?.length?'<div class="verse-study-links">'+row.links.map(a=>'<a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.text)+' ↗</a>').join(' · ')+'</div>':'')+'</div>').join('');
+    return kind==='footnote'?'<h4>'+title+'</h4>'+content:'<details class="verse-study-group" open><summary>'+title+'</summary>'+content+'</details>';
+   }).join('')+'</div>';
+ }).join('');
+}
+async function fillReferenceStudy(book,chapter,verses,lang){
+ try{
+  const r=await fetch(new URL('pages-data/study-notes/'+book+'-'+chapter+'.json',document.baseURI));
+  if(!r.ok)return;
+  const data=await r.json(),host=document.getElementById('reference-study-notes');if(!host)return;
+  host.innerHTML=verses.map(v=>{const content=verseStudyMarkup(data,v,lang);return content?'<section><h3>'+esc(bookNames(lang)[book-1])+' '+chapter+':'+v+'</h3>'+content+'</section>':''}).join('');
+ }catch{}
+}
 async function refPopup(book,chapter,verses,fromLang){
  if(!Array.isArray(verses))verses=[verses];
  let k='bible:'+book+':'+chapter,d=cache[k];
@@ -2243,7 +2283,8 @@ async function refPopup(book,chapter,verses,fromLang){
   function line(l){let v=d.results[l].find(x=>x.num===verse);return '<div class="verse-language"><div class="verse-text">'+foldLanguageLine(v.text,l)+'</div><div class="verse-audio"><button class="language-listen" aria-label="'+esc(names[l])+' 낭독" data-action="refPlay" data-book="'+book+'" data-chapter="'+chapter+'" data-verse="'+verse+'" data-lang="'+l+'">'+icon('sound')+'</button>'+bibleEditionLabel(l,d)+'</div></div>'}
   return '<section class="ref-verse" data-verse="'+verse+'"><b class="ref-verse-num">'+verse+'절</b>'+(langs.length?'<div class="foldrow ref-fold"><button class="foldtoggle" data-action="toggleRef" aria-expanded="false">⌄ 언어 보기</button><div class="foldbase" data-fold-kind="ref">'+line(langs[0])+'</div><div class="foldextra ref-extra" hidden>'+langs.slice(1).map(line).join('')+'</div></div>':'<p class="note">절 자료 없음</p>')+'</section>';
  }).join('');
- dialog(dlgHead(title)+body);
+ dialog(dlgHead(title)+body+'<div id="reference-study-notes" class="reference-study-notes"></div>');
+ fillReferenceStudy(book,chapter,verses,fromLang);
 }
 function chapterReference(label,lang){
  if(!/(?:\d+\s*장|chap\.?\s*\d+|гл\.?\s*\d+)/i.test(label))return null;
