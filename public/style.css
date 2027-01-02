@@ -2018,3 +2018,11 @@ body.dark .navlabel{color:#c0c4dc}
  gap:0;
 }
 .study-columns:not(:has(.study-side)) .study-divider{display:none}
+.reference-study-notes section,.selected-verse-study{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.verse-study-language{font-size:.92em;overflow-wrap:anywhere}
+.verse-study-language h4{margin:12px 0 5px}
+.verse-study-group{margin:8px 0}
+.verse-study-group summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.verse-study-row{margin:5px 0}
+.verse-study-links{font-size:.85em}
+.reading-chapter-links{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}

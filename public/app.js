@@ -341,7 +341,18 @@ function headerField(data,field,tag,cls=''){
  let translations=open?'<span class="header-translations">'+langs.filter(l=>l!==base).map(l=>
   '<span class="header-translation"><button class="language-listen" data-action="headerListen" data-field="'+field+'" data-lang="'+l+'" aria-label="'+esc(names[l])+' 듣기">'+speakerGlyph()+'</button><span data-text-lang="'+l+'">'+renderWords(lines[l],l)+'</span></span>'
  ).join('')+'</span>':'';
- return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="toggleHeader" data-field="'+field+'" data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(open?nativeHeaderSpeaker(base,'headerListen','field',field):'')+(open&&field==='title'?meetingCopyButtons():'')+translations+'</'+tag+'>';
+ let readingLinks='',readingTarget=null;
+ if(field==='reading'){
+  const label=lines.ko||'';
+  const book=[...bookMap.keys()].sort((a,b)=>b.length-a.length).find(n=>label.toLowerCase().startsWith(n));
+  const range=label.slice(book?.length||0).match(/(\d+)\s*[-–—]\s*(\d+)|(?:^|\s)(\d+)\s*장/);
+  if(book&&range){
+   const first=Number(range[1]||range[3]),last=Number(range[2]||first),id=bookMap.get(book);
+   if(last>=first&&last-first<20)readingTarget={book:id,chapter:first};
+   if(open&&last>=first&&last-first<20)readingLinks='<span class="reading-chapter-links">'+Array.from({length:last-first+1},(_,i)=>'<button class="secondary" data-action="readingChapter" data-book="'+id+'" data-n="'+(first+i)+'">'+esc(bookNames(base)[id-1])+' '+(first+i)+'장 ↗</button>').join(' ')+'</span>';
+  }
+ }
+ return '<'+tag+' class="'+cls+' header-field"><span class="header-base" role="button" tabindex="0" aria-expanded="'+open+'" data-action="'+(readingTarget?'readingChapter':'toggleHeader')+'" data-field="'+field+'" '+(readingTarget?'data-book="'+readingTarget.book+'" data-n="'+readingTarget.chapter+'"':'')+' data-text-lang="'+base+'">'+renderWords(lines[base],base)+'</span>'+(readingTarget?'<button class="smallbtn" data-action="toggleHeader" data-field="reading" aria-label="언어 보기">⌄</button>':'')+(open?nativeHeaderSpeaker(base,'headerListen','field',field):'')+(open&&field==='title'?meetingCopyButtons():'')+translations+readingLinks+'</'+tag+'>';
 }
 function toggleHeader(field){
  state.expandedSection=null;state.expandedMeeting=null;state.expandedHeader=state.expandedHeader===field?null:field;render();
@@ -1934,7 +1945,7 @@ function toggleRef(row){
 document.addEventListener('click',e=>{
  let base=e.target.closest('.header-base');
  if(base&&e.target.closest('[data-action="word"]')&&base.getAttribute('aria-expanded')==='false'&&!window.getSelection()?.toString()){
-  e.preventDefault();e.stopImmediatePropagation();if(base.classList.contains('section-base'))toggleSection(Number(base.dataset.n));else if(base.dataset.action==='dailyFold'){state.dailyExpanded=Number(base.dataset.n);render()}else toggleHeader(base.dataset.field);
+  e.preventDefault();e.stopImmediatePropagation();if(base.dataset.action==='readingChapter'){state.page='bible';openBibleChapter(Number(base.dataset.book),Number(base.dataset.n))}else if(base.classList.contains('section-base'))toggleSection(Number(base.dataset.n));else if(base.dataset.action==='dailyFold'){state.dailyExpanded=Number(base.dataset.n);render()}else toggleHeader(base.dataset.field);
  }
 },true);
 document.addEventListener('click',e=>{
@@ -2056,6 +2067,7 @@ document.addEventListener('click',async e=>{
  case 'toggleRef':toggleRef(el.closest('.ref-fold'));break;
  case 'copyMeeting':case 'saveMeeting':await exportMeeting(el,n,a==='saveMeeting');break;
  case 'toggleHeader':toggleHeader(el.dataset.field);break;
+ case 'readingChapter':state.page='bible';await openBibleChapter(Number(el.dataset.book),n);break;
  case 'toggleSection':toggleSection(n);break;
  case 'sectionListen':await playMeetingHeading(n,l);break
  case 'headerListen':await playMeetingHeader(el.dataset.field,l);break;
@@ -2217,6 +2229,34 @@ function officialBibleLink(book,chapter,verse,lang){
  let ref=String(book).padStart(2,'0')+String(chapter).padStart(3,'0')+String(verse||1).padStart(3,'0');
  return 'https://www.jw.org/finder?bible='+ref+'&wtlocale='+(codes[lang]||'E')+'&pub=nwt';
 }
+function verseStudyMarkup(data,verse,preferred){
+ const languages=[preferred,...order().filter(l=>l!==preferred)];
+ const langs=languages.filter(l=>data[l]?.verseDetails?.[verse]||data[l]?.groups?.some(g=>g.key?.endsWith('-'+verse)));
+ if(!langs.length)return '';
+ const labels={footnote:'각주',marginal:'상호 참조 성구',index:'색인'};
+ return langs.map(l=>{
+  const detail=data[l].verseDetails?.[verse];
+  if(!detail){
+   const group=data[l].groups.find(g=>g.key?.endsWith('-'+verse));
+   return '<div class="verse-study-language" lang="'+esc(l)+'"><b>'+esc(names[l])+'</b>'+(group?.rows||[]).map(r=>'<div class="verse-study-row">'+esc(r.text||'')+'</div>').join('')+'</div>';
+  }
+  return '<div class="verse-study-language" lang="'+esc(l)+'">'+(langs.length>1?'<b>'+esc(names[l])+'</b>':'')+
+   Object.entries(labels).map(([kind,title])=>{
+    const rows=detail[kind]||[];if(!rows.length)return '';
+    const content=rows.map(row=>'<div class="verse-study-row">'+(kind==='marginal'?renderWords(row.text,l):esc(row.text))+
+     (kind==='index'&&row.links?.length?'<div class="verse-study-links">'+row.links.map(a=>'<a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.text)+' ↗</a>').join(' · ')+'</div>':'')+'</div>').join('');
+    return kind==='footnote'?'<h4>'+title+'</h4>'+content:'<details class="verse-study-group" open><summary>'+title+'</summary>'+content+'</details>';
+   }).join('')+'</div>';
+ }).join('');
+}
+async function fillReferenceStudy(book,chapter,verses,lang){
+ try{
+  const r=await fetch(new URL('pages-data/study-notes/'+book+'-'+chapter+'.json',document.baseURI));
+  if(!r.ok)return;
+  const data=await r.json(),host=document.getElementById('reference-study-notes');if(!host)return;
+  host.innerHTML=verses.map(v=>{const content=verseStudyMarkup(data,v,lang);return content?'<section><h3>'+esc(bookNames(lang)[book-1])+' '+chapter+':'+v+'</h3>'+content+'</section>':''}).join('');
+ }catch{}
+}
 async function refPopup(book,chapter,verses,fromLang){
  if(!Array.isArray(verses))verses=[verses];
  let k='bible:'+book+':'+chapter,d=cache[k];
@@ -2243,7 +2283,8 @@ async function refPopup(book,chapter,verses,fromLang){
   function line(l){let v=d.results[l].find(x=>x.num===verse);return '<div class="verse-language"><div class="verse-text">'+foldLanguageLine(v.text,l)+'</div><div class="verse-audio"><button class="language-listen" aria-label="'+esc(names[l])+' 낭독" data-action="refPlay" data-book="'+book+'" data-chapter="'+chapter+'" data-verse="'+verse+'" data-lang="'+l+'">'+icon('sound')+'</button>'+bibleEditionLabel(l,d)+'</div></div>'}
   return '<section class="ref-verse" data-verse="'+verse+'"><b class="ref-verse-num">'+verse+'절</b>'+(langs.length?'<div class="foldrow ref-fold"><button class="foldtoggle" data-action="toggleRef" aria-expanded="false">⌄ 언어 보기</button><div class="foldbase" data-fold-kind="ref">'+line(langs[0])+'</div><div class="foldextra ref-extra" hidden>'+langs.slice(1).map(line).join('')+'</div></div>':'<p class="note">절 자료 없음</p>')+'</section>';
  }).join('');
- dialog(dlgHead(title)+body);
+ dialog(dlgHead(title)+body+'<div id="reference-study-notes" class="reference-study-notes"></div>');
+ fillReferenceStudy(book,chapter,verses,fromLang);
 }
 function chapterReference(label,lang){
  if(!/(?:\d+\s*장|chap\.?\s*\d+|гл\.?\s*\d+)/i.test(label))return null;

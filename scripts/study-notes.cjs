@@ -18,6 +18,25 @@ async function video(code,key){
  }).catch(()=>null));
  return mediaCache.get(url);
 }
+function verseDetails(pane){
+ const details={};
+ for(const section of walk(pane,n=>has(n,'section')&&/^\d+-\d+-\d+$/.test(n.attrs['data-key']||''))){
+  const num=section.attrs['data-key'].split('-')[2],entry={};
+  for(const group of walk(section,n=>has(n,'group'))){
+   const kind=['footnote','marginal','index'].find(k=>has(group,k));if(!kind)continue;
+   entry[kind]=walk(group,n=>n.tag==='li'&&has(n,'item')).map(li=>{
+    if(kind==='marginal'){
+     const title=walk(li,n=>has(n,'marginal')&&has(n,'title'))[0];
+     return {text:title?clean(title):clean(li).replace(/^\+\s*/, '')};
+    }
+    if(kind==='footnote')return {text:clean(li)};
+    return {text:clean(li),links:walk(li,n=>n.tag==='a'&&n.attrs.href).map(a=>({text:clean(a),url:new URL(a.attrs.href,origin).href}))};
+   }).filter(x=>x.text);
+  }
+  if(Object.keys(entry).length)details[num]=entry;
+ }
+ return details;
+}
 async function chapter(l,b,c){
  const [site,region,lib]=regions[l].split('/');
  const url=origin+'/'+site+'/wol/b/'+region+'/'+lib+'/nwtsty/'+b+'/'+c;
@@ -56,7 +75,7 @@ async function chapter(l,b,c){
   if(refs.length)rows.push({id:'refs',text:refs.join('  ')});
   if(rows.length)groups.push({key,title:clean(heading),rows});
  }
- return {url,groups};
+ return {url,groups,verseDetails:verseDetails(pane)};
 }
 async function build(dir,books,limit=80){
  const folder=path.join(dir,'study-notes');fs.mkdirSync(folder,{recursive:true});

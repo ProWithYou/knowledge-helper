@@ -98,6 +98,19 @@
    let r=await original(base+'theocratic-data/'+id+'.json',{cache:'no-cache'});
    return r.ok?r:error();
   }
+  if(route==='/api/publication'){
+   const index=await original(base+'meeting-references/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+   const refs=index[body.sources?.[body.lang]+'\n'+body.label];
+   if(!refs)return error();
+   const docs={};
+   await Promise.all(Object.entries(refs).map(async([lang,ref])=>{
+    try{
+     const r=await original(base+'meeting-references/'+await hash(ref.url)+'.json');
+     if(r.ok)docs[lang]={...await r.json(),label:ref.text};
+    }catch{}
+   }));
+   return docs[body.lang]?Response.json({docs,errors:[]}):error();
+  }
   if(route==='/api/direct-publication'){
    let entries=Object.entries(body.sources||{}),docs={};
    await Promise.all(entries.map(async([l,ref])=>{

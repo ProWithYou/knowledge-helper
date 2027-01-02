@@ -1,6 +1,6 @@
 'use strict';
 const BibleNotes=(()=>{
- let activeKey='',panel=null,scroll=0;
+ let activeKey='',panel=null,scroll=0,currentData={};
  const cache=new Map();
  function layout(body){
   return '<div class="study-columns">'+body+'<div class="study-slot"></div></div>';
@@ -100,6 +100,7 @@ const BibleNotes=(()=>{
   }
  }
  function draw(data,langs){
+  currentData=data;
   const available=langs.filter(l=>data[l]?.groups?.length),base=available[0];
   if(!base){panel.closest('.study-slot')?.remove();return}
   panel.innerHTML='<div class="study-heading">개요와 연구 노트 · '+esc(names[base])+'</div><div class="study-scroll"></div>';
@@ -189,9 +190,17 @@ const BibleNotes=(()=>{
   });
  }
  function focusVerse(num){
-  if(!panel||!num)return;
-  const section=panel.querySelector('[data-section="'+state.bBook+'-'+state.bChapter+'-'+num+'"]');
+  if(!panel)return;
   const body=panel.querySelector('.study-scroll');
+  body?.querySelector('.selected-verse-study')?.remove();
+  if(!num||!body)return;
+  const content=verseStudyMarkup(currentData,num,bibleOrder()[0]);
+  if(content){
+   const selected=document.createElement('section');selected.className='selected-verse-study';
+   selected.innerHTML='<h3>'+esc(bookNames(bibleOrder()[0])[state.bBook-1])+' '+state.bChapter+':'+num+'</h3>'+content;
+   body.prepend(selected);body.scrollTop=0;return;
+  }
+  const section=panel.querySelector('[data-section="'+state.bBook+'-'+state.bChapter+'-'+num+'"]');
   if(section&&body)body.scrollTop+=section.getBoundingClientRect().top-body.getBoundingClientRect().top;
  }
  return {layout,mount,focusVerse};
